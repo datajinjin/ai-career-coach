@@ -177,7 +177,7 @@ async function analyzeCurrentEntry() {
   analysisController = controller
   analysisLoading.value = true
   analyzingEntryId.value = requestedId
-  setNotice('AI가 자기소개서를 분석하고 있어요. 분석 결과 화면으로 자동 이동합니다.')
+  setNotice('AI가 자기소개서를 분석하고 있어요. 끝나면 결과 화면으로 이동해요.')
 
   // 백엔드에서는 최대 45초까지 응답을 기다립니다.
   const timer = setTimeout(() => controller.abort(), 55000)
@@ -194,11 +194,11 @@ async function analyzeCurrentEntry() {
     try {
       data = await response.json()
     } catch {
-      throw new Error('서버에서 올바른 JSON 응답을 받지 못했습니다.')
+      throw new Error('서버 응답을 처리하지 못했어요. 잠시 후 다시 시도해 주세요.')
     }
 
     if (!response.ok || data.success !== true || !data.analysis) {
-      throw new Error(data.error || `AI 분석 요청에 실패했습니다. (HTTP ${response.status})`)
+      throw new Error(data.error || 'AI 분석에 실패했어요. 잠시 후 다시 시도해 주세요.')
     }
 
     // 분석 진행 중 다른 문항으로 이동하거나 내용을 수정했다면
@@ -210,7 +210,7 @@ async function analyzeCurrentEntry() {
 
     // 분석 후 편집 화면으로 돌아와도 입력 내용이 유지되도록 저장합니다.
     if (!saveDraft()) {
-      setNotice('작성 내용을 보존할 수 없어 결과 화면으로 이동하지 않았습니다. 브라우저 저장 설정을 확인해 주세요.', 'error')
+      setNotice('작성 내용을 저장하지 못해 결과 화면으로 이동하지 않았어요. 브라우저 저장 설정을 확인해 주세요.', 'error')
       return
     }
 
@@ -228,7 +228,7 @@ async function analyzeCurrentEntry() {
     const message = error?.name === 'AbortError'
       ? 'AI 분석 응답 시간이 초과되었어요. 다시 시도해 주세요.'
       : error instanceof TypeError
-        ? '서버에 연결할 수 없어요. 백엔드 실행 상태와 CORS 설정을 확인해 주세요.'
+        ? '서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.'
         : error?.message || 'AI 분석 중 오류가 발생했어요.'
     setNotice(message, 'error')
   } finally {
@@ -282,15 +282,14 @@ onMounted(() => {
       <strong class="brand" aria-label="AI Career Coach">
         <span>AI</span><span class="brand-accent">CAREER</span><span>COACH</span>
       </strong>
-      <button type="button" class="home-link" @click="goHome">← 홈으로 돌아가기</button>
+      <button type="button" class="home-link" @click="goHome">← 홈</button>
     </header>
 
     <main class="main-content">
       <div class="page-heading">
         <div>
-          <span class="eyebrow">RESUME COACHING · STEP 01</span>
           <h1>자기소개서 작성</h1>
-          <p>지원 기업과 직무, 자기소개서 문항을 작성한 뒤 원하는 문항을 AI로 분석할 수 있습니다.</p>
+          <p>문항을 작성한 뒤, 분석할 문항을 선택해 AI 분석을 시작하세요.</p>
         </div>
         <div class="draft-status" aria-live="polite">
           <span :class="['status-dot', { unsaved: hasUnsavedChanges }]"></span>
@@ -300,7 +299,6 @@ onMounted(() => {
 
       <section class="target-card" aria-labelledby="target-heading">
         <div class="section-heading">
-          <span class="eyebrow">TARGET POSITION</span>
           <h2 id="target-heading">지원 정보</h2>
         </div>
         <div class="target-inputs">
@@ -318,7 +316,6 @@ onMounted(() => {
       <section class="editor-layout" aria-label="자기소개서 문항 작성">
         <aside class="question-sidebar">
           <div class="sidebar-head">
-            <span class="eyebrow">APPLICATION QUESTIONS</span>
             <h2>자기소개서 문항</h2>
             <p>{{ completedCount }} / {{ entries.length }}개 문항 작성</p>
           </div>
@@ -344,7 +341,6 @@ onMounted(() => {
         <div class="writing-card" v-if="activeEntry">
           <div class="editor-heading">
             <div>
-              <span class="eyebrow">WRITE YOUR STORY</span>
               <h2>문항 {{ String(entries.findIndex(item => item.id === activeId) + 1).padStart(2, '0') }}</h2>
             </div>
             <button v-if="entries.length > 1" type="button" class="delete-question" @click="removeEntry(activeId)">문항 삭제</button>
@@ -362,7 +358,7 @@ onMounted(() => {
               placeholder="경험을 바탕으로 작성해 주세요. 처음부터 완성된 문장이 아니어도 괜찮아요." />
           </label>
           <div class="word-count">
-            <span>글자 수는 공백 포함 기준입니다. 실제 제출 제한은 기업 공고를 확인하세요.</span>
+            <span>공백 포함 글자 수예요.</span>
             <strong>{{ activeEntry.answer.length.toLocaleString('ko-KR') }}자</strong>
           </div>
         </div>
@@ -370,9 +366,8 @@ onMounted(() => {
 
       <section class="bottom-panel">
         <div class="save-info">
-          <span class="eyebrow">DRAFT STATUS</span>
           <strong>{{ entries.length }}개 문항 · 총 {{ totalCharacters.toLocaleString('ko-KR') }}자</strong>
-          <p>초안 저장은 이 브라우저에서만 이루어집니다. AI 분석 시작을 누르면 현재 선택한 문항의 기업·직무·질문·답변이 백엔드를 거쳐 OpenAI API로 전송되고, 완료 후 분석 결과 페이지로 이동합니다. 공용 컴퓨터에서는 개인정보에 주의해 주세요.</p>
+          <p>초안은 이 브라우저에만 저장돼요. AI 분석을 시작하면 선택한 문항의 기업·직무·질문·답변이 서비스 서버를 거쳐 OpenAI로 전송돼요. 공용 컴퓨터에서는 개인정보에 주의해 주세요.</p>
           <p v-if="notice" :class="['notice', noticeType]" role="status">{{ notice }}</p>
         </div>
         <div class="actions">
@@ -387,63 +382,63 @@ onMounted(() => {
 </template>
 
 <style scoped>
-.resume-page { min-height: 100vh; min-height: 100dvh; background: #f7f7f7; color: #111; font-family: inherit; }
+.resume-page { min-height: 100vh; min-height: 100dvh; background: #f7f7f7; color: #111; }
 .topbar { min-height: 76px; padding: 0 clamp(22px, 5vw, 80px); background: #fff; border-bottom: 1px solid #e8e8e8; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.brand { display: flex; align-items: center; gap: 7px; font-size: 19px; font-weight: 800; letter-spacing: -.45px; white-space: nowrap; }
+.brand { display: flex; align-items: center; gap: 7px; font-size: var(--fs-xl); font-weight: var(--fw-extrabold); letter-spacing: -.45px; white-space: nowrap; }
 .brand-accent { color: #2b66c3; }
-.home-link { background: transparent; border: 1px solid #dedede; border-radius: 6px; padding: 11px 17px; font: inherit; font-size: 12px; font-weight: 650; cursor: pointer; }
+.home-link { background: transparent; border: 1px solid #dedede; border-radius: 6px; padding: 11px 17px; font-size: var(--fs-sm); font-weight: var(--fw-semibold); cursor: pointer; }
 .home-link:hover { border-color: #111; }
 .main-content { width: min(1240px, calc(100% - 44px)); margin: 0 auto; padding: 43px 0 65px; }
 .page-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; margin-bottom: 27px; }
-.eyebrow { color: #888; font-size: 10px; letter-spacing: 1.5px; font-weight: 750; }
-.page-heading h1 { margin: 12px 0 10px; font-size: clamp(28px, 3.8vw, 39px); letter-spacing: -1.3px; }
-.page-heading p { margin: 0; color: #888; font-size: 13px; line-height: 1.8; }
-.draft-status { display: flex; align-items: center; gap: 7px; color: #888; font-size: 11px; white-space: nowrap; }
+.eyebrow { color: #888; font-size: var(--fs-2xs); letter-spacing: 1.5px; font-weight: var(--fw-bold); }
+.page-heading h1 { margin: 0 0 10px; font-size: var(--fs-fluid-title); letter-spacing: -1.3px; }
+.page-heading p { margin: 0; color: #888; font-size: var(--fs-md); line-height: 1.8; }
+.draft-status { display: flex; align-items: center; gap: 7px; color: #888; font-size: var(--fs-xs); white-space: nowrap; }
 .status-dot { width: 7px; height: 7px; border-radius: 50%; background: #858585; }
 .status-dot.unsaved { background: #d79a28; }
 .target-card, .question-sidebar, .writing-card, .bottom-panel { background: #fff; border: 1px solid #e4e4e4; border-radius: 9px; }
 .target-card { padding: 26px 30px; margin-bottom: 20px; }
-.section-heading h2 { margin: 8px 0 21px; font-size: 20px; letter-spacing: -.6px; }
+.section-heading h2 { margin: 0 0 21px; font-size: var(--fs-2xl); letter-spacing: -.6px; }
 .target-inputs { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px; }
-.field { display: flex; flex-direction: column; gap: 10px; color: #333; font-weight: 650; font-size: 12px; }
-.field input, .field textarea { width: 100%; box-sizing: border-box; padding: 14px 16px; border: 1px solid #dedede; border-radius: 6px; background: #fbfbfb; outline: none; font: inherit; font-weight: 400; font-size: 13px; line-height: 1.8; color: #111; resize: vertical; }
+.field { display: flex; flex-direction: column; gap: 10px; color: #333; font-weight: var(--fw-semibold); font-size: var(--fs-sm); }
+.field input, .field textarea { width: 100%; box-sizing: border-box; padding: 14px 16px; border: 1px solid #dedede; border-radius: 6px; background: #fbfbfb; outline: none; font-weight: var(--fw-regular); font-size: var(--fs-md); line-height: 1.8; color: #111; resize: vertical; }
 .field input:focus, .field textarea:focus { border-color: #222; background: #fff; }
 .field input::placeholder, .field textarea::placeholder { color: #aaa; }
 .editor-layout { display: grid; grid-template-columns: 280px minmax(0,1fr); gap: 20px; align-items: start; }
 .question-sidebar { padding: 24px 17px; }
 .sidebar-head { padding: 0 7px 17px; }
-.sidebar-head h2 { margin: 10px 0 5px; font-size: 18px; }
-.sidebar-head p { margin: 0; color: #999; font-size: 11px; }
+.sidebar-head h2 { margin: 0 0 5px; font-size: var(--fs-xl); }
+.sidebar-head p { margin: 0; color: #999; font-size: var(--fs-xs); }
 .question-buttons { display: flex; flex-direction: column; gap: 8px; }
-.question-tab { position: relative; display: flex; flex-direction: column; gap: 8px; width: 100%; text-align: left; padding: 15px; border: 1px solid #eee; border-radius: 6px; background: #fafafa; font: inherit; cursor: pointer; }
+.question-tab { position: relative; display: flex; flex-direction: column; gap: 8px; width: 100%; text-align: left; padding: 15px; border: 1px solid #eee; border-radius: 6px; background: #fafafa; cursor: pointer; }
 .question-tab.active { border-color: #222; background: #f0f0f0; }
-.question-tab > span:first-child { font-size: 12px; font-weight: 700; }
-.question-tab small { font-size: 11px; font-weight: 400; color: #888; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; max-width: 100%; }
+.question-tab > span:first-child { font-size: var(--fs-sm); font-weight: var(--fw-bold); }
+.question-tab small { font-size: var(--fs-xs); font-weight: var(--fw-regular); color: #888; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; max-width: 100%; }
 .complete-dot { position: absolute; right: 13px; top: 15px; height: 7px; width: 7px; background: #2b66c3; border-radius: 50%; }
-.add-question { width: 100%; margin-top: 16px; padding: 13px 10px; border: 1px dashed #bbb; background: #fff; border-radius: 6px; font: inherit; font-weight: 650; font-size: 12px; cursor: pointer; }
+.add-question { width: 100%; margin-top: 16px; padding: 13px 10px; border: 1px dashed #bbb; background: #fff; border-radius: 6px; font-weight: var(--fw-semibold); font-size: var(--fs-sm); cursor: pointer; }
 .add-question:disabled { opacity: .5; cursor: not-allowed; }
 .writing-card { min-width: 0; padding: 29px 31px; }
 .editor-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 24px; }
-.editor-heading h2 { margin: 10px 0 0; font-size: 23px; }
-.delete-question { padding: 8px 12px; background: #fff; border: 1px solid #dedede; border-radius: 5px; color: #888; font-size: 11px; cursor: pointer; }
+.editor-heading h2 { margin: 0; font-size: var(--fs-3xl); }
+.delete-question { padding: 8px 12px; background: #fff; border: 1px solid #dedede; border-radius: 5px; color: #888; font-size: var(--fs-xs); cursor: pointer; }
 .delete-question:hover { color: #b42318; border-color: #b42318; }
 .question-input { min-height: 84px; }
 .answer-field { margin-top: 21px; }
 .answer-input { min-height: 260px; }
-.word-count { display: flex; justify-content: space-between; align-items: center; gap: 16px; color: #999; font-size: 11px; margin-top: 12px; }
+.word-count { display: flex; justify-content: space-between; align-items: center; gap: 16px; color: #999; font-size: var(--fs-xs); margin-top: 12px; }
 .word-count strong { color: #444; white-space: nowrap; }
 .bottom-panel { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-top: 20px; padding: 24px 30px; }
-.save-info strong { display: block; margin-top: 10px; font-size: 15px; }
-.save-info p { max-width: 580px; color: #888; font-size: 11px; line-height: 1.8; margin: 8px 0 0; }
-.save-info .notice { font-weight: 700; color: #2c6850; }
+.save-info strong { display: block; margin-top: 10px; font-size: var(--fs-lg); }
+.save-info p { max-width: 580px; color: #888; font-size: var(--fs-xs); line-height: 1.8; margin: 8px 0 0; }
+.save-info .notice { font-weight: var(--fw-bold); color: #2c6850; }
 .save-info .notice.error { color: #bb3434; }
 .actions { display: flex; flex-wrap: wrap; gap: 9px; justify-content: flex-end; flex-shrink: 0; }
-.actions button { font: inherit; font-size: 12px; font-weight: 700; padding: 13px 15px; border-radius: 5px; cursor: pointer; }
+.actions button { font-size: var(--fs-sm); font-weight: var(--fw-bold); padding: 13px 15px; border-radius: 5px; cursor: pointer; }
 .reset-button { color: #777; border: 1px solid #dedede; background: #fff; }
 .save-button { background: #111; color: #fff; border: 1px solid #111; }
 .analysis-button { color: #fff; border: 1px solid #2b66c3; background: #2b66c3; }
 .analysis-button:hover:not(:disabled) { background: #1b4f9f; }
 .analysis-button:disabled { cursor: not-allowed; opacity: .6; }
-@media (max-width: 850px) { .page-heading { align-items: flex-start; flex-direction: column; } .editor-layout { grid-template-columns: 1fr; } .question-buttons { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); } .bottom-panel { flex-direction: column; align-items: stretch; } .actions { justify-content: stretch; } .actions button { flex: 1; } }
-@media (max-width: 520px) { .topbar { padding: 0 16px; } .brand { gap: 4px; font-size: 15px; } .home-link { padding: 9px; font-size: 11px; } .main-content { width: calc(100% - 26px); padding-top: 25px; } .target-card,.writing-card,.bottom-panel { padding: 20px; } .target-inputs { grid-template-columns: 1fr; } .question-buttons { grid-template-columns: 1fr; } .word-count { align-items: flex-start; flex-direction: column; gap: 4px; } .actions { flex-direction: column; } }
+@media (max-width: 850px) { .page-heading { align-items: flex-start; flex-direction: column; } .editor-layout { grid-template-columns: minmax(0,1fr); } .question-buttons { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); } .bottom-panel { flex-direction: column; align-items: stretch; } .actions { justify-content: stretch; } .actions button { flex: 1; } }
+@media (max-width: 520px) { .topbar { padding: 0 16px; } .brand { gap: 4px; font-size: var(--fs-lg); } .home-link { padding: 9px; font-size: var(--fs-xs); } .main-content { width: calc(100% - 26px); padding-top: 25px; } .target-card,.writing-card,.bottom-panel { padding: 20px; } .target-inputs { grid-template-columns: 1fr; } .question-buttons { grid-template-columns: minmax(0,1fr); } .word-count { align-items: flex-start; flex-direction: column; gap: 4px; } .actions { flex-direction: column; } }
 </style>

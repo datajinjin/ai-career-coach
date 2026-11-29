@@ -9,7 +9,7 @@ OpenAI API로 면접 질문·피드백·면접관 음성을 생성하고, 브라
 - **자기소개서 AI 첨삭**: 사실관계는 그대로 두고 문장과 구성을 다듬은 수정본을 받아 원본과 나란히 비교합니다. 주요 수정 내역과 이유, 직접 보완할 내용을 함께 보여 주고, 글자 수 제한(선택)을 지정할 수 있으며, 첨삭본을 초안에 바로 반영할 수 있습니다.
 - **AI 모의면접 (13단계)**: 아이스브레이킹 → 지원동기 → 경험 → 직무 전문성 → 협업 → 상황 대처 → 입사 후 목표 → 마지막 질문 순서로, 직전 답변을 반영한 꼬리 질문을 생성합니다.
 - **자기소개서 연계 면접**: 분석한 자기소개서를 면접에 넘기면 `개인 경험`, `직무 전문성`, `협업과 소통` 3개 단계에서만 자기소개서 내용을 참고해 질문합니다.
-- **면접관 선택**: 남녀 면접관 6명(아바타)과 성격 3종(차분한 분석형, 날카로운 검증형, 친절한 코칭형) 중에서 고를 수 있습니다.
+- **면접관 설정**: 면접관 성격 3종(차분한 분석형, 날카로운 검증형, 친절한 코칭형) 중 하나를 고릅니다. 면접관의 성별(목소리)과 얼굴 이미지는 면접을 시작할 때 무작위로 정해지며(남녀 각 3명, AI 생성 이미지), 이어서 하는 면접에서는 같은 면접관이 유지됩니다.
 - **면접관 음성(TTS)**: 질문을 한국어 음성(WAV)으로 들려줍니다.
 - **음성 답변 인식**: 브라우저의 Web Speech API(`SpeechRecognition`)로 답변을 텍스트로 받아 적습니다.
 - **표정·자세 분석**: 웹캠 영상에서 MediaPipe `FaceLandmarker`와 `PoseLandmarker`로 표정과 자세를 분석해 피드백합니다.
@@ -21,6 +21,7 @@ OpenAI API로 면접 질문·피드백·면접관 음성을 생성하고, 브라
 | 구분 | 사용 기술 |
 | --- | --- |
 | 프론트엔드 | Vue 3, Vue CLI 5, Vuex, Vue Router, Less, `@mediapipe/tasks-vision` |
+| 글꼴 | Pretendard (SIL OFL 1.1) — `front/src/assets/fonts/pretendard/`에 포함, 외부 CDN 미사용 |
 | 백엔드 | Node.js (18 이상), Express 4, OpenAI Node SDK, dotenv, cors |
 | AI | OpenAI Responses API(질문, 피드백, 자소서 분석), Chat Completions 오디오 출력(음성 생성) |
 
@@ -132,6 +133,8 @@ node testInterviewerVoice.cjs
 | POST | `/api/resume/edit` | 자기소개서 첨삭 (분석과 같은 입력, 답변 50~5,000자, 선택 `charLimit` 100~5,000) |
 
 ## 참고 사항
+
+- 글꼴·굵기·크기는 `front/src/styles/global.css`의 CSS 변수(`--font-sans`, `--fw-*`, `--fs-*`)로만 지정합니다. 컴포넌트에서 `font-family`를 직접 쓰지 마세요.
 
 - 사용하는 모델명은 `backend/server.cjs` 상단의 `MODEL`, `AUDIO_MODEL` 상수에서 바꿀 수 있습니다.
 - 백엔드 주소는 `front/src/services/interviewApi.js`의 `API_BASE_URL`에, 허용 출처는 `server.cjs`의 `cors` 설정에 고정되어 있습니다. 배포할 때는 두 곳을 함께 바꿔야 합니다.

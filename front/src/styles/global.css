@@ -1,0 +1,70 @@
+/* ==========================================
+   AI CAREER COACH - 전역 타이포그래피
+   글꼴·굵기·크기는 이 파일의 변수로만 지정합니다.
+   컴포넌트에서는 font-family를 쓰지 말고
+   var(--fs-*), var(--fw-*)를 사용하세요.
+========================================== */
+
+/* Pretendard (SIL OFL 1.1) — 프로젝트에 포함된 가변 폰트, 사용한 글자 범위만 내려받습니다. */
+@import '../assets/fonts/pretendard/pretendard-dynamic-subset.css';
+
+:root {
+  /* 글꼴 */
+  --font-sans: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont,
+    'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', system-ui, sans-serif;
+
+  /* 굵기 단계 */
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+  --fw-extrabold: 800;
+
+  /* 크기 단계 (고정) */
+  --fs-2xs: 10px;
+  --fs-xs: 11px;
+  --fs-sm: 12px;
+  --fs-md: 13px;
+  --fs-base: 14px;
+  --fs-lg: 16px;
+  --fs-xl: 18px;
+  --fs-2xl: 20px;
+  --fs-3xl: 24px;
+  --fs-4xl: 28px;
+  --fs-5xl: 38px;
+  --fs-6xl: 64px;
+
+  /* 크기 단계 (화면 폭에 따라 변하는 값) */
+  --fs-fluid-sm: clamp(12px, .85vw, 14px);
+  --fs-fluid-md: clamp(13px, .9vw, 15px);
+  --fs-fluid-lead: clamp(13px, 1.05vw, 18px);
+  --fs-fluid-question: clamp(15px, 1.35vw, 19px);
+  --fs-fluid-logo: clamp(17px, 1.4vw, 23px);
+  --fs-fluid-section: clamp(21px, 2vw, 29px);
+  --fs-fluid-card: clamp(25px, 2vw, 34px);
+  --fs-fluid-title: clamp(26px, 3.6vw, 38px);
+  --fs-fluid-hero-sm: clamp(29px, 8vw, 43px);
+  --fs-fluid-hero-short: clamp(34px, 4.4vw, 60px);
+  --fs-fluid-hero: clamp(38px, 5vw, 76px);
+  --fs-fluid-hero-xl: clamp(48px, 5.5vw, 82px);
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-weight: var(--fw-regular);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* 버튼·입력창도 같은 글꼴을 사용합니다. */
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}

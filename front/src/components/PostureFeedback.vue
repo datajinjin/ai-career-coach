@@ -71,7 +71,7 @@ function loadPostureData() {
 
   if (!identity) {
     dataMessage.value =
-      '면접 기록을 확인할 수 없어 자세 분석 결과를 불러오지 못했습니다.'
+      '면접 기록을 확인하지 못해 자세 분석 결과를 불러오지 못했어요.'
     return
   }
 
@@ -81,7 +81,7 @@ function loadPostureData() {
 
     if (!raw) {
       dataMessage.value =
-        '이번 면접의 카메라 분석 기록이 없습니다.'
+        '이번 면접의 카메라 분석 기록이 없어요.'
       return
     }
 
@@ -93,7 +93,7 @@ function loadPostureData() {
       saved.identity !== identity
     ) {
       dataMessage.value =
-        '현재 면접에 해당하는 자세 분석 기록이 없습니다.'
+        '이번 면접의 자세 분석 기록이 없어요.'
       return
     }
 
@@ -102,7 +102,7 @@ function loadPostureData() {
       !saved.shoulders
     ) {
       dataMessage.value =
-        '저장된 자세 분석 데이터가 올바르지 않습니다.'
+        '저장된 자세 분석 기록을 읽지 못했어요.'
       return
     }
 
@@ -115,7 +115,7 @@ function loadPostureData() {
     )
 
     dataMessage.value =
-      '자세 분석 결과를 불러오는 중 오류가 발생했습니다.'
+      '자세 분석 결과를 불러오지 못했어요.'
   }
 }
 
@@ -245,7 +245,7 @@ const feedbackMessages = computed(() => {
     faceVisibleRate.value < 70
   ) {
     messages.push(
-      '일부 구간에서 얼굴이 충분히 감지되지 않았습니다. 카메라 위치와 조명을 확인해 보세요.'
+      '일부 구간에서 얼굴이 잘 감지되지 않았어요. 카메라 위치와 조명을 확인해 보세요.'
     )
   }
 
@@ -254,7 +254,7 @@ const feedbackMessages = computed(() => {
     faceFrontRate.value < 75
   ) {
     messages.push(
-      '얼굴이 정면에서 벗어나거나 기울어진 프레임이 상대적으로 많았습니다. 면접 중 카메라 방향을 의식하며 연습해 보세요.'
+      '얼굴이 정면에서 벗어나거나 기울어진 프레임이 많은 편이었어요. 카메라 방향을 의식하며 연습해 보세요.'
     )
   }
 
@@ -263,7 +263,7 @@ const feedbackMessages = computed(() => {
     shoulderAlignedRate.value < 75
   ) {
     messages.push(
-      '어깨가 기울어져 보이는 프레임이 상대적으로 많았습니다. 앉은 위치와 카메라가 수평인지 확인해 보세요.'
+      '어깨가 기울어져 보이는 프레임이 많은 편이었어요. 앉은 위치와 카메라가 수평인지 확인해 보세요.'
     )
   }
 
@@ -274,11 +274,11 @@ const feedbackMessages = computed(() => {
 
   if (!hasEnoughData) {
     messages.push(
-      '분석 가능한 영상 프레임이 부족합니다. 다음 면접에서는 카메라를 켜고 얼굴과 양쪽 어깨가 잘 보이도록 조정해 주세요.'
+      '분석할 수 있는 영상이 부족해요. 다음에는 카메라를 켜고 얼굴과 양쪽 어깨가 잘 보이게 해 주세요.'
     )
   } else if (messages.length === 0) {
     messages.push(
-      '분석된 프레임에서는 얼굴 방향과 어깨 위치가 비교적 안정적으로 나타났습니다. 다만 카메라 각도와 측정 환경에 따라 결과가 달라질 수 있습니다.'
+      '얼굴 방향과 어깨 위치가 비교적 안정적이었어요. 카메라 각도와 환경에 따라 결과가 달라질 수 있어요.'
     )
   }
 
@@ -348,15 +348,10 @@ watch(
 
     <div class="report-header">
       <div>
-        <span class="report-eyebrow">
-          INTERVIEW POSTURE REPORT
-        </span>
-
         <h2>얼굴 및 자세 분석</h2>
 
         <p>
-          면접 중 카메라로 측정한
-          얼굴 방향과 어깨 기울기 결과입니다.
+          카메라로 측정한 얼굴 방향과 어깨 기울기예요.
         </p>
       </div>
 
@@ -391,9 +386,7 @@ watch(
       <p>{{ dataMessage }}</p>
 
       <span>
-        카메라를 사용하지 않았거나
-        분석 기록이 없는 경우에는
-        자세를 평가하지 않습니다.
+        카메라를 쓰지 않았거나 분석 기록이 없으면 자세를 평가하지 않아요.
       </span>
     </div>
 
@@ -446,10 +439,6 @@ watch(
 
       <!-- 개선 안내 -->
       <div class="feedback-guide">
-        <span class="section-eyebrow">
-          POSTURE FEEDBACK
-        </span>
-
         <h3>자세 개선 안내</h3>
 
         <p
@@ -463,10 +452,6 @@ watch(
 
       <!-- 상세 측정 기록 -->
       <div class="detail-section">
-        <span class="section-eyebrow">
-          ANALYSIS DETAILS
-        </span>
-
         <h3>세부 측정 기록</h3>
 
         <div class="detail-grid">
@@ -478,14 +463,13 @@ watch(
             <span>{{ item.label }}</span>
 
             <strong>
-              {{ item.count }}회
+              {{ item.count }}프레임
             </strong>
           </div>
         </div>
 
         <p class="detail-note">
-          위 횟수는 실제 자세 변경 횟수가 아닌
-          분석된 영상 프레임 수입니다.
+          자세가 바뀐 횟수가 아니라 해당 자세로 분석된 영상 프레임 수예요.
         </p>
       </div>
 
@@ -494,19 +478,8 @@ watch(
         <strong>분석 결과 안내</strong>
 
         <p>
-          이 결과는 카메라가 켜진 동안
-          분석 가능한 영상 프레임을 기준으로
-          계산했습니다.
-          전체 면접 시간에 대한 비율이 아니며,
-          시선·집중력·자신감·감정 상태를
-          측정한 결과도 아닙니다.
-        </p>
-
-        <p>
-          얼굴과 어깨 위치는
-          웹캠 높이, 조명, 촬영 각도 등에
-          영향을 받으므로 연습용 참고 지표로
-          활용해 주세요.
+          카메라가 켜진 동안 분석된 프레임 기준이며, 시선·집중력·자신감·감정을 측정한 결과가 아니에요.
+          웹캠 높이, 조명, 각도에 따라 달라지니 연습용 참고 지표로 활용해 주세요.
         </p>
       </div>
 
@@ -537,21 +510,21 @@ watch(
 .report-eyebrow,
 .section-eyebrow {
   color: #888;
-  font-size: 10px;
-  font-weight: bold;
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-bold);
   letter-spacing: 1.8px;
 }
 
 .report-header h2 {
   margin: 11px 0;
-  font-size: 24px;
+  font-size: var(--fs-3xl);
   letter-spacing: -0.7px;
 }
 
 .report-header p {
   margin: 0;
   color: #888;
-  font-size: 12px;
+  font-size: var(--fs-sm);
   line-height: 1.8;
 }
 
@@ -576,13 +549,13 @@ watch(
 
 .empty-state p {
   margin: 0 0 12px;
-  font-size: 14px;
-  font-weight: 600;
+  font-size: var(--fs-base);
+  font-weight: var(--fw-semibold);
 }
 
 .empty-state span {
   color: #888;
-  font-size: 12px;
+  font-size: var(--fs-sm);
   line-height: 1.8;
 }
 
@@ -606,13 +579,13 @@ watch(
 
 .metric-label {
   color: #666;
-  font-size: 12px;
-  font-weight: 600;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
 }
 
 .metric-value {
   margin-top: 16px;
-  font-size: 30px;
+  font-size: var(--fs-4xl);
   line-height: 1.2;
   letter-spacing: -1px;
 }
@@ -636,13 +609,13 @@ watch(
 .metric-count {
   margin-top: 11px;
   color: #777;
-  font-size: 11px;
+  font-size: var(--fs-xs);
 }
 
 .metric-description {
   margin: 10px 0 0;
   color: #888;
-  font-size: 11px;
+  font-size: var(--fs-xs);
   line-height: 1.7;
 }
 
@@ -658,13 +631,13 @@ watch(
 .feedback-guide h3,
 .detail-section h3 {
   margin: 10px 0 18px;
-  font-size: 17px;
+  font-size: var(--fs-lg);
 }
 
 .feedback-message {
   margin: 0 0 12px;
   color: #444;
-  font-size: 13px;
+  font-size: var(--fs-md);
   line-height: 1.9;
 }
 
@@ -692,7 +665,7 @@ watch(
   padding: 15px 17px;
   border: 1px solid #eee;
   border-radius: 5px;
-  font-size: 12px;
+  font-size: var(--fs-sm);
 }
 
 .detail-item span {
@@ -707,7 +680,7 @@ watch(
 .detail-note {
   margin: 13px 0 0;
   color: #999;
-  font-size: 11px;
+  font-size: var(--fs-xs);
   line-height: 1.7;
 }
 
@@ -720,13 +693,13 @@ watch(
 }
 
 .analysis-note strong {
-  font-size: 12px;
+  font-size: var(--fs-sm);
 }
 
 .analysis-note p {
   margin: 10px 0 0;
   color: #888;
-  font-size: 11px;
+  font-size: var(--fs-xs);
   line-height: 1.9;
 }
 

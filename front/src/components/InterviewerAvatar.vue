@@ -51,18 +51,9 @@ const photoSrc = computed(() => {
           draggable="false"
         />
         <div v-else class="photo-placeholder">
-          면접관 사진 경로를 확인해 주세요
+          면접관 사진을 불러오지 못했어요
         </div>
-        <span class="photo-badge">AI GENERATED INTERVIEWER</span>
-      </div>
-
-      <div class="avatar-status" role="status">
-        <span class="status-dot"></span>
-        <span>
-          {{ speaking
-            ? 'AI 면접관이 질문하고 있습니다'
-            : 'AI 면접관이 답변을 기다리고 있습니다' }}
-        </span>
+        <span class="photo-badge">AI 생성 이미지</span>
       </div>
     </div>
 
@@ -124,7 +115,7 @@ const photoSrc = computed(() => {
   box-sizing: border-box;
   color: #bbb;
   text-align: center;
-  font-size: 12px;
+  font-size: var(--fs-sm);
 }
 
 .photo-badge {
@@ -135,8 +126,8 @@ const photoSrc = computed(() => {
   border-radius: 3px;
   background: rgba(0, 0, 0, .58);
   color: #fff;
-  font-size: 8px;
-  font-weight: 700;
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-bold);
   letter-spacing: .7px;
   pointer-events: none;
 }
@@ -150,7 +141,7 @@ const photoSrc = computed(() => {
   max-width: 100%;
   margin-top: 14px;
   color: #ddd;
-  font-size: 11px;
+  font-size: var(--fs-xs);
   text-align: center;
 }
 

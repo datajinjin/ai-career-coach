@@ -312,7 +312,7 @@ function stop() {
     }
 
     state.value = 'ready'
-    message.value = '음성 재생이 중지되었습니다'
+    message.value = '음성 재생을 멈췄어요'
   } else {
     state.value = 'idle'
     message.value = ''
@@ -351,7 +351,7 @@ async function playAudio() {
     ) return
 
     state.value = 'playing'
-    message.value = 'AI 면접관이 말하고 있습니다'
+    message.value = 'AI 면접관이 말하고 있어요'
 
     setSpeaking(true)
 
@@ -367,8 +367,8 @@ async function playAudio() {
 
     message.value =
       error.name === 'NotAllowedError'
-        ? '자동 재생이 제한되었습니다. 질문 듣기를 눌러주세요.'
-        : '음성 재생에 실패했습니다. 다시 시도해 주세요.'
+        ? '브라우저가 자동 재생을 막았어요. 질문 듣기를 눌러 주세요.'
+        : '음성을 재생하지 못했어요. 다시 시도해 주세요.'
 
     console.warn('음성 재생 오류:', error)
   }
@@ -397,7 +397,7 @@ async function generateAudio(shouldPlay = true) {
   controller = activeController
 
   state.value = 'loading'
-  message.value = 'AI 면접관 음성을 준비하고 있습니다'
+  message.value = 'AI 면접관 음성을 준비하고 있어요'
 
   try {
     const response = await fetch(API_URL, {
@@ -423,7 +423,7 @@ async function generateAudio(shouldPlay = true) {
 
       throw new Error(
         errorData?.message ||
-        '면접관 음성 생성에 실패했습니다'
+        '면접관 음성을 만들지 못했어요'
       )
     }
 
@@ -436,7 +436,7 @@ async function generateAudio(shouldPlay = true) {
       !blob.type.includes('audio')
     ) {
       throw new Error(
-        '음성 파일 형식이 올바르지 않습니다'
+        '음성을 재생할 수 없어요. 다시 시도해 주세요'
       )
     }
 
@@ -448,7 +448,7 @@ async function generateAudio(shouldPlay = true) {
 
     audio.onplaying = () => {
       state.value = 'playing'
-      message.value = 'AI 면접관이 말하고 있습니다'
+      message.value = 'AI 면접관이 말하고 있어요'
       setSpeaking(true)
     }
 
@@ -457,7 +457,7 @@ async function generateAudio(shouldPlay = true) {
 
       if (state.value === 'playing') {
         state.value = 'ready'
-        message.value = '음성 재생이 일시 중지되었습니다'
+        message.value = '음성 재생이 일시 중지됐어요'
       }
     }
 
@@ -467,18 +467,18 @@ async function generateAudio(shouldPlay = true) {
 
     audio.onended = () => {
       state.value = 'ready'
-      message.value = '음성 재생이 완료되었습니다'
+      message.value = '음성 재생이 끝났어요'
       setSpeaking(false)
     }
 
     audio.onerror = () => {
       state.value = 'error'
-      message.value = '음성을 재생할 수 없습니다'
+      message.value = '음성을 재생할 수 없어요'
       setSpeaking(false)
     }
 
     state.value = 'ready'
-    message.value = '음성이 준비되었습니다'
+    message.value = '음성이 준비됐어요'
 
     if (shouldPlay) {
       await playAudio()
@@ -494,7 +494,7 @@ async function generateAudio(shouldPlay = true) {
     setSpeaking(false)
 
     message.value =
-      error.message || '음성 생성에 실패했습니다'
+      error.message || '음성을 만들지 못했어요'
 
     console.error('AI 면접관 음성 오류:', error)
 
@@ -519,7 +519,7 @@ function toggleAutoPlay() {
     stop()
   } else {
     message.value =
-      '다음 질문부터 자동 재생을 시도합니다'
+      '다음 질문부터 자동으로 재생해요'
   }
 }
 
@@ -593,15 +593,6 @@ onBeforeUnmount(() => {
           <p>{{ voiceLabel }} · {{ personality }}</p>
         </div>
       </div>
-
-      <span class="voice-indicator">
-        {{ state === 'playing'
-          ? 'SPEAKING'
-          : state === 'loading'
-            ? 'GENERATING'
-            : 'VOICE READY'
-        }}
-      </span>
     </div>
 
     <div class="voice-actions">
@@ -613,12 +604,12 @@ onBeforeUnmount(() => {
       >
         <span>
           {{ state === 'loading'
-            ? '음성 준비 중...'
+            ? '음성 준비 중'
             : state === 'playing'
               ? '처음부터 다시 듣기'
               : isClosing
                 ? '마무리 인사 듣기'
-                : '질문 듣기 / 다시 듣기'
+                : '질문 듣기'
           }}
         </span>
         <span>▶</span>
@@ -652,7 +643,7 @@ onBeforeUnmount(() => {
         :class="{ active: speaking }"
       ></span>
 
-      {{ message || 'AI가 생성한 한국어 면접관 음성입니다' }}
+      {{ message }}
     </p>
   </section>
 </template>
@@ -692,20 +683,20 @@ onBeforeUnmount(() => {
 
 .voice-title strong {
   color: #111;
-  font-size: 14px;
+  font-size: var(--fs-base);
 }
 
 .voice-title p {
   margin: 6px 0 0;
   color: #888;
-  font-size: 11px;
+  font-size: var(--fs-xs);
 }
 
 .voice-indicator {
   color: #888;
-  font-size: 10px;
+  font-size: var(--fs-2xs);
   letter-spacing: 1px;
-  font-weight: bold;
+  font-weight: var(--fw-bold);
 }
 
 .voice-actions {
@@ -718,8 +709,8 @@ onBeforeUnmount(() => {
   min-height: 43px;
   padding: 12px 16px;
   border-radius: 4px;
-  font-size: 12px;
-  font-weight: bold;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
   cursor: pointer;
 }
 
@@ -762,7 +753,7 @@ onBeforeUnmount(() => {
   gap: 9px;
   margin: 17px 0 0;
   color: #888;
-  font-size: 11px;
+  font-size: var(--fs-xs);
   line-height: 1.7;
 }
 

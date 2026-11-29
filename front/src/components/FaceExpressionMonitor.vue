@@ -101,7 +101,7 @@ async function initializeModel() {
   } catch (error) {
     initializingFailed = true
     summary.status = 'error'
-    summary.note = '표정 분석 모델을 불러오지 못했습니다. 네트워크와 MediaPipe 설치를 확인해 주세요.'
+    summary.note = '표정 분석을 시작하지 못했어요. 네트워크 연결을 확인해 주세요.'
     console.warn('표정 모델 초기화 실패:', error)
     saveSummary()
   } finally {
@@ -159,7 +159,7 @@ function sample() {
     if (summary.sampledFrames % 8 === 0) saveSummary()
   } catch (error) {
     summary.status = 'error'
-    summary.note = '표정 프레임 분석이 중단되었습니다.'
+    summary.note = '표정 분석이 중단됐어요.'
     console.warn('표정 분석 실패:', error)
     initializingFailed = true
     saveSummary()

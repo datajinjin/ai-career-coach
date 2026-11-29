@@ -58,7 +58,7 @@ function restoreFeedback() {
   feedback.value = saved
 
   feedbackStatus.value =
-    '이전에 생성한 AI 종합 피드백을 불러왔습니다'
+    '이전에 만든 피드백을 불러왔어요'
 
   console.log('추가 API 요청 없이 피드백 복원 완료')
 
@@ -104,7 +104,7 @@ async function generateFeedback() {
       !Array.isArray(data.practiceTips)
     ) {
       throw new Error(
-        'AI 피드백 결과를 확인할 수 없습니다'
+        'AI 피드백을 받지 못했어요. 다시 시도해 주세요'
       )
     }
 
@@ -119,8 +119,8 @@ async function generateFeedback() {
     )
 
     feedbackStatus.value = saved
-      ? 'AI 종합 피드백이 브라우저에 저장되었습니다'
-      : '피드백은 생성되었지만 브라우저에 저장하지 못했습니다'
+      ? '피드백을 이 브라우저에 저장했어요'
+      : '피드백은 만들었지만 브라우저에 저장하지 못했어요'
 
     console.log('AI 종합 피드백 생성 완료')
 
@@ -128,7 +128,7 @@ async function generateFeedback() {
     console.error('AI 피드백 오류:', error)
 
     errorMessage.value =
-      error.message || '피드백 생성에 실패했습니다'
+      error.message || '피드백을 만들지 못했어요. 다시 시도해 주세요'
 
   } finally {
     loading.value = false
@@ -277,7 +277,7 @@ function downloadReport() {
     console.error('리포트 다운로드 오류:', error)
 
     downloadError.value =
-      '리포트를 저장하지 못했습니다. 다시 시도해 주세요.'
+      '리포트를 저장하지 못했어요. 다시 시도해 주세요.'
   }
 }
 
@@ -301,37 +301,14 @@ onMounted(() => {
     <!-- 리포트 헤더 -->
     <div class="report-heading">
       <div>
-        <span class="report-eyebrow">
-          INTERVIEW.AI / FEEDBACK REPORT
-        </span>
-
-        <h2>AI 면접 분석 리포트</h2>
+        <h2>AI 답변 분석</h2>
 
         <p>
-          면접 답변을 바탕으로 강점과 개선 방향을
-          분석한 결과입니다
+          답변을 바탕으로 강점과 보완할 점을 정리했어요.
         </p>
       </div>
 
       <div class="report-symbol">AI</div>
-    </div>
-
-    <!-- 기본 정보 -->
-    <div class="report-meta">
-      <div>
-        <span>COMPANY</span>
-        <strong>{{ company }}</strong>
-      </div>
-
-      <div>
-        <span>POSITION</span>
-        <strong>{{ position }}</strong>
-      </div>
-
-      <div>
-        <span>ANSWERED</span>
-        <strong>{{ history.length }}개 답변</strong>
-      </div>
     </div>
 
     <!-- 분석 중 -->
@@ -342,11 +319,10 @@ onMounted(() => {
     >
       <div class="report-spinner"></div>
 
-      <h3>AI가 면접 답변을 분석하고 있습니다</h3>
+      <h3>AI가 답변을 분석하고 있어요</h3>
 
       <p>
-        지원동기와 경험, 직무 전문성 등을
-        종합적으로 살펴보고 있습니다
+        지원동기, 경험, 직무 전문성을 살펴보고 있어요.
       </p>
     </div>
 
@@ -356,7 +332,7 @@ onMounted(() => {
       class="report-error"
       role="alert"
     >
-      <h3>피드백을 생성하지 못했습니다</h3>
+      <h3>피드백을 만들지 못했어요</h3>
 
       <p>{{ errorMessage }}</p>
 
@@ -388,8 +364,8 @@ onMounted(() => {
           <strong>면접 결과 보관하기</strong>
 
           <p>
-            AI 종합 피드백과 전체 질문·답변 기록을
-            하나의 파일로 저장할 수 있습니다
+            피드백과 전체 질문·답변 기록을
+            파일 하나로 저장해요.
           </p>
         </div>
 
@@ -427,9 +403,6 @@ onMounted(() => {
 
       <!-- 종합 평가 -->
       <section class="summary-section">
-        <span class="section-eyebrow">
-          01 / OVERVIEW
-        </span>
 
         <h3>종합 평가</h3>
 
@@ -441,9 +414,6 @@ onMounted(() => {
 
         <section class="analysis-card">
           <div class="analysis-card-heading">
-            <span class="section-eyebrow">
-              02 / STRENGTHS
-            </span>
 
             <span class="card-icon">+</span>
           </div>
@@ -465,9 +435,6 @@ onMounted(() => {
 
         <section class="analysis-card">
           <div class="analysis-card-heading">
-            <span class="section-eyebrow">
-              03 / IMPROVEMENTS
-            </span>
 
             <span class="card-icon">↗</span>
           </div>
@@ -490,9 +457,6 @@ onMounted(() => {
 
       <!-- 직무 연관성 -->
       <section class="job-section">
-        <span class="section-eyebrow">
-          04 / JOB RELEVANCE
-        </span>
 
         <h3>직무 연관성 분석</h3>
 
@@ -501,9 +465,6 @@ onMounted(() => {
 
       <!-- 연습 방법 -->
       <section class="practice-section">
-        <span class="section-eyebrow">
-          05 / NEXT STEPS
-        </span>
 
         <h3>다음 면접을 위한 연습 방향</h3>
 
@@ -521,9 +482,8 @@ onMounted(() => {
       </section>
 
       <p class="report-disclaimer">
-        본 리포트는 AI 모의면접 답변에 대한 참고용 분석이며,
-        실제 기업의 채용 평가나 합격 가능성을 나타내지 않습니다.
-        음성 전달력과 표정·자세는 이번 분석에 포함되지 않습니다.
+        답변 내용만 분석한 참고용 결과이며, 실제 채용 평가나 합격 가능성을 뜻하지 않아요.
+        음성 전달력과 표정·자세는 포함되지 않아요.
       </p>
     </div>
 
@@ -556,8 +516,8 @@ onMounted(() => {
 .report-eyebrow,
 .section-eyebrow {
   display: block;
-  font-size: 10px;
-  font-weight: bold;
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-bold);
   letter-spacing: 1.8px;
 }
 
@@ -567,14 +527,14 @@ onMounted(() => {
 
 .report-heading h2 {
   margin: 15px 0 10px;
-  font-size: 29px;
+  font-size: var(--fs-4xl);
   letter-spacing: -1px;
 }
 
 .report-heading p {
   margin: 0;
   color: #bbb;
-  font-size: 13px;
+  font-size: var(--fs-md);
   line-height: 1.8;
 }
 
@@ -587,8 +547,8 @@ onMounted(() => {
   border: 1px solid #555;
   border-radius: 50%;
   color: #fff;
-  font-size: 20px;
-  font-weight: bold;
+  font-size: var(--fs-2xl);
+  font-weight: var(--fw-bold);
 }
 
 /* 기본 정보 */
@@ -610,13 +570,13 @@ onMounted(() => {
 
 .report-meta span {
   color: #999;
-  font-size: 10px;
-  font-weight: bold;
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-bold);
   letter-spacing: 1px;
 }
 
 .report-meta strong {
-  font-size: 13px;
+  font-size: var(--fs-md);
   color: #222;
   overflow-wrap: anywhere;
 }
@@ -637,7 +597,7 @@ onMounted(() => {
   border-radius: 5px;
   background: #fafafa;
   color: #555;
-  font-size: 12px;
+  font-size: var(--fs-sm);
   line-height: 1.6;
 }
 
@@ -650,7 +610,7 @@ onMounted(() => {
   border-radius: 50%;
   background: #111;
   color: #fff;
-  font-size: 12px;
+  font-size: var(--fs-sm);
 }
 
 /* 다운로드 영역 */
@@ -672,14 +632,14 @@ onMounted(() => {
 }
 
 .download-description strong {
-  font-size: 14px;
+  font-size: var(--fs-base);
   color: #111;
 }
 
 .download-description p {
   margin: 9px 0 0;
   color: #777;
-  font-size: 12px;
+  font-size: var(--fs-sm);
   line-height: 1.8;
 }
 
@@ -695,8 +655,8 @@ onMounted(() => {
   border-radius: 4px;
   background: #111;
   color: #fff;
-  font-size: 12px;
-  font-weight: bold;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
   cursor: pointer;
 }
 
@@ -709,7 +669,7 @@ onMounted(() => {
   padding: 13px;
   background: #fff3f3;
   color: #b42318;
-  font-size: 12px;
+  font-size: var(--fs-sm);
   border-radius: 4px;
 }
 
@@ -721,7 +681,7 @@ onMounted(() => {
 
 .report-content h3 {
   margin: 13px 0 20px;
-  font-size: 21px;
+  font-size: var(--fs-2xl);
   color: #111;
   letter-spacing: -0.6px;
 }
@@ -740,7 +700,7 @@ onMounted(() => {
 .job-section p {
   margin: 0;
   color: #444;
-  font-size: 14px;
+  font-size: var(--fs-base);
   line-height: 2;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -776,7 +736,7 @@ onMounted(() => {
 }
 
 .card-icon {
-  font-size: 24px;
+  font-size: var(--fs-3xl);
   color: #555;
 }
 
@@ -791,8 +751,8 @@ onMounted(() => {
 .item-number {
   padding-top: 3px;
   color: #999;
-  font-size: 11px;
-  font-weight: bold;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
 }
 
 .analysis-item p {
@@ -800,7 +760,7 @@ onMounted(() => {
   min-width: 0;
   margin: 0;
   color: #444;
-  font-size: 13px;
+  font-size: var(--fs-md);
   line-height: 1.9;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -818,15 +778,15 @@ onMounted(() => {
 
 .practice-number {
   color: #777;
-  font-size: 17px;
-  font-weight: bold;
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-bold);
 }
 
 .practice-item p {
   flex: 1;
   min-width: 0;
   margin: 0;
-  font-size: 14px;
+  font-size: var(--fs-base);
   line-height: 1.9;
   color: #444;
   white-space: pre-wrap;
@@ -837,7 +797,7 @@ onMounted(() => {
   padding-top: 20px;
   border-top: 1px solid #eee;
   color: #999;
-  font-size: 11px;
+  font-size: var(--fs-xs);
   line-height: 1.8;
 }
 
@@ -851,13 +811,13 @@ onMounted(() => {
 
 .report-loading h3,
 .report-error h3 {
-  font-size: 18px;
+  font-size: var(--fs-xl);
 }
 
 .report-loading p,
 .report-error p {
   color: #888;
-  font-size: 13px;
+  font-size: var(--fs-md);
   line-height: 1.8;
 }
 
@@ -882,7 +842,7 @@ onMounted(() => {
   color: #fff;
   border: none;
   border-radius: 4px;
-  font-weight: bold;
+  font-weight: var(--fw-bold);
   cursor: pointer;
 }
 
@@ -900,13 +860,13 @@ onMounted(() => {
   }
 
   .report-heading h2 {
-    font-size: 24px;
+    font-size: var(--fs-3xl);
   }
 
   .report-symbol {
     width: 48px;
     height: 48px;
-    font-size: 15px;
+    font-size: var(--fs-lg);
   }
 
   .analysis-grid {

@@ -328,11 +328,13 @@ function hasKey(res) {
 
   if (process.env.OPENAI_API_KEY) return true;
 
+  console.error('OPENAI_API_KEY가 설정되지 않았습니다.');
+
   res.status(500).json({
 
     success: false,
 
-    message: 'API 키가 설정되지 않았습니다.'
+    message: 'AI 서비스를 잠시 이용할 수 없어요. 잠시 후 다시 시도해 주세요.'
 
   });
 
@@ -354,23 +356,23 @@ function handleError(error, res) {
 
   );
 
-  let message = 'AI 요청 처리에 실패했습니다.';
+  let message = 'AI 요청을 처리하지 못했어요. 잠시 후 다시 시도해 주세요.';
 
   if (error.status === 401) {
 
-    message = 'API 키를 확인해 주세요.';
+    message = 'AI 서비스를 잠시 이용할 수 없어요. 잠시 후 다시 시도해 주세요.';
 
   } else if (error.status === 429) {
 
     message =
 
-      'API 사용 한도나 결제 설정을 확인해 주세요.';
+      'AI 서비스를 잠시 이용할 수 없어요. 잠시 후 다시 시도해 주세요.';
 
   } else if (error.formatError) {
 
     message =
 
-      '올바른 질문을 생성하지 못했습니다. 다시 시도해 주세요.';
+      '질문을 만들지 못했어요. 다시 시도해 주세요.';
 
   }
 
@@ -745,7 +747,7 @@ app.post('/api/interview/setup', (req, res) => {
 
     success: true,
 
-    message: '면접 설정이 서버에 전달되었습니다.',
+    message: '면접 설정을 확인했어요.',
 
     interview: {
 
@@ -879,7 +881,7 @@ app.post('/api/interview/followup', async (req, res) => {
 
       success: false,
 
-      message: '질문 번호 또는 면접 내용을 확인해 주세요.'
+      message: '면접 진행 정보가 올바르지 않아요. 다시 시도해 주세요.'
 
     });
 
@@ -1009,7 +1011,7 @@ app.post('/api/interview/feedback', async (req, res) => {
 
       message:
 
-        '면접 설정과 질문·답변 기록을 확인해 주세요.'
+        '면접 기록이 올바르지 않아요. 다시 시도해 주세요.'
 
     });
 
@@ -1187,7 +1189,7 @@ app.post('/api/interview/speech', async (req, res) => {
 
       message:
 
-        '대사, 면접관 음성 또는 성격 설정을 확인해 주세요.'
+        '음성을 만들 수 없는 요청이에요. 다시 시도해 주세요.'
 
     });
 

@@ -70,15 +70,14 @@ function applyRevision() {
       <strong class="brand" aria-label="AI Career Coach">
         <span>AI</span><span class="brand-accent">CAREER</span><span>COACH</span>
       </strong>
-      <button type="button" class="home-link" @click="emit('back')">← 홈으로</button>
+      <button type="button" class="home-link" @click="emit('back')">← 홈</button>
     </header>
 
     <main class="content">
       <div class="headline">
         <div>
-          <span class="eyebrow">RESUME EDITING · STEP 02</span>
           <h1>AI 자기소개서 첨삭 결과</h1>
-          <p>원본의 사실관계는 유지하고 문장과 구성을 다듬은 수정본이에요.</p>
+          <p>사실은 그대로 두고 문장과 구성을 다듬었어요.</p>
         </div>
         <span class="result-pill">첨삭 완료</span>
       </div>
@@ -110,12 +109,12 @@ function applyRevision() {
       </p>
 
       <section class="card">
-        <div class="section-title"><span class="eyebrow">EDITING SUMMARY</span><h2>첨삭 요약</h2></div>
+        <div class="section-title"><h2>첨삭 요약</h2></div>
         <p class="summary">{{ edit.summary || '첨삭 내용을 확인할 수 없습니다.' }}</p>
       </section>
 
       <section v-if="editedEntry" class="card">
-        <div class="section-title"><span class="eyebrow">BEFORE · AFTER</span><h2>원본과 첨삭본 비교</h2></div>
+        <div class="section-title"><h2>원본과 첨삭본 비교</h2></div>
         <div class="original-question">{{ editedEntry.question }}</div>
         <div class="compare-grid">
           <article>
@@ -137,7 +136,7 @@ function applyRevision() {
       </section>
 
       <section v-if="edit.changes?.length" class="card">
-        <div class="section-title"><span class="eyebrow">CHANGES</span><h2>주요 수정 내역</h2></div>
+        <div class="section-title"><h2>주요 수정 내역</h2></div>
         <div class="change-list">
           <article v-for="(item, i) in edit.changes" :key="i" class="change">
             <span class="change-number">{{ String(i + 1).padStart(2, '0') }}</span>
@@ -149,23 +148,22 @@ function applyRevision() {
       </section>
 
       <section v-if="edit.needsConfirmation?.length" class="card">
-        <div class="section-title"><span class="eyebrow">YOUR INPUT NEEDED</span><h2>직접 보완하면 좋은 내용</h2></div>
+        <div class="section-title"><h2>직접 보완하면 좋은 내용</h2></div>
         <ul class="plain-list"><li v-for="(item, i) in edit.needsConfirmation" :key="i">{{ item }}</li></ul>
-        <p class="footnote">AI는 원본에 없는 경험이나 수치를 만들어 넣지 않았어요. 실제 사실을 바탕으로 직접 채워 주세요.</p>
+        <p class="footnote">원본에 없는 경험이나 수치는 넣지 않았어요. 실제 내용으로 직접 채워 주세요.</p>
       </section>
 
       <section class="next-step">
         <div>
-          <span class="next-eyebrow">NEXT STEP</span>
           <h2>첨삭본을 다듬고 점검해 보세요</h2>
-          <p>초안에 반영한 뒤 다시 첨삭하거나, 자기소개서 분석으로 항목별 평가와 예상 면접 질문을 확인할 수 있어요.</p>
+          <p>초안에 반영한 뒤 다시 첨삭하거나, 분석으로 항목별 평가와 예상 질문을 확인해 보세요.</p>
         </div>
         <div class="buttons">
           <button type="button" class="edit-button" @click="emit('edit-again')">← 다시 첨삭하기</button>
           <button type="button" class="analysis-button" @click="emit('open-analysis')">자기소개서 분석하기 ↗</button>
         </div>
       </section>
-      <p class="disclaimer">첨삭은 취업 준비를 돕는 참고 의견이며, 실제 기업의 평가나 AI 작성 여부 판정은 아닙니다. 제출 전 내용이 사실과 맞는지 꼭 확인해 주세요.</p>
+      <p class="disclaimer">첨삭 결과는 참고용이며 실제 기업의 평가나 AI 작성 여부 판정이 아니에요. 제출 전에 사실과 맞는지 꼭 확인해 주세요.</p>
     </main>
   </div>
 </template>
@@ -173,60 +171,60 @@ function applyRevision() {
 <style scoped>
 .edit-result-page { min-height: 100dvh; background: #f7f7f7; color: #111; }
 .topbar { min-height: 76px; padding: 0 clamp(22px,5vw,80px); background: #fff; border-bottom: 1px solid #e8e8e8; display: flex; justify-content: space-between; align-items: center; gap: 15px; }
-.brand { display: inline-flex; align-items: center; gap: 5px; font-size: 19px; letter-spacing: -.5px; font-weight: 800; white-space: nowrap; }
+.brand { display: inline-flex; align-items: center; gap: 5px; font-size: var(--fs-xl); letter-spacing: -.5px; font-weight: var(--fw-extrabold); white-space: nowrap; }
 .brand-accent { color: #2b66c3; }
-.home-link { padding: 10px 15px; background: #fff; border: 1px solid #ddd; border-radius: 6px; font-size: 12px; font-weight: 650; cursor: pointer; }
+.home-link { padding: 10px 15px; background: #fff; border: 1px solid #ddd; border-radius: 6px; font-size: var(--fs-sm); font-weight: var(--fw-semibold); cursor: pointer; }
 .content { width: min(1160px,calc(100% - 42px)); margin: 0 auto; padding: 46px 0 72px; }
-.eyebrow { display: block; color: #999; font-size: 10px; font-weight: 800; letter-spacing: 1.5px; }
+.eyebrow { display: block; color: #999; font-size: var(--fs-2xs); font-weight: var(--fw-extrabold); letter-spacing: 1.5px; }
 .headline { display: flex; justify-content: space-between; align-items: center; gap: 20px; margin-bottom: 23px; }
-.headline h1 { margin: 12px 0 9px; font-size: clamp(26px,3.4vw,37px); letter-spacing: -1.1px; }
-.headline p { color: #888; font-size: 13px; margin: 0; }
-.result-pill { background: #eaf2ff; color: #285eaa; padding: 8px 12px; border-radius: 20px; white-space: nowrap; font-size: 11px; font-weight: 750; }
+.headline h1 { margin: 0 0 9px; font-size: var(--fs-fluid-title); letter-spacing: -1.1px; }
+.headline p { color: #888; font-size: var(--fs-md); margin: 0; }
+.result-pill { background: #eaf2ff; color: #285eaa; padding: 8px 12px; border-radius: 20px; white-space: nowrap; font-size: var(--fs-xs); font-weight: var(--fw-bold); }
 .target-strip { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 14px; background: #171717; color: #fff; border-radius: 9px; padding: 25px 29px; margin-bottom: 18px; }
 .target-strip div { min-width: 0; display: flex; flex-direction: column; gap: 9px; }
-.target-strip small { color: #a9a9a9; font-size: 11px; }
-.target-strip strong { font-size: 15px; overflow-wrap: anywhere; }
-.target-strip .diff { color: #9cbdf0; font-size: 12px; font-weight: 600; }
-.limit-warning { background: #fdeaea; color: #aa3434; border-radius: 7px; padding: 14px 18px; font-size: 12px; font-weight: 700; margin: 0 0 17px; }
+.target-strip small { color: #a9a9a9; font-size: var(--fs-xs); }
+.target-strip strong { font-size: var(--fs-lg); overflow-wrap: anywhere; }
+.target-strip .diff { color: #9cbdf0; font-size: var(--fs-sm); font-weight: var(--fw-semibold); }
+.limit-warning { background: #fdeaea; color: #aa3434; border-radius: 7px; padding: 14px 18px; font-size: var(--fs-sm); font-weight: var(--fw-bold); margin: 0 0 17px; }
 .card { background: #fff; border: 1px solid #e5e5e5; border-radius: 9px; margin-bottom: 17px; padding: 28px 30px; min-width: 0; }
 .section-title { margin-bottom: 18px; }
-.section-title h2 { font-size: 19px; margin: 9px 0 0; letter-spacing: -.5px; }
-.summary { color: #444; line-height: 1.9; font-size: 14px; white-space: pre-wrap; margin: 0; }
-.original-question { margin: 0 0 16px; font-size: 14px; font-weight: 750; line-height: 1.7; }
+.section-title h2 { font-size: var(--fs-xl); margin: 0; letter-spacing: -.5px; }
+.summary { color: #444; line-height: 1.9; font-size: var(--fs-base); white-space: pre-wrap; margin: 0; }
+.original-question { margin: 0 0 16px; font-size: var(--fs-base); font-weight: var(--fw-bold); line-height: 1.7; }
 .compare-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
 .compare-grid article { min-width: 0; }
-.compare-label { display: inline-block; font-size: 11px; font-weight: 750; color: #777; margin-bottom: 9px; }
+.compare-label { display: inline-block; font-size: var(--fs-xs); font-weight: var(--fw-bold); color: #777; margin-bottom: 9px; }
 .compare-label.revised-label { color: #2b66c3; }
-.answer-box { margin: 0; border-radius: 6px; padding: 19px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; line-height: 1.9; }
+.answer-box { margin: 0; border-radius: 6px; padding: 19px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: var(--fs-md); line-height: 1.9; }
 .answer-box.original { background: #f8f8f8; color: #666; }
 .answer-box.revised { background: #f0f5fd; color: #222; }
 .compare-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 16px; }
-.compare-actions button { font: inherit; font-size: 12px; font-weight: 700; padding: 12px 15px; border-radius: 5px; cursor: pointer; }
+.compare-actions button { font-size: var(--fs-sm); font-weight: var(--fw-bold); padding: 12px 15px; border-radius: 5px; cursor: pointer; }
 .ghost-button { background: #fff; color: #333; border: 1px solid #dedede; }
 .solid-button { background: #2b66c3; color: #fff; border: 1px solid #2b66c3; }
 .solid-button:disabled { opacity: .6; cursor: not-allowed; }
-.notice { margin: 12px 0 0; text-align: right; font-size: 11px; font-weight: 700; color: #2c6850; }
+.notice { margin: 12px 0 0; text-align: right; font-size: var(--fs-xs); font-weight: var(--fw-bold); color: #2c6850; }
 .notice.error { color: #bb3434; }
 .change-list { display: grid; gap: 12px; }
 .change { border: 1px solid #ececec; border-radius: 7px; padding: 18px 20px; }
-.change-number { font-size: 11px; font-weight: 750; color: #2b66c3; }
-.change p { color: #555; font-size: 13px; line-height: 1.8; margin: 12px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.change-number { font-size: var(--fs-xs); font-weight: var(--fw-bold); color: #2b66c3; }
+.change p { color: #555; font-size: var(--fs-md); line-height: 1.8; margin: 12px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .change p strong { display: inline-block; margin-right: 12px; color: #111; }
 .change .revised-line { background: #f0f5fd; border-radius: 6px; padding: 13px; }
-.change .reason { color: #777; font-size: 12px; }
-.plain-list { padding-left: 20px; margin: 0; color: #444; font-size: 13px; line-height: 1.9; }
+.change .reason { color: #777; font-size: var(--fs-sm); }
+.plain-list { padding-left: 20px; margin: 0; color: #444; font-size: var(--fs-md); line-height: 1.9; }
 .plain-list li + li { margin-top: 9px; }
-.footnote { display: block; color: #999; font-size: 11px; line-height: 1.8; margin-top: 12px; }
+.footnote { display: block; color: #999; font-size: var(--fs-xs); line-height: 1.8; margin-top: 12px; }
 .next-step { background: #171717; color: #fff; border-radius: 10px; padding: 34px; margin-top: 15px; display: flex; justify-content: space-between; align-items: center; gap: 30px; }
-.next-eyebrow { color: #9cbdf0; font-size: 11px; letter-spacing: 1px; font-weight: 750; }
-.next-step h2 { font-size: 23px; letter-spacing: -.6px; margin: 12px 0; }
-.next-step p { color: #c5c5c5; font-size: 12px; line-height: 1.8; max-width: 580px; }
+.next-eyebrow { color: #9cbdf0; font-size: var(--fs-xs); letter-spacing: 1px; font-weight: var(--fw-bold); }
+.next-step h2 { font-size: var(--fs-3xl); letter-spacing: -.6px; margin: 0 0 12px; }
+.next-step p { color: #c5c5c5; font-size: var(--fs-sm); line-height: 1.8; max-width: 580px; }
 .buttons { display: flex; flex-direction: column; gap: 10px; min-width: 238px; }
-.buttons button { border: 1px solid; border-radius: 6px; padding: 15px 17px; font-size: 12px; font-weight: 750; cursor: pointer; }
+.buttons button { border: 1px solid; border-radius: 6px; padding: 15px 17px; font-size: var(--fs-sm); font-weight: var(--fw-bold); cursor: pointer; }
 .edit-button { background: transparent; color: #fff; border-color: #666 !important; }
 .analysis-button { background: #fff; color: #111; border-color: #fff !important; }
 .analysis-button:hover { background: #e8eef9; }
-.disclaimer { font-size: 11px; line-height: 1.8; color: #888; padding: 0 2px; margin-top: 18px; }
+.disclaimer { font-size: var(--fs-xs); line-height: 1.8; color: #888; padding: 0 2px; margin-top: 18px; }
 @media(max-width:830px) { .target-strip { grid-template-columns: repeat(2,minmax(0,1fr)); } .compare-grid { grid-template-columns: 1fr; } .next-step { flex-direction: column; align-items: stretch; } .buttons { width: 100%; flex-direction: row; } .buttons button { flex:1; } }
-@media(max-width:580px) { .topbar { padding: 0 16px; } .brand { font-size: 16px; } .content { width: calc(100% - 26px); padding-top: 26px; } .headline { align-items: flex-start; flex-direction: column; } .target-strip { grid-template-columns: 1fr; padding: 20px; } .card { padding: 20px; } .compare-actions { flex-direction: column; } .notice { text-align: left; } .next-step { padding: 22px; } .buttons { flex-direction: column; } }
+@media(max-width:580px) { .topbar { padding: 0 16px; } .brand { font-size: var(--fs-lg); } .content { width: calc(100% - 26px); padding-top: 26px; } .headline { align-items: flex-start; flex-direction: column; } .target-strip { grid-template-columns: 1fr; padding: 20px; } .card { padding: 20px; } .compare-actions { flex-direction: column; } .notice { text-align: left; } .next-step { padding: 22px; } .buttons { flex-direction: column; } }
 </style>
