@@ -62,15 +62,18 @@ ai-career-coach/
     │   │   ├── FaceExpressionFeedback.vue   # 표정 피드백
     │   │   ├── PostureFeedback.vue          # 자세 피드백
     │   │   └── common/                      # 공통 UI: AppHeader, AppFooter, AppButton, AppCard, AppNotice, AppEmptyState, AppConfirmDialog
+    │   ├── demo/                    # 데모 모드: 상태·샘플 응답기·샘플 시나리오
     │   ├── services/
     │   │   ├── interviewApi.js      # 백엔드 호출 공통 함수와 백엔드 주소(API_BASE_URL)
     │   │   ├── interviewDraft.js    # localStorage 임시 저장/복원
     │   │   └── resumeRevisionBackup.js # 첨삭 반영 전 원래 답변 보관(되돌리기)
     │   ├── data/interviewers.js     # 면접관 6명 정보
-    │   ├── assets/interviewers/     # 면접관 이미지
+    │   ├── assets/interviewers/     # 면접관 이미지 (WebP, 800×1000)
     │   ├── assets/fonts/pretendard/ # Pretendard 웹폰트 (SIL OFL 1.1)
     │   └── styles/                  # global.css(디자인 토큰·기본 스타일)와 화면별 스타일
     ├── .env.example                 # 환경변수 예시 (복사해 .env.local로 사용)
+    ├── .env.demo                    # 데모 전용 빌드 설정 (비밀 값 없음)
+    ├── deploy/cloudflare/_headers   # 데모 사이트 응답 헤더 (CSP 등)
     └── package.json
 ```
 
@@ -158,6 +161,7 @@ node testInterviewerVoice.cjs
 - **데이터**
   - 샘플은 `front/src/demo/scenarios/`에 있으며, 서버 응답 본문 형식을 그대로 따릅니다. 지금 샘플은 예시로 직접 작성한 것입니다.
   - 데모 중 저장은 탭 단위 저장소(sessionStorage)의 데모 전용 공간에만 하며, 실제 저장 키에는 쓰지 않습니다. 데모 종료나 탭 닫기 때 사라집니다.
+- **데모 사이트 배포**: `cd front && npm run build:demo` → `front/dist-demo/`를 정적 사이트로 배포합니다. Cloudflare Pages 설정 방법은 [docs/DEPLOY_DEMO.md](docs/DEPLOY_DEMO.md)를 참고하세요.
 
 ## API 요약
 
