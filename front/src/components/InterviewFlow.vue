@@ -115,6 +115,14 @@ const totalQuestions = ref(13)
 // 저장된 면접
 const savedDraft = ref(null)
 
+// 이어하기 배너는 진행 중인(완료되지 않은) 면접에만 표시
+// 저장·복원 로직은 그대로 두고 표시 조건만 판단합니다.
+const showDraftBanner = computed(() =>
+  Boolean(savedDraft.value) &&
+  savedDraft.value.room?.completed !== true &&
+  !hasResumeContext.value
+)
+
 // ==========================================
 // 1. 저장된 면접 확인
 // ==========================================
@@ -314,7 +322,7 @@ function goBack() {
 
       <!-- 저장된 면접 알림 -->
       <section
-        v-if="savedDraft && !hasResumeContext"
+        v-if="showDraftBanner"
         class="draft-banner"
       >
         <div class="draft-heading">
