@@ -6,6 +6,7 @@ import {
   watch,
   nextTick
 } from 'vue'
+import AppEmptyState from './common/AppEmptyState.vue'
 
 // ==========================================
 // 1. 면접 정보
@@ -379,16 +380,11 @@ watch(
          2. 기록이 없는 경우
     =================================== -->
 
-    <div
+    <AppEmptyState
       v-if="!postureData"
-      class="empty-state"
-    >
-      <p>{{ dataMessage }}</p>
-
-      <span>
-        카메라를 쓰지 않았거나 분석 기록이 없으면 자세를 평가하지 않아요.
-      </span>
-    </div>
+      :title="dataMessage"
+      description="카메라를 쓰지 않았거나 분석 기록이 없으면 자세를 평가하지 않아요."
+    />
 
     <!-- ==================================
          3. 자세 분석 결과
@@ -491,10 +487,10 @@ watch(
 .posture-report {
   margin-top: 28px;
   padding: 30px 35px;
-  background: #fff;
-  border: 1px solid #e5e5e5;
-  border-radius: 8px;
-  color: #111;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  color: var(--color-text);
 }
 
 /* 제목 */
@@ -509,7 +505,7 @@ watch(
 
 .report-eyebrow,
 .section-eyebrow {
-  color: #888;
+  color: var(--color-text-muted);
   font-size: var(--fs-2xs);
   font-weight: var(--fw-bold);
   letter-spacing: 1.8px;
@@ -523,7 +519,7 @@ watch(
 
 .report-header p {
   margin: 0;
-  color: #888;
+  color: var(--color-text-muted);
   font-size: var(--fs-sm);
   line-height: 1.8;
 }
@@ -534,30 +530,14 @@ watch(
   flex-shrink: 0;
   width: 44px;
   height: 44px;
-  border: 1px solid #ddd;
-  border-radius: 50%;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-circle);
 }
 
 /* 결과 없음 */
 
-.empty-state {
-  padding: 35px 20px;
-  background: #f8f8f8;
-  border-radius: 6px;
-  text-align: center;
-}
 
-.empty-state p {
-  margin: 0 0 12px;
-  font-size: var(--fs-base);
-  font-weight: var(--fw-semibold);
-}
 
-.empty-state span {
-  color: #888;
-  font-size: var(--fs-sm);
-  line-height: 1.8;
-}
 
 /* 지표 카드 */
 
@@ -572,13 +552,13 @@ watch(
   flex-direction: column;
   min-width: 0;
   padding: 20px 17px;
-  background: #f8f8f8;
-  border: 1px solid #eee;
-  border-radius: 7px;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
 }
 
 .metric-label {
-  color: #666;
+  color: var(--color-text-muted);
   font-size: var(--fs-sm);
   font-weight: var(--fw-semibold);
 }
@@ -594,27 +574,27 @@ watch(
   width: 100%;
   height: 5px;
   margin-top: 18px;
-  background: #dedede;
-  border-radius: 10px;
+  background: var(--color-border-strong);
+  border-radius: var(--radius-lg);
   overflow: hidden;
 }
 
 .metric-progress {
   height: 100%;
-  background: #111;
-  border-radius: 10px;
+  background: var(--color-surface-dark);
+  border-radius: var(--radius-lg);
   transition: width 0.3s ease;
 }
 
 .metric-count {
   margin-top: 11px;
-  color: #777;
+  color: var(--color-text-muted);
   font-size: var(--fs-xs);
 }
 
 .metric-description {
   margin: 10px 0 0;
-  color: #888;
+  color: var(--color-text-muted);
   font-size: var(--fs-xs);
   line-height: 1.7;
 }
@@ -624,8 +604,8 @@ watch(
 .feedback-guide {
   margin-top: 28px;
   padding: 24px;
-  background: #f8f8f8;
-  border-radius: 6px;
+  background: var(--color-bg);
+  border-radius: var(--radius-md);
 }
 
 .feedback-guide h3,
@@ -636,7 +616,7 @@ watch(
 
 .feedback-message {
   margin: 0 0 12px;
-  color: #444;
+  color: var(--color-text-secondary);
   font-size: var(--fs-md);
   line-height: 1.9;
 }
@@ -663,23 +643,23 @@ watch(
   align-items: center;
   gap: 10px;
   padding: 15px 17px;
-  border: 1px solid #eee;
-  border-radius: 5px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
   font-size: var(--fs-sm);
 }
 
 .detail-item span {
-  color: #666;
+  color: var(--color-text-muted);
 }
 
 .detail-item strong {
-  color: #111;
+  color: var(--color-text);
   white-space: nowrap;
 }
 
 .detail-note {
   margin: 13px 0 0;
-  color: #999;
+  color: var(--color-text-muted);
   font-size: var(--fs-xs);
   line-height: 1.7;
 }
@@ -689,7 +669,7 @@ watch(
 .analysis-note {
   margin-top: 28px;
   padding-top: 22px;
-  border-top: 1px solid #eee;
+  border-top: 1px solid var(--color-border);
 }
 
 .analysis-note strong {
@@ -698,7 +678,7 @@ watch(
 
 .analysis-note p {
   margin: 10px 0 0;
-  color: #888;
+  color: var(--color-text-muted);
   font-size: var(--fs-xs);
   line-height: 1.9;
 }

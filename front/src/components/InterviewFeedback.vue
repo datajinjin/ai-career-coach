@@ -2,6 +2,8 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { requestAPI } from '../services/interviewApi.js'
+import AppButton from './common/AppButton.vue'
+import AppEmptyState from './common/AppEmptyState.vue'
 
 import {
   loadInterviewFeedback,
@@ -327,22 +329,12 @@ onMounted(() => {
     </div>
 
     <!-- 오류 화면 -->
-    <div
-      v-else-if="errorMessage"
-      class="report-error"
-      role="alert"
-    >
-      <h3>피드백을 만들지 못했어요</h3>
-
-      <p>{{ errorMessage }}</p>
-
-      <button
-        type="button"
-        class="retry-button"
-        @click="generateFeedback"
-      >
-        다시 분석하기
-      </button>
+    <div v-else-if="errorMessage" class="report-error">
+      <AppEmptyState tone="error" title="피드백을 만들지 못했어요" :description="errorMessage">
+        <template #actions>
+          <AppButton @click="generateFeedback">다시 분석하기</AppButton>
+        </template>
+      </AppEmptyState>
     </div>
 
     <!-- 최종 리포트 -->
@@ -369,28 +361,26 @@ onMounted(() => {
           </p>
         </div>
 
-        <button
-          type="button"
-          class="download-button"
-          @click="downloadReport"
-        >
-          <svg
-            width="17"
-            height="17"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M12 3v12"/>
-            <path d="m7 10 5 5 5-5"/>
-            <path d="M5 17v3h14v-3"/>
-          </svg>
-
-          <span>리포트 다운로드</span>
-        </button>
+        <AppButton class="download-button" @click="downloadReport">
+          <span class="download-label">
+            <svg
+              width="17"
+              height="17"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 3v12"/>
+              <path d="m7 10 5 5 5-5"/>
+              <path d="M5 17v3h14v-3"/>
+            </svg>
+            리포트 다운로드
+          </span>
+        </AppButton>
       </div>
 
       <p
@@ -495,9 +485,9 @@ onMounted(() => {
 
 .feedback-report {
   margin-top: 25px;
-  background: #fff;
-  border: 1px solid #e5e5e5;
-  border-radius: 8px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
   overflow: hidden;
 }
 
@@ -509,8 +499,8 @@ onMounted(() => {
   align-items: center;
   gap: 25px;
   padding: 36px 40px;
-  background: #111;
-  color: #fff;
+  background: var(--color-surface-dark);
+  color: var(--color-text-on-dark);
 }
 
 .report-eyebrow,
@@ -522,7 +512,7 @@ onMounted(() => {
 }
 
 .report-eyebrow {
-  color: #aaa;
+  color: var(--color-text-muted);
 }
 
 .report-heading h2 {
@@ -533,7 +523,7 @@ onMounted(() => {
 
 .report-heading p {
   margin: 0;
-  color: #bbb;
+  color: var(--color-text-on-dark-muted);
   font-size: var(--fs-md);
   line-height: 1.8;
 }
@@ -544,9 +534,9 @@ onMounted(() => {
   place-items: center;
   width: 66px;
   height: 66px;
-  border: 1px solid #555;
-  border-radius: 50%;
-  color: #fff;
+  border: 1px solid var(--color-border-dark);
+  border-radius: var(--radius-circle);
+  color: var(--color-text-on-dark);
   font-size: var(--fs-2xl);
   font-weight: var(--fw-bold);
 }
@@ -558,7 +548,7 @@ onMounted(() => {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 20px;
   padding: 25px 40px;
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .report-meta div {
@@ -569,7 +559,7 @@ onMounted(() => {
 }
 
 .report-meta span {
-  color: #999;
+  color: var(--color-text-muted);
   font-size: var(--fs-2xs);
   font-weight: var(--fw-bold);
   letter-spacing: 1px;
@@ -577,7 +567,7 @@ onMounted(() => {
 
 .report-meta strong {
   font-size: var(--fs-md);
-  color: #222;
+  color: var(--color-text);
   overflow-wrap: anywhere;
 }
 
@@ -593,10 +583,10 @@ onMounted(() => {
   gap: 11px;
   padding: 14px 17px;
   margin-bottom: 22px;
-  border: 1px solid #e5e5e5;
-  border-radius: 5px;
-  background: #fafafa;
-  color: #555;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
+  color: var(--color-text-secondary);
   font-size: var(--fs-sm);
   line-height: 1.6;
 }
@@ -607,9 +597,9 @@ onMounted(() => {
   width: 22px;
   height: 22px;
   flex-shrink: 0;
-  border-radius: 50%;
-  background: #111;
-  color: #fff;
+  border-radius: var(--radius-circle);
+  background: var(--color-surface-dark);
+  color: var(--color-text-on-dark);
   font-size: var(--fs-sm);
 }
 
@@ -622,9 +612,9 @@ onMounted(() => {
   gap: 25px;
   padding: 22px;
   margin-bottom: 28px;
-  background: #f7f7f7;
-  border: 1px solid #ececec;
-  border-radius: 6px;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
 }
 
 .download-description {
@@ -633,56 +623,37 @@ onMounted(() => {
 
 .download-description strong {
   font-size: var(--fs-base);
-  color: #111;
+  color: var(--color-text);
 }
 
 .download-description p {
   margin: 9px 0 0;
-  color: #777;
+  color: var(--color-text-muted);
   font-size: var(--fs-sm);
   line-height: 1.8;
 }
 
-.download-button {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 10px;
-  flex-shrink: 0;
-  min-height: 45px;
-  padding: 13px 18px;
-  border: none;
-  border-radius: 4px;
-  background: #111;
-  color: #fff;
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-bold);
-  cursor: pointer;
-}
 
-.download-button:hover {
-  background: #333;
-}
 
 .download-error {
   margin: 0 0 20px;
   padding: 13px;
-  background: #fff3f3;
-  color: #b42318;
+  background: var(--color-error-subtle);
+  color: var(--color-error);
   font-size: var(--fs-sm);
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
 }
 
 /* 분석 결과 */
 
 .section-eyebrow {
-  color: #999;
+  color: var(--color-text-muted);
 }
 
 .report-content h3 {
   margin: 13px 0 20px;
   font-size: var(--fs-2xl);
-  color: #111;
+  color: var(--color-text);
   letter-spacing: -0.6px;
 }
 
@@ -699,7 +670,7 @@ onMounted(() => {
 .summary-section p,
 .job-section p {
   margin: 0;
-  color: #444;
+  color: var(--color-text-secondary);
   font-size: var(--fs-base);
   line-height: 2;
   white-space: pre-wrap;
@@ -708,7 +679,7 @@ onMounted(() => {
 
 .job-section,
 .practice-section {
-  border-top: 1px solid #eee;
+  border-top: 1px solid var(--color-border);
 }
 
 /* 강점 및 보완점 */
@@ -723,9 +694,9 @@ onMounted(() => {
 .analysis-card {
   min-width: 0;
   padding: 26px;
-  background: #f8f8f8;
-  border: 1px solid #efefef;
-  border-radius: 6px;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
 }
 
 .analysis-card-heading {
@@ -737,7 +708,7 @@ onMounted(() => {
 
 .card-icon {
   font-size: var(--fs-3xl);
-  color: #555;
+  color: var(--color-text-secondary);
 }
 
 .analysis-item {
@@ -745,12 +716,12 @@ onMounted(() => {
   align-items: flex-start;
   gap: 13px;
   padding: 15px 0;
-  border-top: 1px solid #e5e5e5;
+  border-top: 1px solid var(--color-border);
 }
 
 .item-number {
   padding-top: 3px;
-  color: #999;
+  color: var(--color-text-muted);
   font-size: var(--fs-xs);
   font-weight: var(--fw-bold);
 }
@@ -759,7 +730,7 @@ onMounted(() => {
   flex: 1;
   min-width: 0;
   margin: 0;
-  color: #444;
+  color: var(--color-text-secondary);
   font-size: var(--fs-md);
   line-height: 1.9;
   white-space: pre-wrap;
@@ -773,11 +744,11 @@ onMounted(() => {
   align-items: flex-start;
   gap: 20px;
   padding: 17px 0;
-  border-top: 1px solid #eee;
+  border-top: 1px solid var(--color-border);
 }
 
 .practice-number {
-  color: #777;
+  color: var(--color-text-muted);
   font-size: var(--fs-lg);
   font-weight: var(--fw-bold);
 }
@@ -788,35 +759,46 @@ onMounted(() => {
   margin: 0;
   font-size: var(--fs-base);
   line-height: 1.9;
-  color: #444;
+  color: var(--color-text-secondary);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
 .report-disclaimer {
   padding-top: 20px;
-  border-top: 1px solid #eee;
-  color: #999;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text-muted);
   font-size: var(--fs-xs);
   line-height: 1.8;
 }
 
 /* 로딩 및 오류 */
 
-.report-loading,
-.report-error {
+.report-loading {
   padding: 75px 30px;
   text-align: center;
 }
 
-.report-loading h3,
-.report-error h3 {
+.report-error {
+  padding: var(--space-8) var(--space-6);
+}
+
+.download-button {
+  flex-shrink: 0;
+}
+
+.download-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.report-loading h3 {
   font-size: var(--fs-xl);
 }
 
-.report-loading p,
-.report-error p {
-  color: #888;
+.report-loading p {
+  color: var(--color-text-muted);
   font-size: var(--fs-md);
   line-height: 1.8;
 }
@@ -825,9 +807,9 @@ onMounted(() => {
   width: 34px;
   height: 34px;
   margin: 0 auto 22px;
-  border: 3px solid #eee;
-  border-top-color: #111;
-  border-radius: 50%;
+  border: 3px solid var(--color-border);
+  border-top-color: var(--color-border-emphasis);
+  border-radius: var(--radius-circle);
   animation: spin 0.8s linear infinite;
 }
 
@@ -835,20 +817,7 @@ onMounted(() => {
   to { transform: rotate(360deg); }
 }
 
-.retry-button {
-  margin-top: 20px;
-  padding: 13px 22px;
-  background: #111;
-  color: #fff;
-  border: none;
-  border-radius: 4px;
-  font-weight: var(--fw-bold);
-  cursor: pointer;
-}
 
-.retry-button:hover {
-  background: #333;
-}
 
 /* 모바일 화면 */
 

@@ -1,6 +1,6 @@
 
 /*
- * INTERVIEW.AI
+ * AI CAREER COACH
  * 면접 임시 저장 및 AI 피드백 관리
  */
 

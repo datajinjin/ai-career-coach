@@ -60,13 +60,15 @@ ai-career-coach/
     │   │   ├── InterviewFeedback.vue        # AI 종합 피드백
     │   │   ├── FaceExpressionFeedback.vue   # 표정 피드백
     │   │   ├── PostureFeedback.vue          # 자세 피드백
-    │   │   └── HelloWorld.vue               # Vue CLI 기본 컴포넌트 (미사용)
+    │   │   ├── HelloWorld.vue               # Vue CLI 기본 컴포넌트 (미사용)
+    │   │   └── common/                      # 공통 UI: AppHeader, AppFooter, AppButton, AppCard, AppNotice, AppEmptyState
     │   ├── services/
     │   │   ├── interviewApi.js      # 백엔드 호출 공통 함수 (API_BASE_URL)
     │   │   └── interviewDraft.js    # localStorage 임시 저장/복원
     │   ├── data/interviewers.js     # 면접관 6명 정보
     │   ├── assets/interviewers/     # 면접관 이미지
-    │   ├── styles/interview.css
+    │   ├── assets/fonts/pretendard/ # Pretendard 웹폰트 (SIL OFL 1.1)
+    │   ├── styles/global.css        # 디자인 토큰(글꼴·색·간격·모서리·그림자)과 기본 스타일
     │   ├── router/, store/, views/  # Vue CLI 기본 구성 (화면 전환은 App.vue에서 처리)
     └── package.json
 ```
@@ -134,7 +136,8 @@ node testInterviewerVoice.cjs
 
 ## 참고 사항
 
-- 글꼴·굵기·크기는 `front/src/styles/global.css`의 CSS 변수(`--font-sans`, `--fw-*`, `--fs-*`)로만 지정합니다. 컴포넌트에서 `font-family`를 직접 쓰지 마세요.
+- 글꼴·굵기·크기·색·간격·모서리·그림자는 `front/src/styles/global.css`의 CSS 변수(`--font-sans`, `--fw-*`, `--fs-*`, `--color-*`, `--space-*`, `--radius-*`, `--shadow-*`)로만 지정합니다. 컴포넌트에 `font-family`나 색상 값을 직접 쓰지 마세요.
+- 헤더·푸터·버튼·카드·안내 문구·빈 상태는 `front/src/components/common/`의 공통 컴포넌트(`AppHeader`, `AppFooter`, `AppButton`, `AppCard`, `AppNotice`, `AppEmptyState`)를 사용합니다.
 
 - 사용하는 모델명은 `backend/server.cjs` 상단의 `MODEL`, `AUDIO_MODEL` 상수에서 바꿀 수 있습니다.
 - 백엔드 주소는 `front/src/services/interviewApi.js`의 `API_BASE_URL`에, 허용 출처는 `server.cjs`의 `cors` 설정에 고정되어 있습니다. 배포할 때는 두 곳을 함께 바꿔야 합니다.

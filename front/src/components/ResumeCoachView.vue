@@ -1,5 +1,10 @@
 <script setup>
 import { computed, onMounted, onBeforeUnmount, ref } from 'vue'
+import AppHeader from './common/AppHeader.vue'
+import AppFooter from './common/AppFooter.vue'
+import AppCard from './common/AppCard.vue'
+import AppButton from './common/AppButton.vue'
+import AppNotice from './common/AppNotice.vue'
 
 // STEP 15-3-2: 문항별 자기소개서 AI 분석 연결
 // 초안 저장은 기존과 동일하게 브라우저에서만 수행합니다.
@@ -278,12 +283,7 @@ onMounted(() => {
 
 <template>
   <div class="resume-page">
-    <header class="topbar">
-      <strong class="brand" aria-label="AI Career Coach">
-        <span>AI</span><span class="brand-accent">CAREER</span><span>COACH</span>
-      </strong>
-      <button type="button" class="home-link" @click="goHome">← 홈</button>
-    </header>
+    <AppHeader show-home @home="goHome" />
 
     <main class="main-content">
       <div class="page-heading">
@@ -297,7 +297,7 @@ onMounted(() => {
         </div>
       </div>
 
-      <section class="target-card" aria-labelledby="target-heading">
+      <AppCard class="target-card" aria-labelledby="target-heading">
         <div class="section-heading">
           <h2 id="target-heading">지원 정보</h2>
         </div>
@@ -311,10 +311,10 @@ onMounted(() => {
             <input v-model="position" type="text" maxlength="100" placeholder="예: 반도체 공정기술" />
           </label>
         </div>
-      </section>
+      </AppCard>
 
       <section class="editor-layout" aria-label="자기소개서 문항 작성">
-        <aside class="question-sidebar">
+        <AppCard as="aside" padding="none" class="question-sidebar">
           <div class="sidebar-head">
             <h2>자기소개서 문항</h2>
             <p>{{ completedCount }} / {{ entries.length }}개 문항 작성</p>
@@ -336,14 +336,14 @@ onMounted(() => {
           <button type="button" class="add-question" :disabled="entries.length >= MAX_QUESTIONS" @click="addEntry">
             + 문항 추가 ({{ entries.length }}/{{ MAX_QUESTIONS }})
           </button>
-        </aside>
+        </AppCard>
 
-        <div class="writing-card" v-if="activeEntry">
+        <AppCard v-if="activeEntry" as="div" class="writing-card">
           <div class="editor-heading">
             <div>
               <h2>문항 {{ String(entries.findIndex(item => item.id === activeId) + 1).padStart(2, '0') }}</h2>
             </div>
-            <button v-if="entries.length > 1" type="button" class="delete-question" @click="removeEntry(activeId)">문항 삭제</button>
+            <AppButton v-if="entries.length > 1" variant="danger" size="sm" @click="removeEntry(activeId)">문항 삭제</AppButton>
           </div>
 
           <label class="field">
@@ -361,84 +361,72 @@ onMounted(() => {
             <span>공백 포함 글자 수예요.</span>
             <strong>{{ activeEntry.answer.length.toLocaleString('ko-KR') }}자</strong>
           </div>
-        </div>
+        </AppCard>
       </section>
 
-      <section class="bottom-panel">
+      <AppCard class="bottom-panel">
         <div class="save-info">
           <strong>{{ entries.length }}개 문항 · 총 {{ totalCharacters.toLocaleString('ko-KR') }}자</strong>
           <p>초안은 이 브라우저에만 저장돼요. AI 분석을 시작하면 선택한 문항의 기업·직무·질문·답변이 서비스 서버를 거쳐 OpenAI로 전송돼요. 공용 컴퓨터에서는 개인정보에 주의해 주세요.</p>
-          <p v-if="notice" :class="['notice', noticeType]" role="status">{{ notice }}</p>
+          <AppNotice v-if="notice" class="notice" :tone="noticeType === 'error' ? 'error' : 'success'">{{ notice }}</AppNotice>
         </div>
         <div class="actions">
-          <button type="button" class="reset-button" @click="resetDraft">초안 전체 삭제</button>
-          <button type="button" class="save-button" @click="saveDraft">초안 저장</button>
-          <button type="button" class="analysis-button" :disabled="analysisLoading" @click="analyzeCurrentEntry">{{ analysisLoading ? 'AI 분석 중...' : 'AI 분석 시작 ↗' }}</button>
+          <AppButton variant="danger" @click="resetDraft">초안 전체 삭제</AppButton>
+          <AppButton variant="secondary" @click="saveDraft">초안 저장</AppButton>
+          <AppButton :loading="analysisLoading" @click="analyzeCurrentEntry">
+            {{ analysisLoading ? 'AI 분석 중' : 'AI 분석 시작' }}
+            <template #trailing>↗</template>
+          </AppButton>
         </div>
-      </section>
+      </AppCard>
 
     </main>
+    <AppFooter />
   </div>
 </template>
 
 <style scoped>
-.resume-page { min-height: 100vh; min-height: 100dvh; background: #f7f7f7; color: #111; }
-.topbar { min-height: 76px; padding: 0 clamp(22px, 5vw, 80px); background: #fff; border-bottom: 1px solid #e8e8e8; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.brand { display: flex; align-items: center; gap: 7px; font-size: var(--fs-xl); font-weight: var(--fw-extrabold); letter-spacing: -.45px; white-space: nowrap; }
-.brand-accent { color: #2b66c3; }
-.home-link { background: transparent; border: 1px solid #dedede; border-radius: 6px; padding: 11px 17px; font-size: var(--fs-sm); font-weight: var(--fw-semibold); cursor: pointer; }
-.home-link:hover { border-color: #111; }
+.resume-page { min-height: 100vh; min-height: 100dvh; background: var(--color-bg); color: var(--color-text); }
 .main-content { width: min(1240px, calc(100% - 44px)); margin: 0 auto; padding: 43px 0 65px; }
 .page-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; margin-bottom: 27px; }
-.eyebrow { color: #888; font-size: var(--fs-2xs); letter-spacing: 1.5px; font-weight: var(--fw-bold); }
 .page-heading h1 { margin: 0 0 10px; font-size: var(--fs-fluid-title); letter-spacing: -1.3px; }
-.page-heading p { margin: 0; color: #888; font-size: var(--fs-md); line-height: 1.8; }
-.draft-status { display: flex; align-items: center; gap: 7px; color: #888; font-size: var(--fs-xs); white-space: nowrap; }
-.status-dot { width: 7px; height: 7px; border-radius: 50%; background: #858585; }
-.status-dot.unsaved { background: #d79a28; }
-.target-card, .question-sidebar, .writing-card, .bottom-panel { background: #fff; border: 1px solid #e4e4e4; border-radius: 9px; }
-.target-card { padding: 26px 30px; margin-bottom: 20px; }
+.page-heading p { margin: 0; color: var(--color-text-muted); font-size: var(--fs-md); line-height: 1.8; }
+.draft-status { display: flex; align-items: center; gap: 7px; color: var(--color-text-muted); font-size: var(--fs-xs); white-space: nowrap; }
+.status-dot { width: 7px; height: 7px; border-radius: var(--radius-circle); background: var(--color-text-muted); }
+.status-dot.unsaved { background: var(--color-warning-dot); }
+.target-card { margin-bottom: var(--space-5); }
 .section-heading h2 { margin: 0 0 21px; font-size: var(--fs-2xl); letter-spacing: -.6px; }
 .target-inputs { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px; }
-.field { display: flex; flex-direction: column; gap: 10px; color: #333; font-weight: var(--fw-semibold); font-size: var(--fs-sm); }
-.field input, .field textarea { width: 100%; box-sizing: border-box; padding: 14px 16px; border: 1px solid #dedede; border-radius: 6px; background: #fbfbfb; outline: none; font-weight: var(--fw-regular); font-size: var(--fs-md); line-height: 1.8; color: #111; resize: vertical; }
-.field input:focus, .field textarea:focus { border-color: #222; background: #fff; }
-.field input::placeholder, .field textarea::placeholder { color: #aaa; }
+.field { display: flex; flex-direction: column; gap: 10px; color: var(--color-text-secondary); font-weight: var(--fw-semibold); font-size: var(--fs-sm); }
+.field input, .field textarea { width: 100%; box-sizing: border-box; padding: 14px 16px; border: 1px solid var(--color-border-strong); border-radius: var(--radius-md); background: var(--color-surface-muted); outline: none; font-weight: var(--fw-regular); font-size: var(--fs-md); line-height: 1.8; color: var(--color-text); resize: vertical; }
+.field input:focus, .field textarea:focus { border-color: var(--color-border-emphasis); background: var(--color-surface); }
+.field input::placeholder, .field textarea::placeholder { color: var(--color-text-placeholder); }
 .editor-layout { display: grid; grid-template-columns: 280px minmax(0,1fr); gap: 20px; align-items: start; }
 .question-sidebar { padding: 24px 17px; }
 .sidebar-head { padding: 0 7px 17px; }
 .sidebar-head h2 { margin: 0 0 5px; font-size: var(--fs-xl); }
-.sidebar-head p { margin: 0; color: #999; font-size: var(--fs-xs); }
+.sidebar-head p { margin: 0; color: var(--color-text-muted); font-size: var(--fs-xs); }
 .question-buttons { display: flex; flex-direction: column; gap: 8px; }
-.question-tab { position: relative; display: flex; flex-direction: column; gap: 8px; width: 100%; text-align: left; padding: 15px; border: 1px solid #eee; border-radius: 6px; background: #fafafa; cursor: pointer; }
-.question-tab.active { border-color: #222; background: #f0f0f0; }
+.question-tab { position: relative; display: flex; flex-direction: column; gap: 8px; width: 100%; text-align: left; padding: 15px; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface-muted); cursor: pointer; }
+.question-tab.active { border-color: var(--color-border-emphasis); background: var(--color-surface-hover); }
 .question-tab > span:first-child { font-size: var(--fs-sm); font-weight: var(--fw-bold); }
-.question-tab small { font-size: var(--fs-xs); font-weight: var(--fw-regular); color: #888; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; max-width: 100%; }
-.complete-dot { position: absolute; right: 13px; top: 15px; height: 7px; width: 7px; background: #2b66c3; border-radius: 50%; }
-.add-question { width: 100%; margin-top: 16px; padding: 13px 10px; border: 1px dashed #bbb; background: #fff; border-radius: 6px; font-weight: var(--fw-semibold); font-size: var(--fs-sm); cursor: pointer; }
+.question-tab small { font-size: var(--fs-xs); font-weight: var(--fw-regular); color: var(--color-text-muted); text-overflow: ellipsis; white-space: nowrap; overflow: hidden; max-width: 100%; }
+.complete-dot { position: absolute; right: 13px; top: 15px; height: 7px; width: 7px; background: var(--color-brand); border-radius: var(--radius-circle); }
+.add-question { width: 100%; margin-top: 16px; padding: 13px 10px; border: 1px dashed var(--color-border-strong); background: var(--color-surface); border-radius: var(--radius-md); font-weight: var(--fw-semibold); font-size: var(--fs-sm); cursor: pointer; }
 .add-question:disabled { opacity: .5; cursor: not-allowed; }
-.writing-card { min-width: 0; padding: 29px 31px; }
+
 .editor-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 24px; }
 .editor-heading h2 { margin: 0; font-size: var(--fs-3xl); }
-.delete-question { padding: 8px 12px; background: #fff; border: 1px solid #dedede; border-radius: 5px; color: #888; font-size: var(--fs-xs); cursor: pointer; }
-.delete-question:hover { color: #b42318; border-color: #b42318; }
 .question-input { min-height: 84px; }
 .answer-field { margin-top: 21px; }
 .answer-input { min-height: 260px; }
-.word-count { display: flex; justify-content: space-between; align-items: center; gap: 16px; color: #999; font-size: var(--fs-xs); margin-top: 12px; }
-.word-count strong { color: #444; white-space: nowrap; }
-.bottom-panel { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-top: 20px; padding: 24px 30px; }
+.word-count { display: flex; justify-content: space-between; align-items: center; gap: 16px; color: var(--color-text-muted); font-size: var(--fs-xs); margin-top: 12px; }
+.word-count strong { color: var(--color-text-secondary); white-space: nowrap; }
+.bottom-panel { display: flex; align-items: center; justify-content: space-between; gap: var(--space-6); margin-top: var(--space-5); }
+.save-info .notice { margin-top: var(--space-2); }
 .save-info strong { display: block; margin-top: 10px; font-size: var(--fs-lg); }
-.save-info p { max-width: 580px; color: #888; font-size: var(--fs-xs); line-height: 1.8; margin: 8px 0 0; }
-.save-info .notice { font-weight: var(--fw-bold); color: #2c6850; }
-.save-info .notice.error { color: #bb3434; }
+.save-info p { max-width: 580px; color: var(--color-text-muted); font-size: var(--fs-xs); line-height: 1.8; margin: 8px 0 0; }
 .actions { display: flex; flex-wrap: wrap; gap: 9px; justify-content: flex-end; flex-shrink: 0; }
-.actions button { font-size: var(--fs-sm); font-weight: var(--fw-bold); padding: 13px 15px; border-radius: 5px; cursor: pointer; }
-.reset-button { color: #777; border: 1px solid #dedede; background: #fff; }
-.save-button { background: #111; color: #fff; border: 1px solid #111; }
-.analysis-button { color: #fff; border: 1px solid #2b66c3; background: #2b66c3; }
-.analysis-button:hover:not(:disabled) { background: #1b4f9f; }
-.analysis-button:disabled { cursor: not-allowed; opacity: .6; }
-@media (max-width: 850px) { .page-heading { align-items: flex-start; flex-direction: column; } .editor-layout { grid-template-columns: minmax(0,1fr); } .question-buttons { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); } .bottom-panel { flex-direction: column; align-items: stretch; } .actions { justify-content: stretch; } .actions button { flex: 1; } }
-@media (max-width: 520px) { .topbar { padding: 0 16px; } .brand { gap: 4px; font-size: var(--fs-lg); } .home-link { padding: 9px; font-size: var(--fs-xs); } .main-content { width: calc(100% - 26px); padding-top: 25px; } .target-card,.writing-card,.bottom-panel { padding: 20px; } .target-inputs { grid-template-columns: 1fr; } .question-buttons { grid-template-columns: minmax(0,1fr); } .word-count { align-items: flex-start; flex-direction: column; gap: 4px; } .actions { flex-direction: column; } }
+@media (max-width: 850px) { .page-heading { align-items: flex-start; flex-direction: column; } .editor-layout { grid-template-columns: minmax(0,1fr); } .question-buttons { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); } .bottom-panel { flex-direction: column; align-items: stretch; } .actions { justify-content: stretch; } .actions > * { flex: 1; } }
+@media (max-width: 520px) { .main-content { width: calc(100% - 26px); padding-top: 25px; } .target-inputs { grid-template-columns: 1fr; } .question-buttons { grid-template-columns: minmax(0,1fr); } .word-count { align-items: flex-start; flex-direction: column; gap: 4px; } .actions { flex-direction: column; } }
 </style>

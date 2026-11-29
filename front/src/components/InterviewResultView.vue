@@ -1,5 +1,6 @@
 <script setup>
 import InterviewFeedback from './InterviewFeedback.vue'
+import AppButton from './common/AppButton.vue'
 import PostureFeedback from './PostureFeedback.vue'
 import FaceExpressionFeedback from './FaceExpressionFeedback.vue'
 
@@ -84,12 +85,12 @@ const emit = defineEmits(['back', 'home'])
           <p>피드백을 참고해 다시 연습해 보세요.</p>
         </div>
         <div class="footer-actions">
-          <button type="button" class="outline-button" @click="emit('back')">
+          <AppButton variant="secondary" @click="emit('back')">
             면접 종료 화면으로
-          </button>
-          <button type="button" class="primary-button" @click="emit('home')">
+          </AppButton>
+          <AppButton @click="emit('home')">
             처음 화면으로
-          </button>
+          </AppButton>
         </div>
       </footer>
     </div>
@@ -106,8 +107,8 @@ const emit = defineEmits(['back', 'home'])
   height: 100dvh;
   overflow-x: hidden;
   overflow-y: auto;
-  background: #f7f7f7;
-  color: #111;
+  background: var(--color-bg);
+  color: var(--color-text);
 }
 
 /* 세 리포트와 종료 버튼의 폭을 동일하게 유지하는 단 하나의 컨테이너 */
@@ -123,12 +124,12 @@ const emit = defineEmits(['back', 'home'])
   align-items: flex-start;
   justify-content: space-between;
   padding-bottom: 26px;
-  border-bottom: 1px solid #dedede;
+  border-bottom: 1px solid var(--color-border-strong);
 }
 
 .eyebrow {
   display: block;
-  color: #888;
+  color: var(--color-text-muted);
   font-size: var(--fs-2xs);
   font-weight: var(--fw-bold);
   letter-spacing: 2px;
@@ -139,12 +140,12 @@ const emit = defineEmits(['back', 'home'])
   font-size: var(--fs-4xl);
   font-weight: var(--fw-bold);
   letter-spacing: -1px;
-  color: #111;
+  color: var(--color-text);
 }
 
 .result-header p {
   margin: 0;
-  color: #777;
+  color: var(--color-text-muted);
   font-size: var(--fs-md);
   line-height: 1.8;
 }
@@ -157,14 +158,16 @@ const emit = defineEmits(['back', 'home'])
   width: 100%;
   margin-top: 28px;
   padding: 24px 28px;
-  background: #fff;
-  border: 1px solid #e5e5e5;
-  border-radius: 8px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
 }
 
 .info-item { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.info-item span { color: #999; font-size: var(--fs-2xs); font-weight: var(--fw-bold); letter-spacing: 1px; }
-.info-item strong { color: #222; font-size: var(--fs-md); font-weight: var(--fw-semibold); overflow-wrap: anywhere; }
+.info-item + .info-item { padding-left: 22px; border-left: 1px solid var(--color-border); }
+@media (max-width: 850px) { .info-item + .info-item { padding-left: 0; border-left: none; } }
+.info-item span { color: var(--color-text-muted); font-size: var(--fs-2xs); font-weight: var(--fw-bold); letter-spacing: 1px; }
+.info-item strong { color: var(--color-text); font-size: var(--fs-md); font-weight: var(--fw-semibold); overflow-wrap: anywhere; }
 
 /* 답변 / 자세 / 표정 분석 모두 이 공통 블록의 크기와 간격 사용 */
 .report-section {
@@ -189,26 +192,14 @@ const emit = defineEmits(['back', 'home'])
   width: 100%;
   margin-top: 28px;
   padding: 28px 30px;
-  background: #fff;
-  border: 1px solid #e5e5e5;
-  border-radius: 8px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
 }
 
 .footer-info strong { display: block; font-size: var(--fs-lg); font-weight: var(--fw-bold); }
-.footer-info p { margin: 9px 0 0; color: #888; font-size: var(--fs-sm); line-height: 1.8; }
+.footer-info p { margin: 9px 0 0; color: var(--color-text-muted); font-size: var(--fs-sm); line-height: 1.8; }
 .footer-actions { display: flex; flex-shrink: 0; gap: 10px; }
-.footer-actions button {
-  min-height: 44px;
-  padding: 12px 17px;
-  border-radius: 5px;
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-semibold);
-  cursor: pointer;
-}
-.outline-button { background: #fff; border: 1px solid #ccc; color: #333; }
-.outline-button:hover { border-color: #111; }
-.primary-button { background: #111; border: 1px solid #111; color: #fff; }
-.primary-button:hover { background: #333; }
 
 @media (max-width: 760px) {
   .result-container { padding: 24px 15px 45px; }
@@ -216,6 +207,6 @@ const emit = defineEmits(['back', 'home'])
   .interview-info { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; padding: 22px; }
   .result-footer { flex-direction: column; align-items: stretch; padding: 24px; }
   .footer-actions { flex-direction: column; }
-  .footer-actions button { width: 100%; }
+  .footer-actions > * { width: 100%; }
 }
 </style>

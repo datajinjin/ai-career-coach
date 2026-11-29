@@ -1297,13 +1297,12 @@ onBeforeUnmount(() => {
   margin: 0 auto;
   overflow: hidden;
 
-  border: 1px solid #e5e5e5;
-  border-radius: 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
 
-  background: #151515;
+  background: var(--color-surface-dark);
 
-  box-shadow:
-    0 14px 35px rgba(0, 0, 0, 0.08);
+  box-shadow: var(--shadow-md);
 }
 
 .camera-video {
@@ -1336,17 +1335,17 @@ onBeforeUnmount(() => {
   gap: 12px;
   padding: 22px;
 
-  color: #b5b5b5;
+  color: var(--color-text-on-dark-muted);
   text-align: center;
 }
 
 .camera-placeholder strong {
-  color: #e8e8e8;
+  color: var(--color-text-on-dark-muted);
   font-size: var(--fs-md);
 }
 
 .camera-placeholder span {
-  color: #aaa;
+  color: var(--color-text-on-dark-muted);
   font-size: var(--fs-xs);
   line-height: 1.7;
 }
@@ -1361,9 +1360,9 @@ onBeforeUnmount(() => {
   padding: 7px 9px;
 
   background: rgba(0, 0, 0, 0.55);
-  color: #fff;
+  color: var(--color-text-on-dark);
 
-  border-radius: 3px;
+  border-radius: var(--radius-sm);
 
   font-size: var(--fs-2xs);
   font-weight: var(--fw-bold);
@@ -1382,9 +1381,9 @@ onBeforeUnmount(() => {
   padding: 7px 9px;
 
   background: rgba(0, 0, 0, 0.65);
-  color: #fff;
+  color: var(--color-text-on-dark);
 
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
 
   font-size: var(--fs-2xs);
   font-weight: var(--fw-bold);
@@ -1395,8 +1394,8 @@ onBeforeUnmount(() => {
   width: 6px;
   height: 6px;
 
-  border-radius: 50%;
-  background: #fff;
+  border-radius: var(--radius-circle);
+  background: var(--color-surface);
 
   animation: pulse 1.5s infinite;
 }
@@ -1424,13 +1423,12 @@ onBeforeUnmount(() => {
   padding: 12px 14px;
 
   border: 1px solid rgba(255,255,255,0.18);
-  border-radius: 7px;
+  border-radius: var(--radius-md);
 
   background: rgba(15,15,15,0.92);
-  color: #fff;
+  color: var(--color-text-on-dark);
 
-  box-shadow:
-    0 6px 20px rgba(0,0,0,0.20);
+  box-shadow: var(--shadow-md);
 
   font-size: var(--fs-xs);
   font-weight: var(--fw-semibold);
@@ -1488,12 +1486,12 @@ onBeforeUnmount(() => {
   width: 7px;
   height: 7px;
 
-  border-radius: 50%;
-  background: #999;
+  border-radius: var(--radius-circle);
+  background: var(--color-text-muted);
 }
 
 .camera-state.active .state-dot {
-  background: #48bd79;
+  background: var(--color-success-on-dark);
 }
 
 /* 카메라 버튼 */
@@ -1511,7 +1509,7 @@ onBeforeUnmount(() => {
   padding: 12px 16px;
 
   border: 1px solid currentColor;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
 
   background: transparent;
   color: inherit;
@@ -1560,7 +1558,7 @@ onBeforeUnmount(() => {
 
   margin: 12px 0 0;
 
-  color: #d85a5a;
+  color: var(--color-error-on-dark);
   font-size: var(--fs-xs);
   line-height: 1.8;
   text-align: center;

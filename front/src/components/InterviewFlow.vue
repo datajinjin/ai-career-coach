@@ -3,6 +3,9 @@ import { ref, computed, onMounted } from 'vue'
 
 import InterviewSetup from './InterviewSetup.vue'
 import InterviewRoom from './InterviewRoom.vue'
+import AppHeader from './common/AppHeader.vue'
+import AppFooter from './common/AppFooter.vue'
+import AppButton from './common/AppButton.vue'
 
 import {
   saveInterviewSettings,
@@ -298,22 +301,8 @@ function goBack() {
 <template>
   <div class="app">
 
-    <!-- AI 취업 코치 공통 헤더 -->
-    <header class="header">
-      <div
-        class="logo career-brand"
-        role="button"
-        tabindex="0"
-        aria-label="면접 설정 화면으로 이동"
-        @click="goBack"
-        @keydown.enter="goBack"
-        @keydown.space.prevent="goBack"
-      >
-        <span class="brand-ai">AI</span>
-        <span class="brand-career">CAREER</span>
-        <span class="brand-coach">COACH</span>
-      </div>
-    </header>
+    <!-- AI 취업 코치 공통 헤더 (로고를 누르면 면접 설정 화면으로 이동) -->
+    <AppHeader brand-clickable brand-aria-label="면접 설정 화면으로 이동" @brand="goBack" />
 
     <!-- 면접 설정 화면 -->
     <template v-if="screen === 'setup'">
@@ -363,22 +352,14 @@ function goBack() {
         </div>
 
         <div class="draft-actions">
-          <button
-            type="button"
-            class="delete-draft"
-            @click="clearSavedDraft"
-          >
+          <AppButton variant="danger" @click="clearSavedDraft">
             저장 기록 삭제
-          </button>
+          </AppButton>
 
-          <button
-            type="button"
-            class="resume-draft"
-            @click="resumeInterview"
-          >
-            <span>면접 이어하기</span>
-            <span>↗</span>
-          </button>
+          <AppButton @click="resumeInterview">
+            면접 이어하기
+            <template #trailing>↗</template>
+          </AppButton>
         </div>
       </section>
 
@@ -411,79 +392,40 @@ function goBack() {
       @back="goBack"
     />
 
-    <!-- 공통 푸터: 서비스명 통일 -->
-    <footer class="footer">
-      <span>AI CAREER COACH</span>
-      <span>취업 준비를 위한 AI 연습 서비스</span>
-    </footer>
+    <!-- 공통 푸터 -->
+    <AppFooter />
 
   </div>
 </template>
 
-<style src="../styles/interview.css"></style>
-
 <style scoped>
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  color: var(--color-text);
+}
 .resume-mode-notice {
   width: calc(100% - 40px);
   max-width: 920px;
   box-sizing: border-box;
   margin: 30px auto 0;
   padding: 24px 30px;
-  background: #f0f5fd;
-  border: 1px solid #cfdff7;
-  border-radius: 8px;
+  background: var(--color-brand-subtle);
+  border: 1px solid var(--color-brand-border);
+  border-radius: var(--radius-lg);
 }
-.resume-mode-notice h3 { margin: 0 0 8px; color: #183e74; font-size: var(--fs-xl); }
-.resume-mode-notice p { margin: 0; color: #526987; font-size: var(--fs-sm); line-height: 1.8; }
-/* 홈 화면과 동일한 AI CAREER COACH 브랜드 */
-.header .career-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  margin: 0;
-  padding: 0;
-  font-size: var(--fs-2xl);
-  font-weight: var(--fw-extrabold);
-  letter-spacing: -0.7px;
-  line-height: 1.2;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.header .career-brand .brand-ai,
-.header .career-brand .brand-coach {
-  color: #111111;
-}
-
-.header .career-brand .brand-career {
-  color: #2b66c3;
-}
-
-.header .career-brand:focus-visible {
-  outline: 2px solid #2b66c3;
-  outline-offset: 6px;
-  border-radius: 2px;
-}
-
-.header .career-tagline {
-  display: flex;
-  align-items: center;
-  color: #999999;
-  font-size: var(--fs-2xs);
-  font-weight: var(--fw-bold);
-  letter-spacing: 1.5px;
-  white-space: nowrap;
-}
-
+.resume-mode-notice h3 { margin: 0 0 8px; color: var(--color-brand-hover); font-size: var(--fs-xl); }
+.resume-mode-notice p { margin: 0; color: var(--color-text-secondary); font-size: var(--fs-sm); line-height: 1.8; }
 /* 저장된 면접 알림 */
 .draft-banner {
   width: calc(100% - 40px);
   max-width: 920px;
   margin: 30px auto 0;
   padding: 28px 30px;
-  background: #fff;
-  border: 1px solid #dedede;
-  border-radius: 8px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
 }
 
 .draft-heading {
@@ -493,30 +435,21 @@ function goBack() {
   gap: 15px;
 }
 
-.draft-eyebrow {
-  display: block;
-  margin-bottom: 9px;
-  color: #888;
-  font-size: var(--fs-2xs);
-  font-weight: var(--fw-bold);
-  letter-spacing: 2px;
-}
-
 .draft-heading h3 {
   margin: 0;
-  color: #111;
+  color: var(--color-text);
   font-size: var(--fs-2xl);
   letter-spacing: -0.6px;
 }
 
 .draft-icon {
   font-size: var(--fs-3xl);
-  color: #777;
+  color: var(--color-text-muted);
 }
 
 .draft-description {
   margin: 15px 0 22px;
-  color: #777;
+  color: var(--color-text-muted);
   font-size: var(--fs-md);
   line-height: 1.8;
 }
@@ -526,8 +459,8 @@ function goBack() {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 15px;
   padding: 20px;
-  background: #f7f7f7;
-  border-radius: 5px;
+  background: var(--color-bg);
+  border-radius: var(--radius-md);
 }
 
 .draft-details div {
@@ -538,13 +471,13 @@ function goBack() {
 }
 
 .draft-details span {
-  color: #888;
+  color: var(--color-text-muted);
   font-size: var(--fs-2xs);
   font-weight: var(--fw-bold);
 }
 
 .draft-details strong {
-  color: #222;
+  color: var(--color-text);
   font-size: var(--fs-md);
   overflow-wrap: anywhere;
 }
@@ -556,51 +489,13 @@ function goBack() {
   margin-top: 22px;
 }
 
-.delete-draft,
-.resume-draft {
-  min-height: 44px;
-  padding: 12px 17px;
-  border-radius: 4px;
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-bold);
-  cursor: pointer;
-}
 
-.delete-draft {
-  background: #fff;
-  color: #555;
-  border: 1px solid #ddd;
-}
 
-.delete-draft:hover {
-  border-color: #111;
-}
 
-.resume-draft {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  background: #111;
-  color: #fff;
-  border: 1px solid #111;
-}
 
-.resume-draft:hover {
-  background: #333;
-}
 
 @media (max-width: 650px) {
-  .header .career-brand {
-    font-size: var(--fs-xl);
-    gap: 3px;
-  }
 
-  .header .career-tagline {
-    font-size: var(--fs-2xs);
-    letter-spacing: 0.8px;
-    white-space: normal;
-    text-align: right;
-  }
 
   .draft-banner {
     padding: 22px;
@@ -614,10 +509,9 @@ function goBack() {
     flex-direction: column;
   }
 
-  .delete-draft,
-  .resume-draft {
+  .draft-actions > * {
     width: 100%;
-    justify-content: center;
   }
+
 }
 </style>

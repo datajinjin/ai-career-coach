@@ -109,24 +109,24 @@ function goToCoachHome() {
 </template>
 
 <style scoped>
-.interview-container { min-height: 100vh; background: #fff; }
+.interview-container { min-height: 100vh; background: var(--color-surface); }
 .coach-home-button {
   position: fixed;
   right: 20px;
   bottom: 20px;
   z-index: 1000;
   padding: 12px 18px;
-  background: #111;
-  color: #fff;
-  border: 1px solid #333;
-  border-radius: 6px;
+  background: var(--color-surface-dark);
+  color: var(--color-text-on-dark);
+  border: 1px solid var(--color-border-dark);
+  border-radius: var(--radius-md);
   font-size: var(--fs-sm);
   font-weight: var(--fw-semibold);
   cursor: pointer;
-  box-shadow: 0 4px 15px rgba(0,0,0,.15);
+  box-shadow: var(--shadow-md);
   transition: background .2s;
 }
-.coach-home-button:hover { background: #333; }
+.coach-home-button:hover { background: var(--color-surface-dark-raised); }
 @media (max-width: 760px) {
   .coach-home-button { right: 12px; bottom: 12px; padding: 10px 13px; font-size: var(--fs-xs); }
 }

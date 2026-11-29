@@ -1,5 +1,9 @@
 <script setup>
 import { ref } from 'vue'
+import AppHeader from './common/AppHeader.vue'
+import AppFooter from './common/AppFooter.vue'
+import AppCard from './common/AppCard.vue'
+import AppButton from './common/AppButton.vue'
 
 // 기존 App.vue와 연동되는 props / 이벤트 이름을 그대로 유지합니다.
 defineProps({
@@ -24,13 +28,7 @@ function scrollToServices() {
 <template>
   <div class="coach-home">
     <!-- 1. 브랜드 헤더: 스크롤과 함께 자연스럽게 위로 올라갑니다. -->
-    <header class="site-header">
-      <strong class="brand" aria-label="AI Career Coach">
-        <span class="brand-ai">AI</span>
-        <span class="brand-career">CAREER</span>
-        <span class="brand-coach">COACH</span>
-      </strong>
-    </header>
+    <AppHeader />
 
     <main class="content">
       <!-- 2. 첫 화면: 사용자의 화면 높이에 맞춘 독립 히어로 섹션 -->
@@ -62,7 +60,7 @@ function scrollToServices() {
       <section ref="servicesSection" class="services" aria-label="AI 취업 코치 서비스 선택">
         <div class="services-inner">
           <div class="service-grid">
-            <article class="service-card">
+            <AppCard as="article" padding="none" class="service-card">
               <div class="icon-box" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
@@ -79,28 +77,32 @@ function scrollToServices() {
                 <li>실제 경험을 살리는 첨삭</li>
               </ul>
               <div class="action-group">
-                <button
-                  type="button"
-                  class="action outline"
+                <AppButton
+                  variant="secondary"
+                  size="lg"
+                  block
+                  justify="between"
                   :disabled="!resumeReady"
                   @click="emit('open-resume')"
                 >
                   {{ resumeReady ? '자기소개서 분석' : '준비 중이에요' }}
-                  <span aria-hidden="true">↗</span>
-                </button>
-                <button
-                  type="button"
-                  class="action outline"
+                  <template #trailing>↗</template>
+                </AppButton>
+                <AppButton
+                  variant="secondary"
+                  size="lg"
+                  block
+                  justify="between"
                   :disabled="!resumeReady"
                   @click="emit('open-resume-edit')"
                 >
                   {{ resumeReady ? 'AI 첨삭 받기' : '준비 중이에요' }}
-                  <span aria-hidden="true">↗</span>
-                </button>
+                  <template #trailing>↗</template>
+                </AppButton>
               </div>
-            </article>
+            </AppCard>
 
-            <article class="service-card dark">
+            <AppCard as="article" variant="dark" padding="none" class="service-card dark">
               <div class="icon-box" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
                   <rect x="2" y="5" width="15" height="14" rx="2" />
@@ -116,10 +118,11 @@ function scrollToServices() {
                 <li>음성·키보드 답변 연습</li>
                 <li>면접 종료 후 종합 피드백</li>
               </ul>
-              <button type="button" class="action primary" @click="emit('open-interview')">
-                AI 가상면접 시작 <span aria-hidden="true">↗</span>
-              </button>
-            </article>
+              <AppButton size="lg" block justify="between" class="card-action" @click="emit('open-interview')">
+                AI 가상면접 시작
+                <template #trailing>↗</template>
+              </AppButton>
+            </AppCard>
           </div>
 
           <section class="roadmap" aria-label="취업 준비 흐름">
@@ -135,10 +138,7 @@ function scrollToServices() {
       </section>
     </main>
 
-    <footer class="site-footer">
-      <span>AI CAREER COACH</span>
-      <span>취업 준비를 위한 AI 연습 서비스</span>
-    </footer>
+    <AppFooter />
   </div>
 </template>
 
@@ -147,39 +147,17 @@ function scrollToServices() {
 .coach-home {
   --header-h: 76px;
   min-height: 100vh;
-  background: #f8f8f8;
-  color: #111;
+  background: var(--color-bg);
+  color: var(--color-text);
   overflow-x: clip;
 }
 .coach-home, .coach-home * { box-sizing: border-box; }
-.site-header {
-  height: var(--header-h);
-  padding: 0 clamp(22px, 4.3vw, 82px);
-  border-bottom: 1px solid #e7e7e7;
-  background: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
-.brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  font-size: var(--fs-fluid-logo);
-  font-weight: var(--fw-extrabold);
-  letter-spacing: -.5px;
-  white-space: nowrap;
-}
-.brand-ai, .brand-coach { color: #111; }
-.brand-career { color: #2b66c3; }
-.header-en, .eyebrow, .card-head {
-  color: #969696;
+.eyebrow, .card-head {
+  color: var(--color-text-muted);
   font-size: var(--fs-xs);
   font-weight: var(--fw-bold);
   letter-spacing: 1.8px;
 }
-.header-en { white-space: nowrap; }
 .content { width: 100%; }
 
 /* 첫 화면: 헤더 + 히어로의 합이 뷰포트 한 화면을 차지합니다. */
@@ -208,7 +186,7 @@ function scrollToServices() {
 }
 .hero p {
   margin: 0;
-  color: #777;
+  color: var(--color-text-muted);
   font-size: var(--fs-fluid-lead);
   line-height: 2.05;
   word-break: keep-all;
@@ -227,126 +205,94 @@ function scrollToServices() {
   width: 180px;
   padding: 10px 12px 4px;
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--radius-xl);
   background: transparent;
-  color: #333;
+  color: var(--color-text-secondary);
   cursor: pointer;
 }
 .scroll-cue-label {
-  color: #888;
+  color: var(--color-text-muted);
   font-size: var(--fs-2xs);
   font-weight: var(--fw-bold);
   letter-spacing: 2.2px;
   white-space: nowrap;
 }
 .scroll-arrow { width: 28px; height: 75px; transition: transform .25s ease, color .25s ease; }
-.scroll-cue:hover .scroll-arrow { transform: translateY(6px); color: #2b66c3; }
-.scroll-cue:hover .scroll-cue-label { color: #2b66c3; }
-.scroll-cue:focus-visible { outline: 2px solid #2b66c3; outline-offset: 5px; }
+.scroll-cue:hover .scroll-arrow { transform: translateY(6px); color: var(--color-brand); }
+.scroll-cue:hover .scroll-cue-label { color: var(--color-brand); }
+.scroll-cue:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 5px; }
 
 /* 두 번째 화면: 본문 폭과 카드 / 단계 안내 영역을 하나의 섹션에 구성 */
 .services {
   min-height: 100vh;
   min-height: 100svh;
   padding: clamp(30px, 4.2vw, 65px) 0 42px;
-  background: #f8f8f8;
+  background: var(--color-bg);
   scroll-margin-top: 0;
 }
 .services-inner { width: min(1500px, calc(100% - 6vw)); margin: 0 auto; }
 .service-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
-.service-card {
+.service-grid .service-card {
   min-height: clamp(415px, 52vh, 510px);
   padding: clamp(28px, 3.2vw, 48px);
-  border: 1px solid #e1e1e1;
-  border-radius: 15px;
-  background: #fff;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
   display: flex;
   flex-direction: column;
-  box-shadow: 0 1px 0 rgba(0, 0, 0, .015);
   transition: transform .25s ease, box-shadow .25s ease;
 }
-.service-card:hover { transform: translateY(-3px); box-shadow: 0 18px 42px rgba(0, 0, 0, .035); }
-.service-card.dark { border-color: #171717; background: #171717; color: #fff; }
+.service-grid .service-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
 .card-head { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
 .card-head small {
   padding: 6px 11px;
-  border: 1px solid #ddd;
-  border-radius: 100px;
-  color: #777;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  color: var(--color-text-muted);
   font-size: var(--fs-xs);
   font-weight: var(--fw-semibold);
   letter-spacing: 0;
   white-space: nowrap;
 }
-.dark .card-head small { color: #ddd; border-color: #555; }
+.dark .card-head small { color: var(--color-text-on-dark-muted); border-color: var(--color-border-dark); }
 .icon-box {
   width: 55px;
   height: 55px;
   margin: 0 0 22px;
-  border-radius: 10px;
-  background: #f2f2f2;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-muted);
   display: grid;
   place-items: center;
 }
-.dark .icon-box { background: #333; }
+.dark .icon-box { background: var(--color-surface-dark-raised); }
 .icon-box svg { width: 29px; height: 29px; }
 .service-card h2 { margin: 0 0 16px; font-size: var(--fs-fluid-card); letter-spacing: -.8px; }
 .description {
   margin: 0;
   min-height: 64px;
-  color: #777;
+  color: var(--color-text-muted);
   font-size: var(--fs-fluid-md);
   line-height: 1.8;
   word-break: keep-all;
 }
-.dark .description { color: #ccc; }
+.dark .description { color: var(--color-text-on-dark-muted); }
 .service-card ul {
   display: grid;
   gap: 11px;
   margin: 0;
   padding: 24px 0 31px 21px;
-  color: #777;
+  color: var(--color-text-muted);
   font-size: var(--fs-fluid-sm);
   line-height: 1.6;
 }
-.dark ul { color: #ccc; }
-.action {
-  width: 100%;
-  padding: 18px 22px;
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  align-items: center;
-  margin-top: auto;
-  border-radius: 7px;
-  font-size: var(--fs-base);
-  font-weight: var(--fw-bold);
-  cursor: pointer;
-}
+.dark ul { color: var(--color-text-on-dark-muted); }
 .action-group { display: grid; gap: 10px; margin-top: auto; }
-.action-group .action { margin-top: 0; }
-.action.outline { background: #fff; color: #111; border: 1px solid #d8d8d8; }
-.action.outline:hover:enabled { border-color: #111; background: #fbfbfb; }
-.action.outline:disabled { background: #fafafa; color: #aaa; cursor: not-allowed; }
-.action.primary { background: #fff; color: #111; border: 1px solid #fff; }
-.action.primary:hover { background: #e9e9e9; }
-.action:focus-visible { outline: 3px solid #2b66c3; outline-offset: 3px; }
+.card-action { margin-top: auto; }
 
 .roadmap { padding: clamp(55px, 6vw, 90px) 0 25px; text-align: center; }
 .roadmap h2 { margin: 17px 0 32px; font-size: var(--fs-fluid-section); letter-spacing: -.7px; }
 .roadmap-steps { display: flex; justify-content: center; align-items: center; gap: clamp(8px, 2vw, 30px); font-size: var(--fs-md); }
-.roadmap-steps b { color: #c1c1c1; }
-.roadmap p { margin: 26px 0 0; color: #999; font-size: var(--fs-sm); }
-.site-footer {
-  padding: 24px clamp(22px, 4.3vw, 82px);
-  border-top: 1px solid #e8e8e8;
-  background: #fff;
-  display: flex;
-  justify-content: space-between;
-  gap: 15px;
-  color: #999;
-  font-size: var(--fs-xs);
-}
+.roadmap-steps b { color: var(--color-text-on-dark-muted); }
+.roadmap p { margin: 26px 0 0; color: var(--color-text-muted); font-size: var(--fs-sm); }
 @keyframes hero-appear { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
 
 @media (max-width: 900px) {
@@ -357,9 +303,7 @@ function scrollToServices() {
   .roadmap-steps b { display: none; }
 }
 @media (max-width: 600px) {
-  .coach-home { --header-h: 66px; }
-  .site-header { padding: 0 20px; }
-  .header-en { display: none; }
+  .coach-home { --header-h: 64px; }
   .hero { padding: 60px 20px 145px; }
   .hero h1 { margin: 24px 0 25px; font-size: var(--fs-fluid-hero-sm); letter-spacing: -.045em; line-height: 1.4; }
   .hero p { font-size: var(--fs-md); }
@@ -375,7 +319,6 @@ function scrollToServices() {
   .service-card ul { padding-top: 21px; }
   .roadmap { padding: 64px 0 28px; }
   .roadmap-steps span { width: calc(50% - 16px); }
-  .site-footer { flex-direction: column; }
 }
 @media (max-height: 690px) and (min-width: 601px) {
   .hero { padding-top: 20px; padding-bottom: 130px; }

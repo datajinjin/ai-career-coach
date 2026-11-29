@@ -47,6 +47,81 @@
   --fs-fluid-hero-short: clamp(34px, 4.4vw, 60px);
   --fs-fluid-hero: clamp(38px, 5vw, 76px);
   --fs-fluid-hero-xl: clamp(48px, 5.5vw, 82px);
+
+  /* 색: 브랜드 */
+  --color-brand: #2b66c3;
+  --color-brand-hover: #1b4f9f;
+  --color-brand-subtle: #eef4fd;
+  --color-brand-border: #cfdff7;
+  --color-brand-on-dark: #9cbdf0;
+
+  /* 색: 글자 */
+  --color-text: #111;
+  --color-text-secondary: #444;
+  --color-text-muted: #6b6b6b;
+  --color-text-placeholder: #9a9a9a;
+  --color-text-on-dark: #fff;
+  --color-text-on-dark-muted: #c5c5c5;
+
+  /* 색: 배경 */
+  --color-bg: #f7f7f7;
+  --color-surface: #fff;
+  --color-surface-muted: #f5f5f5;
+  --color-surface-hover: #eeeeee;
+  --color-surface-dark: #171717;
+  --color-surface-dark-raised: #2a2a2a;
+
+  /* 색: 테두리 */
+  --color-border: #e5e5e5;
+  --color-border-strong: #d6d6d6;
+  --color-border-emphasis: #111;
+  --color-border-dark: #383838;
+
+  /* 색: 상태 */
+  --color-error: #b42318;
+  --color-error-subtle: #fef3f2;
+  --color-error-border: #fecdca;
+  --color-error-on-dark: #ffaaaa;
+  --color-success: #297147;
+  --color-success-subtle: #ebf5ee;
+  --color-success-on-dark: #48bd79;
+  --color-warning: #8e672b;
+  --color-warning-subtle: #f5f2e8;
+  --color-warning-dot: #d79a28;
+
+  /* 간격 (4px 기반) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* 모서리 */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+  --radius-xl: 14px;
+  --radius-pill: 999px;
+  --radius-circle: 50%;
+
+  /* 그림자 */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .04);
+  --shadow-md: 0 12px 32px rgba(0, 0, 0, .08);
+  --shadow-lg: 0 20px 60px rgba(0, 0, 0, .3);
+
+  /* 포커스 표시 */
+  --focus-ring: 0 0 0 3px rgba(43, 102, 195, .35);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
 html {
@@ -55,6 +130,8 @@ html {
 
 body {
   margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
   font-family: var(--font-sans);
   font-weight: var(--fw-regular);
   -webkit-font-smoothing: antialiased;

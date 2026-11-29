@@ -652,9 +652,9 @@ onBeforeUnmount(() => {
 .voice-panel {
   margin-top: 20px;
   padding: 22px 25px;
-  background: #fff;
-  border: 1px solid #e5e5e5;
-  border-radius: 8px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
 }
 
 .voice-header {
@@ -676,24 +676,24 @@ onBeforeUnmount(() => {
   place-items: center;
   width: 40px;
   height: 40px;
-  background: #111;
-  color: #fff;
-  border-radius: 50%;
+  background: var(--color-surface-dark);
+  color: var(--color-text-on-dark);
+  border-radius: var(--radius-circle);
 }
 
 .voice-title strong {
-  color: #111;
+  color: var(--color-text);
   font-size: var(--fs-base);
 }
 
 .voice-title p {
   margin: 6px 0 0;
-  color: #888;
+  color: var(--color-text-muted);
   font-size: var(--fs-xs);
 }
 
 .voice-indicator {
-  color: #888;
+  color: var(--color-text-muted);
   font-size: var(--fs-2xs);
   letter-spacing: 1px;
   font-weight: var(--fw-bold);
@@ -708,7 +708,7 @@ onBeforeUnmount(() => {
 .voice-actions button {
   min-height: 43px;
   padding: 12px 16px;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   font-size: var(--fs-sm);
   font-weight: var(--fw-bold);
   cursor: pointer;
@@ -721,25 +721,25 @@ onBeforeUnmount(() => {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  background: #111;
-  border: 1px solid #111;
-  color: #fff;
+  background: var(--color-surface-dark);
+  border: 1px solid var(--color-border-emphasis);
+  color: var(--color-text-on-dark);
 }
 
 .play-button:hover:not(:disabled) {
-  background: #333;
+  background: var(--color-surface-dark-raised);
 }
 
 .stop-button,
 .autoplay-button {
-  background: #fff;
-  border: 1px solid #ddd;
-  color: #555;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  color: var(--color-text-secondary);
 }
 
 .stop-button:hover:not(:disabled),
 .autoplay-button:hover {
-  border-color: #111;
+  border-color: var(--color-border-emphasis);
 }
 
 .voice-actions button:disabled {
@@ -752,7 +752,7 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 9px;
   margin: 17px 0 0;
-  color: #888;
+  color: var(--color-text-muted);
   font-size: var(--fs-xs);
   line-height: 1.7;
 }
@@ -761,12 +761,13 @@ onBeforeUnmount(() => {
   flex-shrink: 0;
   width: 7px;
   height: 7px;
-  border-radius: 50%;
-  background: #aaa;
+  margin-right: 9px;
+  border-radius: var(--radius-circle);
+  background: var(--color-text-muted);
 }
 
 .status-dot.active {
-  background: #111;
+  background: var(--color-surface-dark);
   animation: blink 1s ease-in-out infinite;
 }
 
