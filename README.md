@@ -21,7 +21,7 @@ OpenAI API로 면접 질문·피드백·면접관 음성을 생성하고, 브라
 
 | 구분 | 사용 기술 |
 | --- | --- |
-| 프론트엔드 | Vue 3, Vue CLI 5, Vuex, Vue Router, Less, `@mediapipe/tasks-vision` |
+| 프론트엔드 | Vue 3, Vue CLI 5, Less, `@mediapipe/tasks-vision` (화면 전환은 `App.vue`에서 처리) |
 | 글꼴 | Pretendard (SIL OFL 1.1) — `front/src/assets/fonts/pretendard/`에 포함, 외부 CDN 미사용 |
 | 백엔드 | Node.js (18 이상), Express 4, OpenAI Node SDK, dotenv, cors |
 | AI | OpenAI Responses API(질문, 피드백, 자소서 분석), Chat Completions 오디오 출력(음성 생성) |
@@ -34,10 +34,10 @@ ai-career-coach/
 │   ├── server.cjs                   # ★ 실제 진입점: 면접 API, 음성 API, 자소서 라우터 연결
 │   ├── routes/
 │   │   ├── resumeAnalysis.cjs       # POST /api/resume/analyze — 자기소개서 분석
-│   │   ├── resumeEdit.cjs           # POST /api/resume/edit — 자기소개서 첨삭
-│   │   ├── index.js, users.js       # express-generator 기본 라우트 (미사용)
+│   │   └── resumeEdit.cjs           # POST /api/resume/edit — 자기소개서 첨삭
+│   ├── scripts/smokeTest.cjs        # 전체 흐름 점검 스크립트 (npm run smoke)
 │   ├── testInterviewerVoice.cjs     # 면접관 음성 생성 테스트 스크립트 (WAV 파일 저장)
-│   ├── app.js, bin/www, views/, public/   # express-generator 기본 골격 (npm start에서는 미사용)
+│   ├── .env.example                 # 환경변수 예시 (복사해 .env로 사용)
 │   └── package.json
 │
 └── front/                           # Vue 3 SPA (포트 8080)
@@ -61,16 +61,16 @@ ai-career-coach/
     │   │   ├── InterviewFeedback.vue        # AI 종합 피드백
     │   │   ├── FaceExpressionFeedback.vue   # 표정 피드백
     │   │   ├── PostureFeedback.vue          # 자세 피드백
-    │   │   ├── HelloWorld.vue               # Vue CLI 기본 컴포넌트 (미사용)
-    │   │   └── common/                      # 공통 UI: AppHeader, AppFooter, AppButton, AppCard, AppNotice, AppEmptyState
+    │   │   └── common/                      # 공통 UI: AppHeader, AppFooter, AppButton, AppCard, AppNotice, AppEmptyState, AppConfirmDialog
     │   ├── services/
-    │   │   ├── interviewApi.js      # 백엔드 호출 공통 함수 (API_BASE_URL)
-    │   │   └── interviewDraft.js    # localStorage 임시 저장/복원
+    │   │   ├── interviewApi.js      # 백엔드 호출 공통 함수와 백엔드 주소(API_BASE_URL)
+    │   │   ├── interviewDraft.js    # localStorage 임시 저장/복원
+    │   │   └── resumeRevisionBackup.js # 첨삭 반영 전 원래 답변 보관(되돌리기)
     │   ├── data/interviewers.js     # 면접관 6명 정보
     │   ├── assets/interviewers/     # 면접관 이미지
     │   ├── assets/fonts/pretendard/ # Pretendard 웹폰트 (SIL OFL 1.1)
-    │   ├── styles/global.css        # 디자인 토큰(글꼴·색·간격·모서리·그림자)과 기본 스타일
-    │   ├── router/, store/, views/  # Vue CLI 기본 구성 (화면 전환은 App.vue에서 처리)
+    │   └── styles/                  # global.css(디자인 토큰·기본 스타일)와 화면별 스타일
+    ├── .env.example                 # 환경변수 예시 (복사해 .env.local로 사용)
     └── package.json
 ```
 
@@ -89,21 +89,43 @@ cd backend
 npm install
 ```
 
-`backend/.env` 파일을 만들고 API 키를 넣습니다. 이 파일은 `.gitignore`에 포함되어 있으니 커밋하지 마세요.
+`backend/.env.example`을 복사해 `backend/.env`를 만들고 API 키를 넣습니다. `.env`는 `.gitignore`에 포함되어 있습니다. **키는 서버의 `.env`(또는 배포 환경의 환경변수)에만 두고 절대 커밋하지 마세요.** 프런트엔드에는 키를 넣지 않습니다.
 
+```bash
+cp .env.example .env
 ```
-OPENAI_API_KEY=sk-...
-# 선택: 자기소개서 분석 모델 (기본값 gpt-4.1-mini)
-RESUME_ANALYSIS_MODEL=
-# 선택: 자기소개서 첨삭 모델 (없으면 RESUME_ANALYSIS_MODEL, 그다음 gpt-4.1-mini)
-RESUME_EDIT_MODEL=
-```
+
+| 변수 | 필수 | 기본값 | 설명 |
+| --- | --- | --- | --- |
+| `OPENAI_API_KEY` | 예 | — | OpenAI API 키 |
+| `PORT` | 아니요 | `3000` | 서버 포트 |
+| `CORS_ORIGIN` | 아니요 | `http://localhost:8080` | 허용할 프런트엔드 주소. 여러 개면 쉼표로 구분 |
+| `INTERVIEW_MODEL` | 아니요 | `gpt-6-luna` | 면접 질문·종합 피드백 모델 |
+| `AUDIO_MODEL` | 아니요 | `gpt-audio-1.5` | 면접관 음성 모델 |
+| `RESUME_ANALYSIS_MODEL` | 아니요 | `gpt-4.1-mini` | 자기소개서 분석 모델 |
+| `RESUME_EDIT_MODEL` | 아니요 | `RESUME_ANALYSIS_MODEL` → `gpt-4.1-mini` | 자기소개서 첨삭 모델 |
+
+> `gpt-4.1-mini`는 OpenAI 모델 페이지에 지원 종료 예정으로 표시되어 있습니다. 모델을 바꾸면 결과 형식과 품질을 다시 확인해 주세요.
 
 ```bash
 npm start
 ```
 
-`http://localhost:3000`에서 서버가 실행됩니다.
+`http://localhost:3000`에서 서버가 실행됩니다. 시작 로그에 사용 중인 모델과 허용 출처가 표시되고, 키가 없으면 경고가 나옵니다.
+
+#### 전체 흐름 점검 (선택)
+
+서버를 켠 상태에서 다른 터미널로 실행하면 면접(첫 질문 → 다음 질문 13회 → 종합 피드백)과 자기소개서 분석·첨삭을 실제로 호출해 단계별 성공 여부와 시간을 보여 줍니다. 실제 OpenAI 비용이 발생합니다(추정: 음성 제외 약 0.02달러). 예시 데이터는 모두 가상입니다.
+
+```bash
+npm run smoke
+```
+
+면접관 음성 생성 1회까지 확인하려면(추정 약 0.06달러):
+
+```bash
+npm run smoke -- --with-speech
+```
 
 ### 3. 프론트엔드 실행
 
@@ -113,7 +135,7 @@ npm install
 npm run serve
 ```
 
-`http://localhost:8080`에 접속합니다. 백엔드의 CORS는 이 주소만 허용합니다.
+`http://localhost:8080`에 접속합니다. 백엔드 주소를 바꾸려면 `front/.env.example`을 복사해 `front/.env.local`을 만들고 `VUE_APP_API_BASE_URL`을 지정합니다(기본 `http://localhost:3000`). 프런트엔드 주소가 바뀌면 백엔드의 `CORS_ORIGIN`도 함께 바꿔 주세요.
 
 ### 4. (선택) 면접관 음성 테스트
 
@@ -138,9 +160,10 @@ node testInterviewerVoice.cjs
 ## 참고 사항
 
 - 글꼴·굵기·크기·색·간격·모서리·그림자는 `front/src/styles/global.css`의 CSS 변수(`--font-sans`, `--fw-*`, `--fs-*`, `--color-*`, `--space-*`, `--radius-*`, `--shadow-*`)로만 지정합니다. 컴포넌트에 `font-family`나 색상 값을 직접 쓰지 마세요.
-- 헤더·푸터·버튼·카드·안내 문구·빈 상태는 `front/src/components/common/`의 공통 컴포넌트(`AppHeader`, `AppFooter`, `AppButton`, `AppCard`, `AppNotice`, `AppEmptyState`)를 사용합니다.
+- 헤더·푸터·버튼·카드·안내 문구·빈 상태·확인 창은 `front/src/components/common/`의 공통 컴포넌트(`AppHeader`, `AppFooter`, `AppButton`, `AppCard`, `AppNotice`, `AppEmptyState`, `AppConfirmDialog`)를 사용합니다.
 
-- 사용하는 모델명은 `backend/server.cjs` 상단의 `MODEL`, `AUDIO_MODEL` 상수에서 바꿀 수 있습니다.
-- 백엔드 주소는 `front/src/services/interviewApi.js`의 `API_BASE_URL`에, 허용 출처는 `server.cjs`의 `cors` 설정에 고정되어 있습니다. 배포할 때는 두 곳을 함께 바꿔야 합니다.
+- 모델명, 포트, 허용 출처는 `backend/.env`의 환경변수로 바꿉니다(위 표 참고).
+- 백엔드 주소는 `front/.env.local`의 `VUE_APP_API_BASE_URL` 하나로 정해지며, 모든 API 호출이 `services/interviewApi.js`의 `API_BASE_URL`을 사용합니다. 배포할 때는 이 값과 백엔드의 `CORS_ORIGIN`을 함께 바꿔야 합니다.
+- 공개 배포 시에는 누구나 API를 호출할 수 있어 비용이 청구될 수 있습니다. 공개 링크에는 실제 AI 호출을 열어 두지 마세요.
 - AI가 생성한 질문은 형식 검사(마크다운, 비정상 문자, 물음표로 끝나는지 등)를 통과하지 못하면 최대 3번 다시 생성합니다.
 - 피드백은 학습용 참고 자료이며, 실제 기업의 평가나 합격 여부를 뜻하지 않습니다.

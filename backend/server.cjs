@@ -10,11 +10,18 @@ const OpenAI = require('openai');
 
 const app = express();
 
-const PORT = 3000;
+// 실행 설정 (backend/.env). 값이 없으면 기존 기본값을 그대로 씁니다.
+const PORT = Number(process.env.PORT) || 3000;
 
-const MODEL = 'gpt-6-luna';
+const MODEL = process.env.INTERVIEW_MODEL || 'gpt-6-luna';
 
-const AUDIO_MODEL = 'gpt-audio-1.5';
+const AUDIO_MODEL = process.env.AUDIO_MODEL || 'gpt-audio-1.5';
+
+// 허용할 프런트엔드 주소 (쉼표로 여러 개)
+const CORS_ORIGINS = (process.env.CORS_ORIGIN || 'http://localhost:8080')
+  .split(',')
+  .map(origin => origin.trim().replace(/\/+$/, ''))
+  .filter(Boolean);
 
 const openai = new OpenAI({
 
@@ -24,7 +31,7 @@ const openai = new OpenAI({
 
 app.use(cors({
 
-  origin: 'http://localhost:8080'
+  origin: CORS_ORIGINS.length === 1 ? CORS_ORIGINS[0] : CORS_ORIGINS
 
 }));
 
@@ -1376,5 +1383,23 @@ app.listen(PORT, () => {
     '음성 생성 API: POST /api/interview/speech'
 
   );
+
+  console.log(
+    `면접 모델: ${MODEL} / 음성 모델: ${AUDIO_MODEL}`
+  );
+
+  console.log(
+    `자소서 분석 모델: ${process.env.RESUME_ANALYSIS_MODEL || 'gpt-4.1-mini'} / 자소서 첨삭 모델: ${process.env.RESUME_EDIT_MODEL || process.env.RESUME_ANALYSIS_MODEL || 'gpt-4.1-mini'}`
+  );
+
+  console.log(
+    `허용 출처(CORS): ${CORS_ORIGINS.join(', ')}`
+  );
+
+  if (!process.env.OPENAI_API_KEY) {
+    console.warn(
+      'OPENAI_API_KEY가 없어요. backend/.env에 키를 넣어야 AI 기능이 동작해요. (요청 시 안내 문구로 응답합니다)'
+    );
+  }
 
 });

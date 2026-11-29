@@ -6,6 +6,7 @@ import {
   watch,
   onBeforeUnmount
 } from 'vue'
+import { API_BASE_URL } from '../services/interviewApi.js'
 
 const props = defineProps({
   text: {
@@ -32,8 +33,7 @@ const emit = defineEmits([
   'mouth-level'
 ])
 
-const API_URL =
-  'http://localhost:3000/api/interview/speech'
+const API_URL = `${API_BASE_URL}/api/interview/speech`
 
 const state = ref('idle')
 const message = ref('')

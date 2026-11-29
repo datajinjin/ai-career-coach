@@ -117,7 +117,7 @@ async function testInterviewerVoice() {
     console.log('음성 프리셋:', selectedVoice.voice);
 
     const response = await openai.chat.completions.create({
-      model: 'gpt-audio-1.5',
+      model: process.env.AUDIO_MODEL || 'gpt-audio-1.5',
 
       modalities: ['text', 'audio'],
 

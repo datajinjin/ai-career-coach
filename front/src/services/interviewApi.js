@@ -1,5 +1,7 @@
 
-const API_BASE_URL = 'http://localhost:3000'
+// 백엔드 주소: front/.env 의 VUE_APP_API_BASE_URL, 없으면 로컬 개발 서버
+export const API_BASE_URL =
+  (process.env.VUE_APP_API_BASE_URL || 'http://localhost:3000').replace(/\/+$/, '')
 
 // 공통 API 요청 함수
 export async function requestAPI(path, payload) {
