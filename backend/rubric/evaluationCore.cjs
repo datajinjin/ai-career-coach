@@ -97,10 +97,16 @@ function stageGroupFor(stage, number) {
     null
 }
 
+// STAR(상황·과제·행동·결과) 점검은 경험·협업 질문에만 적용합니다. (starApplies)
 function applicableCriteria(stage, number) {
   const group = stageGroupFor(stage, number)
-  if (!group) return { excluded: false, ids: rubric.criteria.map(item => item.id), group: null }
-  return { excluded: Boolean(group.excluded), ids: group.excluded ? [] : group.criteria, group }
+  if (!group) return { excluded: false, ids: rubric.criteria.map(item => item.id), starApplies: true, group: null }
+  return {
+    excluded: Boolean(group.excluded),
+    ids: group.excluded ? [] : group.criteria,
+    starApplies: Boolean(group.starApplies),
+    group
+  }
 }
 
 function verifyCriterion(answer, id, raw) {
@@ -154,7 +160,7 @@ function verifyStar(answer, raw) {
  * input: { number, stage, answer }  raw: AI 출력의 문항 평가
  */
 function verifyItem(input, raw) {
-  const { excluded, ids } = applicableCriteria(input.stage, input.number)
+  const { excluded, ids, starApplies } = applicableCriteria(input.stage, input.number)
   if (excluded) {
     return { number: input.number, status: 'done', excluded: true, criteria: [], star: null, oneFix: '', rewriteTemplate: '' }
   }
@@ -170,7 +176,7 @@ function verifyItem(input, raw) {
     status: 'done',
     excluded: false,
     criteria,
-    star: ids.includes('specificity') ? verifyStar(input.answer, raw?.star) : null,
+    star: starApplies ? verifyStar(input.answer, raw?.star) : null,
     oneFix: cleanText(raw?.oneFix, 160),
     rewriteTemplate: cleanText(raw?.rewriteTemplate, 240)
   }

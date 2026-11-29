@@ -1,0 +1,57 @@
+/* 루브릭 평가 공통 표시 — 값은 global.css의 토큰만 사용합니다. (각 컴포넌트에서 scoped src로 사용) */
+
+.level-chip {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  padding: 1px var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
+  line-height: 1.6;
+  white-space: nowrap;
+}
+.level-good { background: var(--color-success-subtle); color: var(--color-success); }
+.level-fair { background: var(--color-warning-subtle); color: var(--color-warning); }
+.level-weak { background: var(--color-error-subtle); color: var(--color-error); }
+.level-undetermined { border: 1px dashed var(--color-border-strong); background: var(--color-surface-muted); color: var(--color-text-secondary); }
+.level-na { border-color: var(--color-border); background: var(--color-surface); color: var(--color-text-muted); }
+
+/* 답변 속 근거 표시: 밑줄 + 번호 글자 (색에만 의존하지 않음) */
+.evidence-mark {
+  padding: 0 1px;
+  border-bottom: 2px solid var(--color-brand);
+  background: var(--color-brand-subtle);
+  color: var(--color-text);
+}
+.evidence-ref {
+  margin-left: 2px;
+  color: var(--color-brand);
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-bold);
+  vertical-align: super;
+  line-height: 0;
+}
+
+.beta-note {
+  color: var(--color-text-muted);
+  font-size: var(--fs-xs);
+  line-height: 1.6;
+  word-break: keep-all;
+}
+
+.link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-brand);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.link-button:hover { color: var(--color-brand-hover); }
+.link-button:focus-visible { outline: none; border-radius: var(--radius-sm); box-shadow: var(--focus-ring); }

@@ -2,11 +2,16 @@
 import AppDemoTag from './common/AppDemoTag.vue'
 import { isDemoMode } from '../demo/demoMode.js'
 import AppDemoBanner from './common/AppDemoBanner.vue'
-import { computed, ref } from 'vue'
+import { computed, nextTick, onMounted, ref } from 'vue'
 import InterviewFeedback from './InterviewFeedback.vue'
 import AppButton from './common/AppButton.vue'
 import PostureFeedback from './PostureFeedback.vue'
 import FaceExpressionFeedback from './FaceExpressionFeedback.vue'
+import EvaluationSummary from './evaluation/EvaluationSummary.vue'
+import EvaluationQuestionCard from './evaluation/EvaluationQuestionCard.vue'
+import RubricGuideDialog from './evaluation/RubricGuideDialog.vue'
+import { rubric, requestEvaluation, saveEvaluation, loadEvaluation, mergeEvaluation } from '../services/interviewEvaluation.js'
+import { pickHighlights } from '../services/evaluationScore.mjs'
 
 const demo = isDemoMode()
 
@@ -44,6 +49,92 @@ const records = computed(() => props.history
 const recordsExpanded = ref(false)
 const visibleRecords = computed(() => records.value.slice(0, RECORDS_OPEN))
 const hiddenRecords = computed(() => records.value.slice(RECORDS_OPEN))
+
+// ===== 답변별 루브릭 평가 =====
+// 종합 피드백(InterviewFeedback)과 따로 요청합니다. 평가가 실패해도 피드백과 기존 기록 화면은 그대로입니다.
+// evalState: loading → ok | error | unavailable(평가 API가 없거나 응답이 비어 있음: 기존 화면만 표시)
+const settings = computed(() => ({ company: props.company, position: props.position, personality: props.personality }))
+const evaluation = ref(null)
+const evalState = ref('loading')
+const evalError = ref('')
+const retrying = ref(new Set())
+const guideOpen = ref(false)
+const demoSpotlight = ref(null)
+const showEvaluation = computed(() => evalState.value === 'ok' && Boolean(evaluation.value))
+
+async function runEvaluation(numbers = null) {
+  if (numbers) {
+    retrying.value = new Set([...retrying.value, ...numbers])
+  } else {
+    evalState.value = 'loading'
+    evalError.value = ''
+  }
+  try {
+    const result = await requestEvaluation(settings.value, props.history, numbers)
+    if (result.status === 'ok') {
+      evaluation.value = numbers ? mergeEvaluation(evaluation.value, result.evaluation) : result.evaluation
+      evalState.value = 'ok'
+      saveEvaluation(settings.value, props.history, evaluation.value)
+    } else if (numbers) {
+      // 문항 다시 평가가 실패하면 그 문항의 안내만 바꿉니다.
+      evaluation.value = mergeEvaluation(evaluation.value, {
+        items: numbers.map(number => ({ number, status: 'failed', excluded: false, message: result.message || '다시 평가하지 못했어요. 잠시 후 다시 시도해 주세요.' }))
+      })
+    } else if (result.status === 'unavailable') {
+      evalState.value = 'unavailable'
+    } else {
+      evalState.value = 'error'
+      evalError.value = result.message
+    }
+  } finally {
+    if (numbers) retrying.value = new Set([...retrying.value].filter(number => !numbers.includes(number)))
+  }
+}
+
+onMounted(async () => {
+  if (!records.value.length) {
+    evalState.value = 'unavailable'
+    return
+  }
+  if (demo) {
+    const { loadDemoScenario, demoSpotlightQuestion } = await import(/* webpackChunkName: "demo" */ '../demo/demoData.js')
+    demoSpotlight.value = demoSpotlightQuestion(await loadDemoScenario())
+  }
+  // 같은 면접의 저장된 평가가 있으면 다시 요청하지 않습니다.
+  const saved = loadEvaluation(settings.value, props.history)
+  if (saved) {
+    evaluation.value = saved
+    evalState.value = 'ok'
+    return
+  }
+  runEvaluation()
+})
+
+const recordFor = number => records.value.find(item => item.number === number) || { number, stage: '', question: '', answer: '' }
+const evalItems = computed(() => (evaluation.value?.items || []).filter(item => records.value.some(record => record.number === item.number)))
+
+// 먼저 볼 문항: 데모에서는 시나리오가 정한 문항(약점 → 2회차 개선 장면의 시작점), 그 밖에는 "먼저 보완할 점"의 문항
+const spotlightNumber = computed(() => {
+  if (!showEvaluation.value) return null
+  const candidates = [demo ? demoSpotlight.value : null, pickHighlights(evalItems.value, rubric).fix?.number]
+  return candidates.find(number => number && evalItems.value.some(item => item.number === number && !item.excluded)) || null
+})
+const spotlightItem = computed(() => evalItems.value.find(item => item.number === spotlightNumber.value) || null)
+
+const EVAL_OPEN = 3
+const evalExpanded = ref(false)
+const visibleEvalItems = computed(() => evalItems.value.slice(0, EVAL_OPEN))
+const hiddenEvalItems = computed(() => evalItems.value.slice(EVAL_OPEN))
+
+async function focusQuestion(number) {
+  if (hiddenEvalItems.value.some(item => item.number === number)) evalExpanded.value = true
+  await nextTick()
+  const target = document.getElementById(`eval-question-${number}`)
+  if (!target) return
+  const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches
+  target.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' })
+  target.focus({ preventScroll: true })
+}
 </script>
 
 <template>
@@ -59,13 +150,40 @@ const hiddenRecords = computed(() => records.value.slice(RECORDS_OPEN))
         </ul>
       </header>
 
-      <!-- 1. AI 답변 분석: 핵심 요약 → 상세 -->
+      <!-- 1. 답변 기준 충족도 요약 (평가 API가 없으면 표시하지 않음) -->
+      <EvaluationSummary
+        v-if="evalState !== 'unavailable'"
+        class="report-section"
+        :state="evalState"
+        :evaluation="evaluation"
+        :rubric="rubric"
+        :error-message="evalError"
+        @retry="runEvaluation()"
+        @open-guide="guideOpen = true"
+        @focus-question="focusQuestion"
+      />
+
+      <!-- 2. 먼저 볼 문항 -->
+      <section v-if="spotlightItem" class="report-section" aria-labelledby="report-spotlight-title">
+        <h2 id="report-spotlight-title" class="visually-hidden">먼저 볼 문항</h2>
+        <EvaluationQuestionCard
+          :item="spotlightItem"
+          :record="recordFor(spotlightItem.number)"
+          :rubric="rubric"
+          spotlight
+          :retrying="retrying.has(spotlightItem.number)"
+          @retry="number => runEvaluation([number])"
+        />
+      </section>
+
+      <!-- 3. AI 종합 평가: 핵심 요약 → 상세 -->
       <InterviewFeedback
         class="report-section"
         :company="company"
         :position="position"
         :personality="personality"
         :history="history"
+        :evaluation="showEvaluation ? evaluation : null"
       >
         <template #actions>
           <AppButton size="lg" @click="emit('open-resume')">
@@ -76,8 +194,60 @@ const hiddenRecords = computed(() => records.value.slice(RECORDS_OPEN))
         </template>
       </InterviewFeedback>
 
-      <!-- 2. 질문·답변 기록 -->
-      <section v-if="records.length" class="report-section card" aria-labelledby="report-records-title">
+      <!-- 4. 문항별 평가 (평가가 있을 때) -->
+      <section v-if="showEvaluation" class="report-section card" aria-labelledby="report-eval-title">
+        <div class="card-title-row">
+          <h2 id="report-eval-title" class="card-title">문항별 평가</h2>
+          <span class="count">{{ evalItems.length }}개</span>
+        </div>
+        <ol class="record-list">
+          <li v-for="item in visibleEvalItems" :key="'ev' + item.number">
+            <p v-if="item.number === spotlightNumber" class="spotlight-stub">
+              질문 {{ String(item.number).padStart(2, '0') }} — 위의 '먼저 볼 문항'에 있어요.
+              <button type="button" class="stub-link" @click="focusQuestion(item.number)">이동</button>
+            </p>
+            <EvaluationQuestionCard
+              v-else
+              :item="item"
+              :record="recordFor(item.number)"
+              :rubric="rubric"
+              :retrying="retrying.has(item.number)"
+              @retry="number => runEvaluation([number])"
+            />
+          </li>
+        </ol>
+        <template v-if="hiddenEvalItems.length">
+          <ol v-show="evalExpanded" id="report-more-evaluations" class="record-list more">
+            <li v-for="item in hiddenEvalItems" :key="'evh' + item.number">
+              <p v-if="item.number === spotlightNumber" class="spotlight-stub">
+                질문 {{ String(item.number).padStart(2, '0') }} — 위의 '먼저 볼 문항'에 있어요.
+                <button type="button" class="stub-link" @click="focusQuestion(item.number)">이동</button>
+              </p>
+              <EvaluationQuestionCard
+                v-else
+                :item="item"
+                :record="recordFor(item.number)"
+                :rubric="rubric"
+                :retrying="retrying.has(item.number)"
+                @retry="number => runEvaluation([number])"
+              />
+            </li>
+          </ol>
+          <button
+            type="button"
+            class="toggle"
+            aria-controls="report-more-evaluations"
+            :aria-expanded="evalExpanded ? 'true' : 'false'"
+            @click="evalExpanded = !evalExpanded"
+          >
+            {{ evalExpanded ? '접기' : `평가 ${hiddenEvalItems.length}개 더 보기` }}
+            <span class="toggle-icon" aria-hidden="true">{{ evalExpanded ? '−' : '+' }}</span>
+          </button>
+        </template>
+      </section>
+
+      <!-- 4. 질문·답변 기록 (평가가 없거나 만들지 못했을 때 기존 화면) -->
+      <section v-else-if="records.length" class="report-section card" aria-labelledby="report-records-title">
         <div class="card-title-row">
           <h2 id="report-records-title" class="card-title">질문·답변 기록</h2>
           <span class="count">{{ records.length }}개</span>
@@ -110,7 +280,7 @@ const hiddenRecords = computed(() => records.value.slice(RECORDS_OPEN))
         </template>
       </section>
 
-      <!-- 3. 참고 지표: 자세·표정 -->
+      <!-- 5. 참고 지표: 자세·표정 -->
       <section class="report-section indicators" aria-labelledby="report-indicators-title">
         <h2 id="report-indicators-title" class="group-title">참고 지표: 자세·표정</h2>
         <p class="group-note">
@@ -133,7 +303,7 @@ const hiddenRecords = computed(() => records.value.slice(RECORDS_OPEN))
         </div>
       </section>
 
-      <!-- 4. 다음 행동 -->
+      <!-- 6. 다음 행동 -->
       <footer class="result-footer" aria-labelledby="report-next-title">
         <div class="footer-info">
           <h2 id="report-next-title">다음 단계</h2>
@@ -149,6 +319,7 @@ const hiddenRecords = computed(() => records.value.slice(RECORDS_OPEN))
         </div>
       </footer>
     </div>
+    <RubricGuideDialog :open="guideOpen" :rubric="rubric" @close="guideOpen = false" />
   </div>
 </template>
 
@@ -210,6 +381,35 @@ const hiddenRecords = computed(() => records.value.slice(RECORDS_OPEN))
 }
 
 .report-section { margin-top: var(--space-5); }
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.spotlight-stub {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px dashed var(--color-brand-border);
+  border-radius: var(--radius-lg);
+  color: var(--color-text-secondary);
+  font-size: var(--fs-sm);
+}
+.stub-link {
+  margin-left: var(--space-2);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-brand);
+  font: inherit;
+  font-weight: var(--fw-bold);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.stub-link:focus-visible { outline: none; border-radius: var(--radius-sm); box-shadow: var(--focus-ring); }
 .card {
   padding: var(--space-6) var(--space-8);
   border: 1px solid var(--color-border);

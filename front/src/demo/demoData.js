@@ -92,3 +92,65 @@ export function demoSourceLabel(scenario) {
   }
   return '데모를 위해 예시로 작성한 샘플이에요. 실제 AI 결과가 아니에요.'
 }
+
+// ===== 루브릭 평가 (W3) =====
+// 샘플의 문항 평가를 서버(/api/interview/evaluate)와 같은 형식으로 만듭니다.
+// - 인용 위치(start, end)는 답변에서 직접 찾아 넣고, 찾지 못한 인용은 버립니다.
+// - 적용되지 않는 기준은 '해당 없음', STAR는 경험·협업 질문에만 둡니다. (서버의 evaluationCore와 같은 규칙)
+const LEVELS = ['좋음', '보통', '보완 필요', '판단 보류']
+
+function stageGroupFor(rubric, stage, number) {
+  return rubric.stageGroups.find(group => group.stages.includes(stage)) ||
+    rubric.stageGroups.find(group => group.questionNumbers.includes(number)) ||
+    null
+}
+
+function locate(answer, text) {
+  if (typeof text !== 'string' || !text) return null
+  const start = answer.indexOf(text)
+  return start < 0 ? null : { text, start, end: start + text.length }
+}
+
+export function buildDemoEvaluationItem(scenario, rubric, request) {
+  const number = request?.number
+  const turn = scenario.interview.turns.find(item => item.number === number)
+  const group = stageGroupFor(rubric, request?.stage, number)
+  if (group?.excluded) {
+    return { number, status: 'done', excluded: true, criteria: [], star: null, oneFix: '', rewriteTemplate: '' }
+  }
+  const attempt = turn?.attempts.find(item => item.answer === request?.answer)
+  const sample = attempt?.evaluation
+  if (!sample) {
+    return { number, status: 'failed', excluded: false, message: '이 답변의 샘플 평가가 데모에 없어요.' }
+  }
+  const answer = attempt.answer
+  const applicable = group ? group.criteria : rubric.criteria.map(item => item.id)
+  const criteria = rubric.criteria.map(({ id }) => {
+    if (!applicable.includes(id)) return { id, level: '해당 없음', evidence: [], missing: [], reason: '', nextStep: '' }
+    const value = sample.criteria.find(item => item.id === id)
+    if (!value) return { id, level: '판단 보류', evidence: [], missing: [], reason: '이 기준의 평가 결과를 받지 못했어요.', nextStep: '' }
+    const level = LEVELS.includes(value.level) ? value.level : '판단 보류'
+    return {
+      id,
+      level,
+      evidence: (value.evidence || []).map(text => locate(answer, text)).filter(Boolean).slice(0, 2).sort((a, b) => a.start - b.start),
+      missing: level === '보완 필요' ? (value.missing || []) : [],
+      reason: value.reason || '',
+      nextStep: level === '좋음' ? '' : (value.nextStep || '')
+    }
+  })
+  let star = null
+  if (group ? group.starApplies : true) {
+    star = {}
+    for (const key of ['situation', 'task', 'action', 'result']) {
+      const part = sample.star?.[key] || { state: '없음', evidence: null }
+      const evidence = part.state === '없음' ? null : locate(answer, part.evidence)
+      star[key] = { state: part.state === '있음' && !evidence ? '부족' : part.state, evidence }
+    }
+  }
+  return { number, status: 'done', excluded: false, criteria, star, oneFix: sample.oneFix || '', rewriteTemplate: sample.rewriteTemplate || '' }
+}
+
+export function demoSpotlightQuestion(scenario) {
+  return scenario?.interview?.evaluation?.spotlightQuestion || null
+}

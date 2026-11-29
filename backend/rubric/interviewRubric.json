@@ -65,9 +65,9 @@
   "stageGroups": [
     { "id": "icebreak", "name": "아이스브레이킹", "stages": ["아이스브레이킹"], "questionNumbers": [1], "excluded": true, "criteria": [], "note": "긴장을 푸는 질문이라 평가하지 않아요." },
     { "id": "motivation", "name": "지원동기", "stages": ["지원동기", "지원동기 심화"], "questionNumbers": [2, 3], "criteria": ["relevance", "result", "jobFit"], "note": "근거·결과는 지원 이유의 근거를 봐요." },
-    { "id": "experience", "name": "개인 경험", "stages": ["개인 경험", "경험 심화 1", "경험 심화 2"], "questionNumbers": [4, 5, 6], "criteria": ["relevance", "specificity", "ownership", "result", "jobFit"], "note": "" },
+    { "id": "experience", "name": "개인 경험", "stages": ["개인 경험", "경험 심화 1", "경험 심화 2"], "questionNumbers": [4, 5, 6], "criteria": ["relevance", "specificity", "ownership", "result", "jobFit"], "starApplies": true, "note": "" },
     { "id": "expertise", "name": "직무 전문성", "stages": ["직무 전문성", "전문성 심화 1", "전문성 심화 2"], "questionNumbers": [7, 8, 9], "criteria": ["relevance", "result", "jobFit"], "note": "논리와 판단 근거만 봐요. 기술 사실이 맞는지는 판정하지 않으니 직접 확인해 주세요." },
-    { "id": "collaboration", "name": "협업과 소통", "stages": ["협업과 소통"], "questionNumbers": [10], "criteria": ["relevance", "specificity", "ownership", "result", "jobFit"], "note": "" },
+    { "id": "collaboration", "name": "협업과 소통", "stages": ["협업과 소통"], "questionNumbers": [10], "criteria": ["relevance", "specificity", "ownership", "result", "jobFit"], "starApplies": true, "note": "" },
     { "id": "situation", "name": "상황 대처", "stages": ["상황 대처"], "questionNumbers": [11], "criteria": ["relevance", "ownership", "result", "jobFit"], "note": "본인 역할은 무엇을 할지, 근거·결과는 판단 기준을 봐요." },
     { "id": "goal", "name": "입사 후 목표", "stages": ["입사 후 목표"], "questionNumbers": [12], "criteria": ["relevance", "specificity", "jobFit"], "note": "" },
     { "id": "closing", "name": "마지막 질문", "stages": ["마지막 질문"], "questionNumbers": [13], "criteria": ["relevance", "jobFit"], "note": "" }

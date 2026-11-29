@@ -392,7 +392,8 @@ function isValidFeedback(feedback) {
 // 9. 면접과 피드백 연결
 // ==========================================
 
-function createFeedbackSignature(settings, history) {
+// 루브릭 평가 저장(services/interviewEvaluation.js)도 같은 서명 규칙을 씁니다.
+export function createFeedbackSignature(settings, history) {
   const validSettings = normalizeSettings(settings)
 
   if (!validSettings || !Array.isArray(history)) {
@@ -515,6 +516,8 @@ export function deleteInterviewDraft() {
     appLocalStorage().removeItem(STORAGE_KEY)
     appLocalStorage().removeItem(LEGACY_STORAGE_KEY)
     appLocalStorage().removeItem(FEEDBACK_STORAGE_KEY)
+    // 루브릭 평가 결과도 함께 지웁니다. (services/interviewEvaluation.js의 저장 키)
+    appLocalStorage().removeItem('interview_ai_evaluation_v1')
 
     return true
 

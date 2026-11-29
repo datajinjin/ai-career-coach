@@ -107,6 +107,7 @@ test('정상: 아이스브레이킹 제외, 12문항을 5개씩 3묶음으로 �
   assert.equal(q2.criteria.find(c => c.id === 'ownership').level, '해당 없음')
   assert.equal(q2.star, null)
   assert.equal(ev.items[3].star.situation.state, '있음')
+  assert.equal(ev.items[11].star, null, '입사 후 목표는 STAR 점검 없음')
   assert.equal(ev.meta.quotesReturned, ev.meta.quotesVerified)
   assert.equal(body.evaluation.score, undefined, '총점은 응답에 넣지 않음')
 })
