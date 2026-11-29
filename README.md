@@ -60,13 +60,15 @@ ai-career-coach/
     │   │   ├── InterviewFeedback.vue        # AI 종합 피드백
     │   │   ├── FaceExpressionFeedback.vue   # 표정 피드백
     │   │   ├── PostureFeedback.vue          # 자세 피드백
-    │   │   └── HelloWorld.vue               # Vue CLI 기본 컴포넌트 (미사용)
+    │   │   ├── HelloWorld.vue               # Vue CLI 기본 컴포넌트 (미사용)
+    │   │   └── common/                      # 공통 UI: AppHeader, AppFooter, AppButton, AppCard, AppNotice, AppEmptyState
     │   ├── services/
     │   │   ├── interviewApi.js      # 백엔드 호출 공통 함수 (API_BASE_URL)
     │   │   └── interviewDraft.js    # localStorage 임시 저장/복원
     │   ├── data/interviewers.js     # 면접관 6명 정보
     │   ├── assets/interviewers/     # 면접관 이미지
-    │   ├── styles/interview.css
+    │   ├── assets/fonts/pretendard/ # Pretendard 웹폰트 (SIL OFL 1.1)
+    │   ├── styles/global.css        # 디자인 토큰(글꼴·색·간격·모서리·그림자)과 기본 스타일
     │   ├── router/, store/, views/  # Vue CLI 기본 구성 (화면 전환은 App.vue에서 처리)
     └── package.json
 ```
