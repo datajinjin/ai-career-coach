@@ -533,3 +533,15 @@
   .compare-panel { padding: var(--space-4); }
   .list-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ---------- 반영 상태 (되돌리기 옆) ---------- */
+.applied-status {
+  display: inline-flex;
+  align-items: center;
+  color: var(--color-success);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+}
+@media (max-width: 720px) {
+  .applied-status { justify-content: center; }
+}
