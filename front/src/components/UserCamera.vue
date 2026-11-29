@@ -1039,10 +1039,10 @@ async function startCamera() {
 
     const messages = {
       NotAllowedError:
-        '카메라 권한이 거부됐어요.',
+        '카메라 권한이 거부됐어요. 주소창의 카메라 아이콘에서 허용해 주세요. 카메라 없이도 면접은 계속할 수 있어요.',
 
       NotFoundError:
-        '연결된 카메라를 찾을 수 없어요.',
+        '연결된 카메라를 찾을 수 없어요. 카메라 없이도 면접은 계속할 수 있어요.',
 
       NotReadableError:
         '카메라를 쓸 수 없어요. 다른 프로그램에서 사용 중인지 확인해 주세요.',
@@ -1054,10 +1054,10 @@ async function startCamera() {
         '보안 설정 때문에 카메라를 쓸 수 없어요.'
     }
 
+    // 알 수 없는 오류는 브라우저 원문(영어) 대신 한국어 안내를 보여 줍니다. (원문은 위 콘솔 로그에 남음)
     errorMessage.value =
       messages[error.name] ||
-      error.message ||
-      '카메라를 시작하지 못했어요.'
+      '카메라를 시작하지 못했어요. 카메라 없이도 면접은 계속할 수 있어요.'
 
   } finally {
     if (currentRequest === requestId) {
@@ -1560,8 +1560,10 @@ onBeforeUnmount(() => {
 
   color: var(--color-error-on-dark);
   font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
   line-height: 1.8;
   text-align: center;
+  word-break: keep-all;
 }
 
 /* 모바일 */
