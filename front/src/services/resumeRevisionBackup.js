@@ -6,12 +6,13 @@
  * - 정리 시점: 되돌리기 성공, 그 문항으로 AI 분석·첨삭 새로 시작, 초안 전체 삭제
  * - 초안과 같은 브라우저 저장소(localStorage)에만 저장하며 외부로 전송하지 않습니다.
  */
+import { appLocalStorage } from './appStorage.js'
 
 export const REVISION_BACKUP_STORAGE_KEY = 'ai_career_coach_resume_revision_backup_v1'
 
 function readStore() {
   try {
-    const saved = JSON.parse(localStorage.getItem(REVISION_BACKUP_STORAGE_KEY) || 'null')
+    const saved = JSON.parse(appLocalStorage().getItem(REVISION_BACKUP_STORAGE_KEY) || 'null')
     if (saved?.version === 1 && saved.backups && typeof saved.backups === 'object') {
       return saved
     }
@@ -23,9 +24,9 @@ function readStore() {
 
 function writeStore(store) {
   if (Object.keys(store.backups).length === 0) {
-    localStorage.removeItem(REVISION_BACKUP_STORAGE_KEY)
+    appLocalStorage().removeItem(REVISION_BACKUP_STORAGE_KEY)
   } else {
-    localStorage.setItem(REVISION_BACKUP_STORAGE_KEY, JSON.stringify(store))
+    appLocalStorage().setItem(REVISION_BACKUP_STORAGE_KEY, JSON.stringify(store))
   }
 }
 
@@ -68,7 +69,7 @@ export function removeRevisionBackup(entryId) {
 
 export function clearRevisionBackups() {
   try {
-    localStorage.removeItem(REVISION_BACKUP_STORAGE_KEY)
+    appLocalStorage().removeItem(REVISION_BACKUP_STORAGE_KEY)
     return true
   } catch (error) {
     console.warn('되돌리기 보관본 전체 삭제 실패:', error)

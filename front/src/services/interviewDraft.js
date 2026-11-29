@@ -1,8 +1,9 @@
-
 /*
  * AI CAREER COACH
  * 면접 임시 저장 및 AI 피드백 관리
  */
+
+import { appLocalStorage } from './appStorage.js'
 
 const STORAGE_KEY = 'interview_ai_draft_v2'
 const LEGACY_STORAGE_KEY = 'interview_ai_draft_v1'
@@ -268,7 +269,7 @@ function parseStoredDraft(raw) {
 
 export function loadInterviewDraft() {
   try {
-    const currentRaw = localStorage.getItem(STORAGE_KEY)
+    const currentRaw = appLocalStorage().getItem(STORAGE_KEY)
 
     if (currentRaw) {
       const draft = parseStoredDraft(currentRaw)
@@ -281,7 +282,7 @@ export function loadInterviewDraft() {
     }
 
     const legacyRaw =
-      localStorage.getItem(LEGACY_STORAGE_KEY)
+      appLocalStorage().getItem(LEGACY_STORAGE_KEY)
 
     if (!legacyRaw) return null
 
@@ -290,12 +291,12 @@ export function loadInterviewDraft() {
     if (!legacyDraft) return null
 
     try {
-      localStorage.setItem(
+      appLocalStorage().setItem(
         STORAGE_KEY,
         JSON.stringify(legacyDraft)
       )
 
-      localStorage.removeItem(LEGACY_STORAGE_KEY)
+      appLocalStorage().removeItem(LEGACY_STORAGE_KEY)
 
       console.log(
         '기존 면접 데이터를 v2 형식으로 이전했습니다'
@@ -332,12 +333,12 @@ export function saveInterviewDraft(settings, room) {
       return null
     }
 
-    localStorage.setItem(
+    appLocalStorage().setItem(
       STORAGE_KEY,
       JSON.stringify(draft)
     )
 
-    localStorage.removeItem(LEGACY_STORAGE_KEY)
+    appLocalStorage().removeItem(LEGACY_STORAGE_KEY)
 
     return draft
 
@@ -455,7 +456,7 @@ export function saveInterviewFeedback(
       }
     }
 
-    localStorage.setItem(
+    appLocalStorage().setItem(
       FEEDBACK_STORAGE_KEY,
       JSON.stringify(record)
     )
@@ -481,7 +482,7 @@ export function loadInterviewFeedback(settings, history) {
 
     if (!signature) return null
 
-    const raw = localStorage.getItem(
+    const raw = appLocalStorage().getItem(
       FEEDBACK_STORAGE_KEY
     )
 
@@ -511,9 +512,9 @@ export function loadInterviewFeedback(settings, history) {
 
 export function deleteInterviewDraft() {
   try {
-    localStorage.removeItem(STORAGE_KEY)
-    localStorage.removeItem(LEGACY_STORAGE_KEY)
-    localStorage.removeItem(FEEDBACK_STORAGE_KEY)
+    appLocalStorage().removeItem(STORAGE_KEY)
+    appLocalStorage().removeItem(LEGACY_STORAGE_KEY)
+    appLocalStorage().removeItem(FEEDBACK_STORAGE_KEY)
 
     return true
 

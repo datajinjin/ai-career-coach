@@ -1,5 +1,6 @@
 
 <script setup>
+import { apiFetch } from '../services/apiFetch.js'
 import {
   ref,
   computed,
@@ -400,7 +401,7 @@ async function generateAudio(shouldPlay = true) {
   message.value = 'AI 면접관 음성을 준비하고 있어요'
 
   try {
-    const response = await fetch(API_URL, {
+    const response = await apiFetch(API_URL, {
       method: 'POST',
 
       headers: {

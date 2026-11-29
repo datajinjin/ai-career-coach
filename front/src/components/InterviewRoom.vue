@@ -1,4 +1,5 @@
 <script setup>
+import { appLocalStorage } from '../services/appStorage.js'
 import {
   ref,
   computed,
@@ -148,7 +149,7 @@ function getInterviewIdentity() {
 
 function restoreSelectedInterviewer() {
   try {
-    const raw = localStorage.getItem(AVATAR_STORAGE_KEY)
+    const raw = appLocalStorage().getItem(AVATAR_STORAGE_KEY)
     if (!raw) return null
 
     const saved = JSON.parse(raw)
@@ -167,7 +168,7 @@ function restoreSelectedInterviewer() {
 function persistSelectedInterviewer(interviewer) {
   if (!interviewer) return
   try {
-    localStorage.setItem(AVATAR_STORAGE_KEY, JSON.stringify({
+    appLocalStorage().setItem(AVATAR_STORAGE_KEY, JSON.stringify({
       version: 1,
       identity: getInterviewIdentity(),
       interviewerId: interviewer.id
