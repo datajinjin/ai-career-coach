@@ -101,7 +101,7 @@ function goToCoachHome() {
   />
 
   <div v-else-if="currentPage === 'interview'" class="interview-container">
-    <InterviewFlow :resume-context="interviewResumeContext" @home="goToCoachHome" />
+    <InterviewFlow :resume-context="interviewResumeContext" @home="goToCoachHome" @open-resume="openResume" />
   </div>
 </template>
 

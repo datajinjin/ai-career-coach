@@ -26,7 +26,7 @@ import {
 const props = defineProps({
   resumeContext: { type: Object, default: null }
 })
-const emit = defineEmits(['home'])
+const emit = defineEmits(['home', 'open-resume'])
 
 const company = ref(props.resumeContext?.company || '')
 const position = ref(props.resumeContext?.position || '')
@@ -391,6 +391,7 @@ function goBack() {
       :total-questions="totalQuestions"
       :resume-context="activeResumeContext"
       @back="goBack"
+      @open-resume="emit('open-resume')"
     />
 
     <!-- 공통 푸터 -->
