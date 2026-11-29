@@ -212,7 +212,8 @@ const metrics = computed(() => [
     count: faceVisible.value,
     total: faceChecked.value,
     description:
-      '카메라에 얼굴이 감지된 분석 프레임 비율'
+      '카메라에 얼굴이 감지된 분석 프레임 비율',
+    threshold: 70
   },
   {
     label: '정면 유지 비율',
@@ -220,7 +221,8 @@ const metrics = computed(() => [
     count: faceFront.value,
     total: faceUsable.value,
     description:
-      '얼굴 방향이 정면에 가깝게 분류된 비율'
+      '얼굴 방향이 정면에 가깝게 분류된 비율',
+    threshold: 75
   },
   {
     label: '어깨 수평 비율',
@@ -228,9 +230,11 @@ const metrics = computed(() => [
     count: shoulderAligned.value,
     total: shoulderUsable.value,
     description:
-      '양쪽 어깨가 수평에 가깝게 분류된 비율'
+      '양쪽 어깨가 수평에 가깝게 분류된 비율',
+    threshold: 75
   }
 ])
+// 기준값은 아래 개선 안내(feedbackMessages)가 쓰는 기준과 같습니다.
 
 // ==========================================
 // 7. 개선 안내 생성
@@ -279,7 +283,7 @@ const feedbackMessages = computed(() => {
     )
   } else if (messages.length === 0) {
     messages.push(
-      '얼굴 방향과 어깨 위치가 비교적 안정적이었어요. 카메라 각도와 환경에 따라 결과가 달라질 수 있어요.'
+      '얼굴 방향과 어깨 위치가 비교적 안정적으로 보였어요. 카메라 각도와 환경에 따라 결과가 달라질 수 있어요.'
     )
   }
 
@@ -341,363 +345,188 @@ watch(
 </script>
 
 <template>
-  <section class="posture-report">
-
-    <!-- ==================================
-         1. 제목
-    =================================== -->
-
+  <section class="posture-report" aria-labelledby="posture-title">
     <div class="report-header">
-      <div>
-        <h2>얼굴 및 자세 분석</h2>
-
-        <p>
-          카메라로 측정한 얼굴 방향과 어깨 기울기예요.
-        </p>
-      </div>
-
-      <div class="header-icon">
-        <svg
-          width="23"
-          height="23"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.7"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <circle cx="12" cy="8" r="4"/>
-          <path d="M5 21v-2a7 7 0 0 1 14 0v2"/>
-          <path d="M2 10V5a3 3 0 0 1 3-3h3"/>
-          <path d="M22 10V5a3 3 0 0 0-3-3h-3"/>
-        </svg>
-      </div>
+      <h3 id="posture-title">자세</h3>
+      <p>카메라로 측정한 얼굴 방향과 어깨 기울기예요.</p>
     </div>
-
-    <!-- ==================================
-         2. 기록이 없는 경우
-    =================================== -->
 
     <AppEmptyState
       v-if="!postureData"
       :title="dataMessage"
-      description="카메라를 쓰지 않았거나 분석 기록이 없으면 자세를 평가하지 않아요."
+      description="카메라를 켜지 않았거나 분석 기록이 없으면 자세 지표를 보여 드리지 않아요. 다음 면접에서 카메라를 켜면 확인할 수 있어요."
     />
 
-    <!-- ==================================
-         3. 자세 분석 결과
-    =================================== -->
-
     <template v-else>
-
       <div class="metric-grid">
-        <div
-          v-for="metric in metrics"
-          :key="metric.label"
-          class="metric-card"
-        >
-          <span class="metric-label">
-            {{ metric.label }}
-          </span>
-
-          <strong class="metric-value">
-            {{ metric.value === null
-              ? '—'
-              : metric.value + '%'
-            }}
-          </strong>
-
-          <div class="metric-track">
-            <div
-              class="metric-progress"
-              :style="{
-                width:
-                  (metric.value ?? 0) + '%'
-              }"
-            ></div>
+        <article v-for="metric in metrics" :key="metric.label" class="metric-card">
+          <div class="metric-top">
+            <span class="metric-label">{{ metric.label }}</span>
+            <strong class="metric-value">{{ metric.value === null ? '—' : metric.value + '%' }}</strong>
           </div>
-
-          <span class="metric-count">
-            {{ metric.count }} /
-            {{ metric.total }} 프레임
-          </span>
-
-          <p class="metric-description">
-            {{ metric.value === null
-              ? '분석 표본 부족'
-              : metric.description
-            }}
-          </p>
-        </div>
-      </div>
-
-      <!-- 개선 안내 -->
-      <div class="feedback-guide">
-        <h3>자세 개선 안내</h3>
-
-        <p
-          v-for="(message, index) in feedbackMessages"
-          :key="index"
-          class="feedback-message"
-        >
-          {{ message }}
-        </p>
-      </div>
-
-      <!-- 상세 측정 기록 -->
-      <div class="detail-section">
-        <h3>세부 측정 기록</h3>
-
-        <div class="detail-grid">
           <div
-            v-for="item in details"
-            :key="item.label"
-            class="detail-item"
+            class="metric-track"
+            role="img"
+            :aria-label="metric.value === null
+              ? `${metric.label}: 분석 표본 부족`
+              : `${metric.label} ${metric.value}%, 기준 ${metric.threshold}%`"
           >
-            <span>{{ item.label }}</span>
-
-            <strong>
-              {{ item.count }}프레임
-            </strong>
+            <span class="metric-progress" :style="{ width: (metric.value ?? 0) + '%' }"></span>
+            <span class="metric-threshold" :style="{ left: metric.threshold + '%' }"></span>
           </div>
-        </div>
-
-        <p class="detail-note">
-          자세가 바뀐 횟수가 아니라 해당 자세로 분석된 영상 프레임 수예요.
-        </p>
+          <p class="metric-standard">
+            <template v-if="metric.value === null">분석 표본 부족</template>
+            <template v-else>
+              기준 {{ metric.threshold }}% 이상 ·
+              <strong :class="metric.value >= metric.threshold ? 'ok' : 'low'">
+                {{ metric.value >= metric.threshold ? '안정적으로 보였어요' : '조정해 보면 좋아요' }}
+              </strong>
+            </template>
+          </p>
+          <p class="metric-description">{{ metric.description }} · {{ metric.count }} / {{ metric.total }} 프레임</p>
+        </article>
       </div>
 
-      <!-- 측정 범위 안내 -->
-      <div class="analysis-note">
-        <strong>분석 결과 안내</strong>
-
-        <p>
-          카메라가 켜진 동안 분석된 프레임 기준이며, 시선·집중력·자신감·감정을 측정한 결과가 아니에요.
-          웹캠 높이, 조명, 각도에 따라 달라지니 연습용 참고 지표로 활용해 주세요.
-        </p>
+      <div class="feedback-guide">
+        <h4>연습 안내</h4>
+        <ul>
+          <li v-for="(message, index) in feedbackMessages" :key="index">{{ message }}</li>
+        </ul>
       </div>
 
+      <div class="detail-section">
+        <h4>세부 측정 기록</h4>
+        <dl class="detail-grid">
+          <div v-for="item in details" :key="item.label" class="detail-item">
+            <dt>{{ item.label }}</dt>
+            <dd>{{ item.count }}프레임</dd>
+          </div>
+        </dl>
+        <p class="detail-note">자세가 바뀐 횟수가 아니라 해당 자세로 분석된 영상 프레임 수예요.</p>
+      </div>
     </template>
   </section>
 </template>
 
 <style scoped>
+/* 자세 지표 — 값은 global.css의 토큰만 사용합니다. */
 .posture-report {
-  margin-top: 28px;
-  padding: 30px 35px;
-  background: var(--color-surface);
+  padding: var(--space-6) var(--space-8);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
+  background: var(--color-surface);
   color: var(--color-text);
 }
-
-/* 제목 */
-
-.report-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: start;
-  gap: 15px;
-  margin-bottom: 28px;
-}
-
-.report-eyebrow,
-.section-eyebrow {
-  color: var(--color-text-muted);
-  font-size: var(--fs-2xs);
-  font-weight: var(--fw-bold);
-  letter-spacing: 1.8px;
-}
-
-.report-header h2 {
-  margin: 11px 0;
-  font-size: var(--fs-3xl);
-  letter-spacing: -0.7px;
-}
-
+.report-header { margin-bottom: var(--space-5); }
+.report-header h3 { margin: 0; font-size: var(--fs-xl); }
 .report-header p {
-  margin: 0;
-  color: var(--color-text-muted);
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-secondary);
   font-size: var(--fs-sm);
-  line-height: 1.8;
+  line-height: 1.7;
 }
-
-.header-icon {
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  width: 44px;
-  height: 44px;
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-circle);
-}
-
-/* 결과 없음 */
-
-
-
-
-/* 지표 카드 */
 
 .metric-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
+  gap: var(--space-3);
 }
-
 .metric-card {
   display: flex;
   flex-direction: column;
+  gap: var(--space-2);
   min-width: 0;
-  padding: 20px 17px;
-  background: var(--color-bg);
-  border: 1px solid var(--color-border);
+  padding: var(--space-4);
   border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
 }
-
-.metric-label {
-  color: var(--color-text-muted);
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-semibold);
+.metric-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
 }
-
-.metric-value {
-  margin-top: 16px;
-  font-size: var(--fs-4xl);
-  line-height: 1.2;
-  letter-spacing: -1px;
-}
-
+.metric-label { color: var(--color-text-secondary); font-size: var(--fs-sm); font-weight: var(--fw-semibold); }
+.metric-value { font-size: var(--fs-2xl); font-variant-numeric: tabular-nums; }
 .metric-track {
-  width: 100%;
-  height: 5px;
-  margin-top: 18px;
-  background: var(--color-border-strong);
-  border-radius: var(--radius-lg);
-  overflow: hidden;
+  position: relative;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--color-border);
 }
-
 .metric-progress {
-  height: 100%;
-  background: var(--color-surface-dark);
-  border-radius: var(--radius-lg);
-  transition: width 0.3s ease;
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-text-secondary);
 }
-
-.metric-count {
-  margin-top: 11px;
+/* 기준선 */
+.metric-threshold {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: var(--radius-sm);
+  background: var(--color-brand);
+}
+.metric-standard {
+  margin: 0;
   color: var(--color-text-muted);
   font-size: var(--fs-xs);
+  line-height: 1.6;
 }
-
+.metric-standard .ok { color: var(--color-success); }
+.metric-standard .low { color: var(--color-warning); }
 .metric-description {
-  margin: 10px 0 0;
+  margin: 0;
   color: var(--color-text-muted);
   font-size: var(--fs-xs);
-  line-height: 1.7;
+  line-height: 1.6;
+  word-break: keep-all;
 }
 
-/* 개선 안내 */
-
-.feedback-guide {
-  margin-top: 28px;
-  padding: 24px;
-  background: var(--color-bg);
-  border-radius: var(--radius-md);
-}
-
-.feedback-guide h3,
-.detail-section h3 {
-  margin: 10px 0 18px;
-  font-size: var(--fs-lg);
-}
-
-.feedback-message {
-  margin: 0 0 12px;
+.feedback-guide,
+.detail-section { margin-top: var(--space-6); }
+.feedback-guide h4,
+.detail-section h4 { margin: 0 0 var(--space-3); font-size: var(--fs-base); }
+.feedback-guide ul {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding-left: var(--space-5);
   color: var(--color-text-secondary);
   font-size: var(--fs-md);
-  line-height: 1.9;
+  line-height: 1.8;
+  word-break: keep-all;
 }
-
-.feedback-message:last-child {
-  margin-bottom: 0;
-}
-
-/* 세부 기록 */
-
-.detail-section {
-  margin-top: 28px;
-}
-
 .detail-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0;
 }
-
 .detail-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  padding: 15px 17px;
+  min-width: 0;
+  padding: var(--space-3);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  font-size: var(--fs-sm);
 }
-
-.detail-item span {
-  color: var(--color-text-muted);
-}
-
-.detail-item strong {
-  color: var(--color-text);
-  white-space: nowrap;
-}
-
+.detail-item dt { color: var(--color-text-muted); font-size: var(--fs-xs); }
+.detail-item dd { margin: var(--space-1) 0 0; font-size: var(--fs-md); font-weight: var(--fw-bold); }
 .detail-note {
-  margin: 13px 0 0;
+  margin: var(--space-3) 0 0;
   color: var(--color-text-muted);
   font-size: var(--fs-xs);
   line-height: 1.7;
 }
 
-/* 분석 참고사항 */
-
-.analysis-note {
-  margin-top: 28px;
-  padding-top: 22px;
-  border-top: 1px solid var(--color-border);
+@media (max-width: 860px) {
+  .detail-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
-
-.analysis-note strong {
-  font-size: var(--fs-sm);
-}
-
-.analysis-note p {
-  margin: 10px 0 0;
-  color: var(--color-text-muted);
-  font-size: var(--fs-xs);
-  line-height: 1.9;
-}
-
-@media (max-width: 760px) {
-  .posture-report {
-    padding: 24px 20px;
-  }
-
-  .metric-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .metric-card {
-    padding: 18px;
-  }
-
-  .detail-grid {
-    grid-template-columns: 1fr;
-  }
+@media (max-width: 720px) {
+  .posture-report { padding: var(--space-5); }
+  .metric-grid { grid-template-columns: minmax(0, 1fr); }
+  .detail-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 </style>

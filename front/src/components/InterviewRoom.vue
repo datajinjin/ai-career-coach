@@ -39,7 +39,7 @@ const props = defineProps({
   resumeContext: { type: Object, default: null }
 })
 
-const emit = defineEmits(['back'])
+const emit = defineEmits(['back', 'open-resume'])
 const currentQuestion = ref(props.question)
 const currentStage = ref(props.initialStage)
 const questionNumber = ref(props.initialQuestionNumber)
@@ -703,6 +703,20 @@ function goBack() {
   emit('back')
 }
 
+// 결과 리포트에서 "자소서 보완하러 가기": goBack()과 같은 정리(저장, 음성·마이크 중지) 후 이동
+function openResumeFromReport() {
+  if (loading.value) return
+  cancelPendingAutoMic()
+  waitingForQuestionAudio.value = false
+  voicePlayer.value?.stop()
+  voiceSpeaking.value = false
+  mouthLevel.value = 0
+  if (recognition) recognition.abort()
+  historyOpened.value = false
+  persistInterview()
+  emit('open-resume')
+}
+
 onBeforeUnmount(() => {
   cancelPendingAutoMic()
   voiceSubtitleObserver?.disconnect()
@@ -735,6 +749,7 @@ onBeforeUnmount(() => {
     :expression-session-id="expressionSessionId"
     @back="backToClosing"
     @home="goBack"
+    @open-resume="openResumeFromReport"
   />
 
   <main v-if="!showFeedback" class="interview-page">

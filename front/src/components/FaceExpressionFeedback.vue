@@ -37,10 +37,11 @@ const samples = computed(() => Number(data.value.sampledFrames) || 0)
 const valid = computed(() => Number(data.value.faceFoundFrames) || 0)
 const sufficient = computed(() => samples.value >= 16 && valid.value >= 12)
 const cards = computed(() => [
-  { name: '얼굴 감지', value: percent(valid.value, samples.value), detail: '분석한 프레임 중 얼굴 검출 비율' },
-  { name: '입꼬리 상승 신호', value: percent(data.value.smileFrames, valid.value), detail: '얼굴 검출 프레임 중 참고 비율' },
-  { name: '표정 움직임', value: percent(data.value.movementFrames, valid.value), detail: '눈·눈썹·입꼬리 계수 변화 감지' },
-  { name: '눈썹 움직임', value: percent(data.value.browFrames, valid.value), detail: '눈썹 올림 관련 신호 감지' }
+  // threshold: 아래 연습 안내(advice)가 쓰는 기준과 같습니다. null이면 기준 없는 참고 신호
+  { name: '얼굴 감지', value: percent(valid.value, samples.value), detail: '분석한 프레임 중 얼굴 검출 비율', threshold: 55 },
+  { name: '입꼬리 상승 신호', value: percent(data.value.smileFrames, valid.value), detail: '얼굴 검출 프레임 중 참고 비율', threshold: null },
+  { name: '표정 움직임', value: percent(data.value.movementFrames, valid.value), detail: '눈·눈썹·입꼬리 계수 변화 감지', threshold: 12 },
+  { name: '눈썹 움직임', value: percent(data.value.browFrames, valid.value), detail: '눈썹 올림 관련 신호 감지', threshold: null }
 ])
 
 const advice = computed(() => {
@@ -68,14 +69,14 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
       aria-label="표정 및 얼굴 움직임 분석"
     >
       <div class="expression-heading">
-        <div class="expression-heading-icon" aria-hidden="true">
+        <div v-if="!embedded" class="expression-heading-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="9" />
             <path d="M8 10h.01M16 10h.01M8 15c2.6 2.4 5.4 2.4 8 0" />
           </svg>
         </div>
         <div class="expression-heading-copy">
-          <h2>표정 및 얼굴 움직임</h2>
+          <component :is="embedded ? 'h3' : 'h2'" class="expression-title">표정</component>
           <p class="expression-subtitle">면접 중 카메라에 기록된 표정 움직임이에요.</p>
         </div>
         <button
@@ -90,8 +91,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
       <AppEmptyState
         v-if="!sufficient"
         class="expression-empty"
-        title="분석 데이터가 부족해요"
-        :description="data.note || '카메라가 꺼져 있었거나 얼굴이 잘 보이지 않았어요. 조명과 카메라 위치를 확인해 주세요.'"
+        title="표정 지표를 보여 드리기엔 영상이 부족해요"
+        :description="data.note || '카메라가 꺼져 있었거나 얼굴이 잘 보이지 않았어요. 다음 면접에서 밝은 곳에서 카메라를 켜면 확인할 수 있어요.'"
       />
       <div v-else class="expression-summary">
         <span class="expression-summary-dot"></span>
@@ -101,27 +102,32 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
         </div>
       </div>
 
-      <div class="expression-metric-grid" aria-label="표정 분석 지표">
+      <div v-if="sufficient" class="expression-metric-grid" aria-label="표정 분석 지표">
         <article v-for="card in cards" :key="card.name" class="expression-metric">
           <div class="expression-metric-top">
             <span>{{ card.name }}</span>
-            <strong>{{ sufficient ? card.value + '%' : '—' }}</strong>
+            <strong>{{ card.value }}%</strong>
           </div>
           <div
             class="expression-meter"
-            role="progressbar"
-            :aria-label="card.name"
-            :aria-valuemin="0"
-            :aria-valuemax="100"
-            :aria-valuenow="sufficient ? card.value : undefined"
+            role="img"
+            :aria-label="card.threshold === null ? `${card.name} ${card.value}%, 기준 없음` : `${card.name} ${card.value}%, 기준 ${card.threshold}%`"
           >
-            <span :style="{ width: sufficient ? card.value + '%' : '0%' }"></span>
+            <span class="expression-meter-fill" :style="{ width: card.value + '%' }"></span>
+            <span v-if="card.threshold !== null" class="expression-threshold" :style="{ left: card.threshold + '%' }"></span>
           </div>
+          <p class="expression-standard">
+            <template v-if="card.threshold === null">기준 없는 참고 신호예요</template>
+            <template v-else>
+              기준 {{ card.threshold }}% 이상 ·
+              <strong :class="card.value >= card.threshold ? 'ok' : 'low'">{{ card.value >= card.threshold ? '기준 이상으로 보였어요' : '기준보다 낮게 보였어요' }}</strong>
+            </template>
+          </p>
           <p>{{ card.detail }}</p>
         </article>
       </div>
 
-      <div class="expression-tip">
+      <div v-if="sufficient" class="expression-tip">
         <div class="expression-tip-label">
           <span class="expression-tip-mark" aria-hidden="true">i</span>
           <strong>연습을 위한 피드백</strong>
@@ -130,8 +136,9 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
       </div>
 
       <p class="expression-note">
-        얼굴이 인식된 프레임 {{ valid }}개 / 전체 {{ samples }}개 · 조명, 카메라 각도, 말하는 동작에 따라 달라질 수 있어요.
-        영상은 전송하거나 녹화하지 않고, 계산된 통계만 이 브라우저에 잠시 저장해요.
+        <template v-if="sufficient">얼굴이 인식된 프레임 {{ valid }}개 / 전체 {{ samples }}개 · 조명, 카메라 각도, 말하는 동작에 따라 달라질 수 있어요.</template>
+        <!-- 리포트 안에서는 묶음 머리에 같은 안내가 있어 단독 창일 때만 표시 -->
+        <template v-if="!embedded">영상은 전송하거나 녹화하지 않고, 계산된 통계만 이 브라우저에 잠시 저장해요.</template>
       </p>
       <button v-if="!embedded" type="button" class="expression-done" @click="emit('close')">결과 화면으로 돌아가기</button>
     </section>
@@ -157,8 +164,13 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 .expression-metric-top { display:flex; align-items:baseline; justify-content:space-between; gap:7px; min-height:30px; }
 .expression-metric-top span { font-size: var(--fs-sm); font-weight: var(--fw-semibold); line-height:1.5; color: var(--color-text-secondary); }
 .expression-metric-top strong { font-size: var(--fs-2xl); line-height:1.25; color: var(--color-text); font-weight: var(--fw-extrabold); letter-spacing:-.6px; font-variant-numeric:tabular-nums; }
-.expression-meter { height:5px; overflow:hidden; border-radius: var(--radius-pill); background: var(--color-surface-muted); margin-top:12px; }
-.expression-meter span { display:block; height:100%; border-radius: var(--radius-pill); background: var(--color-brand); transition:width .3s ease; }
+.expression-meter { position:relative; height:8px; border-radius: var(--radius-pill); background: var(--color-border); margin-top:12px; }
+.expression-meter-fill { position:absolute; inset:0 auto 0 0; border-radius: var(--radius-pill); background: var(--color-text-secondary); transition:width .3s ease; }
+.expression-threshold { position:absolute; top:-3px; bottom:-3px; width:2px; margin-left:-1px; border-radius: var(--radius-sm); background: var(--color-brand); }
+.expression-standard { color: var(--color-text-muted); }
+.expression-standard .ok { color: var(--color-success); }
+.expression-standard .low { color: var(--color-warning); }
+.expression-title { margin:0; font-size: var(--fs-xl); letter-spacing:-.5px; line-height:1.35; }
 .expression-metric p { margin:10px 0 0; color: var(--color-text-muted); font-size: var(--fs-xs); line-height:1.55; }
 .expression-tip { margin-top:16px; padding:16px 18px; background: var(--color-bg); border-radius: var(--radius-md); border-left: 3px solid var(--color-brand); }
 .expression-tip-label { display:flex; align-items:center; gap:8px; font-size: var(--fs-md); }
