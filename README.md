@@ -6,6 +6,7 @@ OpenAI API로 면접 질문·피드백·면접관 음성을 생성하고, 브라
 ## 주요 기능
 
 - **자기소개서 AI 분석**: 기업·직무·문항·답변을 입력하면 요약, 평가 기준별 분석, 강점·보완점, 예상 면접 질문을 제공합니다.
+- **자기소개서 AI 첨삭**: 사실관계는 그대로 두고 문장과 구성을 다듬은 수정본을 받아 원본과 나란히 비교합니다. 주요 수정 내역과 이유, 직접 보완할 내용을 함께 보여 주고, 글자 수 제한(선택)을 지정할 수 있으며, 첨삭본을 초안에 바로 반영할 수 있습니다.
 - **AI 모의면접 (13단계)**: 아이스브레이킹 → 지원동기 → 경험 → 직무 전문성 → 협업 → 상황 대처 → 입사 후 목표 → 마지막 질문 순서로, 직전 답변을 반영한 꼬리 질문을 생성합니다.
 - **자기소개서 연계 면접**: 분석한 자기소개서를 면접에 넘기면 `개인 경험`, `직무 전문성`, `협업과 소통` 3개 단계에서만 자기소개서 내용을 참고해 질문합니다.
 - **면접관 선택**: 남녀 면접관 6명(아바타)과 성격 3종(차분한 분석형, 날카로운 검증형, 친절한 코칭형) 중에서 고를 수 있습니다.
@@ -31,6 +32,7 @@ ai-career-coach/
 │   ├── server.cjs                   # ★ 실제 진입점: 면접 API, 음성 API, 자소서 라우터 연결
 │   ├── routes/
 │   │   ├── resumeAnalysis.cjs       # POST /api/resume/analyze — 자기소개서 분석
+│   │   ├── resumeEdit.cjs           # POST /api/resume/edit — 자기소개서 첨삭
 │   │   ├── index.js, users.js       # express-generator 기본 라우트 (미사용)
 │   ├── testInterviewerVoice.cjs     # 면접관 음성 생성 테스트 스크립트 (WAV 파일 저장)
 │   ├── app.js, bin/www, views/, public/   # express-generator 기본 골격 (npm start에서는 미사용)
@@ -38,12 +40,14 @@ ai-career-coach/
 │
 └── front/                           # Vue 3 SPA (포트 8080)
     ├── src/
-    │   ├── App.vue                  # 화면 전환: 홈 → 자소서 작성 → 분석 결과 → 면접
+    │   ├── App.vue                  # 화면 전환: 홈 → 자소서 작성 → 분석/첨삭 결과 → 면접
     │   ├── main.js
     │   ├── components/
     │   │   ├── CareerCoachHome.vue          # 홈 화면
     │   │   ├── ResumeCoachView.vue          # 자기소개서 입력
     │   │   ├── ResumeAnalysisResultView.vue # 자기소개서 분석 결과
+    │   │   ├── ResumeEditView.vue           # 자기소개서 첨삭 입력 (분석과 같은 초안 사용)
+    │   │   ├── ResumeEditResultView.vue     # 자기소개서 첨삭 결과 (원본/첨삭본 비교)
     │   │   ├── InterviewFlow.vue            # 면접 전체 흐름 (설정 → 면접실)
     │   │   ├── InterviewSetup.vue           # 기업·직무·면접관 설정
     │   │   ├── InterviewRoom.vue            # 질문 진행, 음성 인식, 답변 제출
@@ -87,6 +91,8 @@ npm install
 OPENAI_API_KEY=sk-...
 # 선택: 자기소개서 분석 모델 (기본값 gpt-4.1-mini)
 RESUME_ANALYSIS_MODEL=
+# 선택: 자기소개서 첨삭 모델 (없으면 RESUME_ANALYSIS_MODEL, 그다음 gpt-4.1-mini)
+RESUME_EDIT_MODEL=
 ```
 
 ```bash
@@ -123,6 +129,7 @@ node testInterviewerVoice.cjs
 | POST | `/api/interview/feedback` | 면접 기록 전체에 대한 종합 피드백 |
 | POST | `/api/interview/speech` | 면접관 대사를 WAV 음성으로 반환 (`text`, `voiceGender`, `personality`) |
 | POST | `/api/resume/analyze` | 자기소개서 분석 (`company`, `position`, `question`, `answer`, 답변 50자 이상) |
+| POST | `/api/resume/edit` | 자기소개서 첨삭 (분석과 같은 입력, 답변 50~5,000자, 선택 `charLimit` 100~5,000) |
 
 ## 참고 사항
 

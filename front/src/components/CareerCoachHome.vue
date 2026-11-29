@@ -5,7 +5,7 @@ import { ref } from 'vue'
 defineProps({
   resumeReady: { type: Boolean, default: false }
 })
-const emit = defineEmits(['open-interview', 'open-resume'])
+const emit = defineEmits(['open-interview', 'open-resume', 'open-resume-edit'])
 
 const servicesSection = ref(null)
 
@@ -85,15 +85,26 @@ function scrollToServices() {
                 <li>추상적·반복적 표현 개선</li>
                 <li>실제 경험을 살리는 첨삭</li>
               </ul>
-              <button
-                type="button"
-                class="action outline"
-                :disabled="!resumeReady"
-                @click="emit('open-resume')"
-              >
-                {{ resumeReady ? '자기소개서 코칭 시작' : '준비 중입니다' }}
-                <span aria-hidden="true">↗</span>
-              </button>
+              <div class="action-group">
+                <button
+                  type="button"
+                  class="action outline"
+                  :disabled="!resumeReady"
+                  @click="emit('open-resume')"
+                >
+                  {{ resumeReady ? '자기소개서 코칭 시작' : '준비 중입니다' }}
+                  <span aria-hidden="true">↗</span>
+                </button>
+                <button
+                  type="button"
+                  class="action outline"
+                  :disabled="!resumeReady"
+                  @click="emit('open-resume-edit')"
+                >
+                  {{ resumeReady ? 'AI 첨삭 받기' : '준비 중입니다' }}
+                  <span aria-hidden="true">↗</span>
+                </button>
+              </div>
             </article>
 
             <article class="service-card dark">
@@ -325,6 +336,8 @@ function scrollToServices() {
   font-family: inherit;
   cursor: pointer;
 }
+.action-group { display: grid; gap: 10px; margin-top: auto; }
+.action-group .action { margin-top: 0; }
 .action.outline { background: #fff; color: #111; border: 1px solid #d8d8d8; }
 .action.outline:hover:enabled { border-color: #111; background: #fbfbfb; }
 .action.outline:disabled { background: #fafafa; color: #aaa; cursor: not-allowed; }
