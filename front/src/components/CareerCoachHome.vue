@@ -27,36 +27,39 @@ function scrollToServices() {
 
 <template>
   <div class="coach-home">
-    <!-- 1. 브랜드 헤더: 스크롤과 함께 자연스럽게 위로 올라갑니다. -->
     <AppHeader />
 
     <main class="content">
-      <!-- 2. 첫 화면: 사용자의 화면 높이에 맞춘 독립 히어로 섹션 -->
+      <!-- 1. 히어로: 제목 → 설명 → 행동 유도 버튼 -->
       <section class="hero" aria-labelledby="coach-hero-title">
         <div class="hero-copy">
           <h1 id="coach-hero-title">
             자기소개서부터 실전 면접까지<br />하나의 흐름으로
           </h1>
-          <p>
-            나의 경험을 정리하고 자기소개서를 완성한 뒤<br class="wide-only" />
-            실제 면접처럼 연습해 보세요
+          <p class="hero-lead">
+            나의 경험을 정리하고 자기소개서를 완성한 뒤 실제 면접처럼 연습해 보세요
           </p>
+          <div class="hero-actions">
+            <AppButton size="lg" :disabled="!resumeReady" @click="emit('open-resume')">
+              {{ resumeReady ? '자기소개서 분석하기' : '준비 중이에요' }}
+              <template #trailing>↗</template>
+            </AppButton>
+            <AppButton variant="secondary" size="lg" @click="emit('open-interview')">
+              AI 면접 연습하기
+              <template #trailing>↗</template>
+            </AppButton>
+          </div>
         </div>
 
-        <!-- 얇고 긴 아래쪽 화살표: 클릭하면 2번째 화면으로 부드럽게 이동 -->
-        <button
-          type="button"
-          class="scroll-cue"
-          aria-label="아래로 이동해 서비스 보기"
-          @click="scrollToServices"
-        >
-          <svg class="scroll-arrow" viewBox="0 0 30 86" fill="none" aria-hidden="true">
-            <path d="M15 2V81M3 69L15 81L27 69" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
+        <button type="button" class="scroll-cue" @click="scrollToServices">
+          서비스 둘러보기
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M8 2v11M3.5 8.5 8 13l4.5-4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
           </svg>
         </button>
       </section>
 
-      <!-- 3. 두 번째 화면: 서비스 선택 카드 및 진행 단계 -->
+      <!-- 2. 서비스 선택 카드와 진행 단계 -->
       <section ref="servicesSection" class="services" aria-label="AI 취업 코치 서비스 선택">
         <div class="services-inner">
           <div class="service-grid">
@@ -71,12 +74,12 @@ function scrollToServices() {
               <p class="description">
                 기업·직무에 맞춰 자기소개서를 분석하고 첨삭해 드려요.
               </p>
-              <ul>
+              <ul class="feature-list">
                 <li>문항 의도 및 직무 적합성 분석</li>
                 <li>추상적·반복적 표현 개선</li>
                 <li>실제 경험을 살리는 첨삭</li>
               </ul>
-              <div class="action-group">
+              <div class="card-actions">
                 <AppButton
                   variant="secondary"
                   size="lg"
@@ -113,26 +116,28 @@ function scrollToServices() {
               <p class="description">
                 기업·직무에 맞춘 AI 면접관과 대화하고 답변·자세 피드백을 받아 보세요.
               </p>
-              <ul>
+              <ul class="feature-list">
                 <li>실전 면접 질문과 꼬리 질문</li>
                 <li>음성·키보드 답변 연습</li>
                 <li>면접 종료 후 종합 피드백</li>
               </ul>
-              <AppButton size="lg" block justify="between" class="card-action" @click="emit('open-interview')">
-                AI 가상면접 시작
-                <template #trailing>↗</template>
-              </AppButton>
+              <div class="card-actions">
+                <AppButton size="lg" block justify="between" @click="emit('open-interview')">
+                  AI 가상면접 시작
+                  <template #trailing>↗</template>
+                </AppButton>
+              </div>
             </AppCard>
           </div>
 
-          <section class="roadmap" aria-label="취업 준비 흐름">
-            <h2>취업 준비가 하나로 이어집니다</h2>
-            <div class="roadmap-steps">
-              <span>01 자기소개서 입력</span><b aria-hidden="true">→</b>
-              <span>02 AI 분석 및 첨삭</span><b aria-hidden="true">→</b>
-              <span>03 자기소개서 기반 면접</span><b aria-hidden="true">→</b>
-              <span>04 면접 피드백</span>
-            </div>
+          <section class="roadmap" aria-labelledby="roadmap-title">
+            <h2 id="roadmap-title">취업 준비가 하나로 이어집니다</h2>
+            <ol class="roadmap-steps">
+              <li><span class="step-number" aria-hidden="true">1</span>자기소개서 입력</li>
+              <li><span class="step-number" aria-hidden="true">2</span>AI 분석 및 첨삭</li>
+              <li><span class="step-number" aria-hidden="true">3</span>자기소개서 기반 면접</li>
+              <li><span class="step-number" aria-hidden="true">4</span>면접 피드백</li>
+            </ol>
           </section>
         </div>
       </section>
@@ -143,191 +148,240 @@ function scrollToServices() {
 </template>
 
 <style scoped>
-/* 기본 레이아웃 — 홈 화면만 적용, 다른 페이지에는 영향이 없습니다. */
+/* 홈 화면 전용 레이아웃 — 값은 global.css의 토큰만 사용합니다. */
 .coach-home {
-  --header-h: 76px;
   min-height: 100vh;
   background: var(--color-bg);
   color: var(--color-text);
   overflow-x: clip;
 }
-.coach-home, .coach-home * { box-sizing: border-box; }
-.eyebrow, .card-head {
-  color: var(--color-text-muted);
-  font-size: var(--fs-xs);
-  font-weight: var(--fw-bold);
-  letter-spacing: 1.8px;
-}
 .content { width: 100%; }
 
-/* 첫 화면: 헤더 + 히어로의 합이 뷰포트 한 화면을 차지합니다. */
+/* 1. 히어로 */
 .hero {
-  position: relative;
   display: flex;
+  flex-direction: column;
   justify-content: center;
   align-items: center;
-  min-height: calc(100vh - var(--header-h));
-  min-height: calc(100svh - var(--header-h));
-  padding: 70px 24px 155px;
+  gap: var(--space-12);
+  min-height: 70vh;
+  min-height: 70svh;
+  padding: var(--space-16) var(--space-6) var(--space-10);
   text-align: center;
-  isolation: isolate;
 }
 .hero-copy {
-  max-width: 1300px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 960px;
   animation: hero-appear .72s ease-out both;
 }
 .hero h1 {
-  margin: 28px 0 40px;
+  margin: 0 0 var(--space-6);
   font-size: var(--fs-fluid-hero);
   font-weight: var(--fw-extrabold);
-  line-height: 1.32;
-  letter-spacing: -.055em;
+  line-height: 1.3;
+  letter-spacing: -.05em;
   word-break: keep-all;
 }
-.hero p {
+.hero-lead {
+  max-width: 34em;
   margin: 0;
-  color: var(--color-text-muted);
+  color: var(--color-text-secondary);
   font-size: var(--fs-fluid-lead);
-  line-height: 2.05;
+  line-height: 1.8;
   word-break: keep-all;
 }
-
-/* 스크롤 유도: 긴 가는 화살표를 히어로 맨 아래에 배치 */
-.scroll-cue {
-  position: absolute;
-  left: 50%;
-  bottom: 28px;
-  transform: translateX(-50%);
+.hero-actions {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-top: var(--space-10);
+}
+.hero-actions > * { min-width: 200px; }
+
+.scroll-cue {
+  display: inline-flex;
   align-items: center;
-  gap: 9px;
-  width: 180px;
-  padding: 10px 12px 4px;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
   border: 0;
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-md);
   background: transparent;
-  color: var(--color-text-secondary);
+  color: var(--color-text-muted);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
   cursor: pointer;
 }
-.scroll-cue-label {
-  color: var(--color-text-muted);
-  font-size: var(--fs-2xs);
-  font-weight: var(--fw-bold);
-  letter-spacing: 2.2px;
-  white-space: nowrap;
-}
-.scroll-arrow { width: 28px; height: 75px; transition: transform .25s ease, color .25s ease; }
-.scroll-cue:hover .scroll-arrow { transform: translateY(6px); color: var(--color-brand); }
-.scroll-cue:hover .scroll-cue-label { color: var(--color-brand); }
-.scroll-cue:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 5px; }
+.scroll-cue svg { width: 16px; height: 16px; transition: transform .2s ease; }
+.scroll-cue:hover { color: var(--color-brand); }
+.scroll-cue:hover svg { transform: translateY(3px); }
+.scroll-cue:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 
-/* 두 번째 화면: 본문 폭과 카드 / 단계 안내 영역을 하나의 섹션에 구성 */
+/* 2. 서비스 카드 */
 .services {
-  min-height: 100vh;
-  min-height: 100svh;
-  padding: clamp(30px, 4.2vw, 65px) 0 42px;
-  background: var(--color-bg);
-  scroll-margin-top: 0;
+  padding: var(--space-10) 0 var(--space-16);
+  scroll-margin-top: var(--space-4);
 }
-.services-inner { width: min(1500px, calc(100% - 6vw)); margin: 0 auto; }
-.service-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+.services-inner { width: min(1200px, calc(100% - var(--space-12))); margin: 0 auto; }
+.service-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: var(--space-6);
+}
 .service-grid .service-card {
-  min-height: clamp(415px, 52vh, 510px);
-  padding: clamp(28px, 3.2vw, 48px);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
   display: flex;
   flex-direction: column;
+  padding: var(--space-10);
+  border-radius: var(--radius-xl);
   transition: transform .25s ease, box-shadow .25s ease;
 }
 .service-grid .service-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
-.card-head { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
-.card-head small {
-  padding: 6px 11px;
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-pill);
-  color: var(--color-text-muted);
-  font-size: var(--fs-xs);
-  font-weight: var(--fw-semibold);
-  letter-spacing: 0;
-  white-space: nowrap;
-}
-.dark .card-head small { color: var(--color-text-on-dark-muted); border-color: var(--color-border-dark); }
 .icon-box {
-  width: 55px;
-  height: 55px;
-  margin: 0 0 22px;
-  border-radius: var(--radius-lg);
-  background: var(--color-surface-muted);
   display: grid;
   place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: var(--space-6);
+  border-radius: var(--radius-lg);
+  background: var(--color-brand-subtle);
+  color: var(--color-brand);
 }
-.dark .icon-box { background: var(--color-surface-dark-raised); }
-.icon-box svg { width: 29px; height: 29px; }
-.service-card h2 { margin: 0 0 16px; font-size: var(--fs-fluid-card); letter-spacing: -.8px; }
+.dark .icon-box { background: var(--color-surface-dark-raised); color: var(--color-brand-on-dark); }
+.icon-box svg { width: 24px; height: 24px; }
+.service-card h2 {
+  margin: 0 0 var(--space-3);
+  font-size: var(--fs-fluid-card);
+  letter-spacing: -.8px;
+}
 .description {
   margin: 0;
-  min-height: 64px;
-  color: var(--color-text-muted);
+  color: var(--color-text-secondary);
   font-size: var(--fs-fluid-md);
   line-height: 1.8;
   word-break: keep-all;
 }
 .dark .description { color: var(--color-text-on-dark-muted); }
-.service-card ul {
+.feature-list {
   display: grid;
-  gap: 11px;
-  margin: 0;
-  padding: 24px 0 31px 21px;
-  color: var(--color-text-muted);
+  gap: var(--space-3);
+  margin: var(--space-6) 0 var(--space-8);
+  padding: var(--space-6) 0 0;
+  border-top: 1px solid var(--color-border);
+  list-style: none;
+  color: var(--color-text-secondary);
   font-size: var(--fs-fluid-sm);
   line-height: 1.6;
 }
-.dark ul { color: var(--color-text-on-dark-muted); }
-.action-group { display: grid; gap: 10px; margin-top: auto; }
-.card-action { margin-top: auto; }
+.dark .feature-list { border-top-color: var(--color-border-dark); color: var(--color-text-on-dark-muted); }
+.feature-list li {
+  position: relative;
+  padding-left: var(--space-6);
+}
+/* 체크 표시 */
+.feature-list li::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: .45em;
+  width: 10px;
+  height: 6px;
+  border-left: 2px solid var(--color-brand);
+  border-bottom: 2px solid var(--color-brand);
+  transform: rotate(-45deg);
+}
+.dark .feature-list li::before { border-color: var(--color-brand-on-dark); }
+.card-actions { display: grid; gap: var(--space-3); margin-top: auto; }
 
-.roadmap { padding: clamp(55px, 6vw, 90px) 0 25px; text-align: center; }
-.roadmap h2 { margin: 17px 0 32px; font-size: var(--fs-fluid-section); letter-spacing: -.7px; }
-.roadmap-steps { display: flex; justify-content: center; align-items: center; gap: clamp(8px, 2vw, 30px); font-size: var(--fs-md); }
-.roadmap-steps b { color: var(--color-text-on-dark-muted); }
-.roadmap p { margin: 26px 0 0; color: var(--color-text-muted); font-size: var(--fs-sm); }
+/* 3. 진행 단계 */
+.roadmap { padding-top: var(--space-16); text-align: center; }
+.roadmap h2 {
+  margin: 0 0 var(--space-8);
+  font-size: var(--fs-fluid-section);
+  letter-spacing: -.7px;
+}
+.roadmap-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: none;
+}
+.roadmap-steps li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--color-text-secondary);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+  word-break: keep-all;
+}
+/* 단계 사이 연결선 */
+.roadmap-steps li + li::before {
+  content: '';
+  position: absolute;
+  top: 18px;
+  right: calc(50% + 26px);
+  width: calc(100% - 52px + var(--space-4));
+  height: 1px;
+  background: var(--color-border-strong);
+}
+.step-number {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-circle);
+  background: var(--color-brand-subtle);
+  color: var(--color-brand);
+  font-size: var(--fs-base);
+  font-weight: var(--fw-bold);
+}
+
 @keyframes hero-appear { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
 
-@media (max-width: 900px) {
-  .service-grid { grid-template-columns: 1fr; }
-  .services-inner { width: min(700px, calc(100% - 36px)); }
-  .service-card { min-height: 400px; }
-  .roadmap-steps { flex-wrap: wrap; gap: 12px; }
-  .roadmap-steps b { display: none; }
+/* 태블릿 */
+@media (max-width: 1024px) {
+  .service-grid .service-card { padding: var(--space-8); }
 }
+
+/* 좁은 태블릿·모바일: 카드 한 줄에 하나 */
+@media (max-width: 720px) {
+  .service-grid { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+  .services-inner { width: calc(100% - var(--space-8)); }
+  .roadmap-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--space-6); }
+  .roadmap-steps li + li::before { display: none; }
+}
+
 @media (max-width: 600px) {
-  .coach-home { --header-h: 64px; }
-  .hero { padding: 60px 20px 145px; }
-  .hero h1 { margin: 24px 0 25px; font-size: var(--fs-fluid-hero-sm); letter-spacing: -.045em; line-height: 1.4; }
-  .hero p { font-size: var(--fs-md); }
-  .wide-only { display: none; }
-  .scroll-cue { bottom: 17px; }
-  .scroll-arrow { height: 62px; }
-  .services { padding: 26px 0 35px; }
-  .service-grid { gap: 18px; }
-  .service-card { min-height: 400px; padding: 28px 24px; }
-  .service-card h2 { font-size: var(--fs-4xl); }
-  .icon-box { margin: 0 0 19px; }
-  .description { min-height: 0; }
-  .service-card ul { padding-top: 21px; }
-  .roadmap { padding: 64px 0 28px; }
-  .roadmap-steps span { width: calc(50% - 16px); }
+  .hero {
+    min-height: 0;
+    gap: var(--space-8);
+    padding: var(--space-12) var(--space-5) var(--space-6);
+  }
+  .hero h1 { font-size: var(--fs-fluid-hero-sm); line-height: 1.4; letter-spacing: -.045em; }
+  .hero-lead { font-size: var(--fs-md); }
+  .hero-actions { flex-direction: column; align-self: stretch; width: 100%; margin-top: var(--space-8); }
+  .hero-actions > * { width: 100%; min-width: 0; }
+  .services { padding: var(--space-6) 0 var(--space-12); }
+  .service-grid .service-card { padding: var(--space-6); }
+  .service-card h2 { font-size: var(--fs-3xl); }
+  .roadmap { padding-top: var(--space-12); }
 }
+
 @media (max-height: 690px) and (min-width: 601px) {
-  .hero { padding-top: 20px; padding-bottom: 130px; }
-  .hero h1 { margin: 15px 0 24px; font-size: var(--fs-fluid-hero-short); }
-  .scroll-cue { bottom: 12px; }
-  .scroll-arrow { height: 55px; }
+  .hero { min-height: 0; padding-top: var(--space-12); }
+  .hero h1 { font-size: var(--fs-fluid-hero-short); }
 }
+
 @media (prefers-reduced-motion: reduce) {
   .hero-copy { animation: none; }
-  .scroll-arrow, .service-card { transition: none; }
+  .scroll-cue svg, .service-grid .service-card { transition: none; }
 }
 </style>
