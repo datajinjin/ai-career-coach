@@ -1,0 +1,174 @@
+<script setup>
+import { computed, onMounted, onBeforeUnmount } from 'vue'
+
+const props = defineProps({
+  summary: { type: Object, default: null },
+  sessionId: { type: String, required: true },
+  embedded: { type: Boolean, default: false }
+})
+const emit = defineEmits(['close'])
+const STORAGE_KEY = 'interview_ai_expression_summary_v1'
+
+function storedSummary() {
+  try {
+    const item = JSON.parse(sessionStorage.getItem(STORAGE_KEY) || 'null')
+    if (item?.sessionId === props.sessionId) return item
+  } catch (error) {
+    console.warn('표정 피드백 읽기 실패:', error)
+  }
+  return null
+}
+
+const data = computed(() => {
+  const live = props.summary?.sessionId === props.sessionId
+    ? props.summary : null
+  return live || storedSummary() || {
+    status: 'unavailable', sampledFrames: 0, faceFoundFrames: 0,
+    smileFrames: 0, browFrames: 0, movementFrames: 0
+  }
+})
+
+const percent = (part, total) => total > 0
+  ? Math.round((Math.max(0, part) / total) * 100)
+  : 0
+
+const samples = computed(() => Number(data.value.sampledFrames) || 0)
+const valid = computed(() => Number(data.value.faceFoundFrames) || 0)
+const sufficient = computed(() => samples.value >= 16 && valid.value >= 12)
+const cards = computed(() => [
+  { name: '얼굴 감지', value: percent(valid.value, samples.value), detail: '분석한 프레임 중 얼굴 검출 비율' },
+  { name: '입꼬리 상승 신호', value: percent(data.value.smileFrames, valid.value), detail: '얼굴 검출 프레임 중 참고 비율' },
+  { name: '표정 움직임', value: percent(data.value.movementFrames, valid.value), detail: '눈·눈썹·입꼬리 계수 변화 감지' },
+  { name: '눈썹 움직임', value: percent(data.value.browFrames, valid.value), detail: '눈썹 올림 관련 신호 감지' }
+])
+
+const advice = computed(() => {
+  if (!sufficient.value) return '분석 가능한 영상이 충분하지 않습니다. 카메라를 켜고 얼굴이 잘 보이는 밝은 환경에서 다시 면접을 진행해 보세요.'
+  const movement = percent(data.value.movementFrames, valid.value)
+  const face = percent(valid.value, samples.value)
+  if (face < 55) return '분석 중 얼굴이 감지되지 않은 프레임이 많았습니다. 카메라 높이, 조명, 얼굴이 프레임에 들어오는지 확인해 보세요.'
+  if (movement < 12) return '측정된 표정 변화가 비교적 적었습니다. 연습할 때 인사나 핵심 설명 구간에서 자신의 얼굴 표현을 영상으로 확인해 보세요. 표정 변화가 적다고 면접 태도가 나쁘다는 뜻은 아닙니다.'
+  return '면접 중 얼굴의 움직임이 관찰되었습니다. 표정 변화 자체보다 질문을 듣는 태도와 답변 전달의 자연스러움에 집중해 보세요.'
+})
+
+function onKeydown(event) {
+  if (!props.embedded && event.key === 'Escape') emit('close')
+}
+onMounted(() => { if (!props.embedded) window.addEventListener('keydown', onKeydown) })
+onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
+</script>
+
+<template>
+  <div :class="embedded ? 'expression-report-block' : 'expression-dim'" @click.self="!embedded && emit('close')">
+    <section
+      :class="embedded ? 'expression-report-panel' : 'expression-dialog'"
+      :role="embedded ? 'region' : 'dialog'"
+      :aria-modal="embedded ? undefined : 'true'"
+      aria-label="표정 및 얼굴 움직임 분석"
+    >
+      <div class="expression-heading">
+        <div class="expression-heading-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M8 10h.01M16 10h.01M8 15c2.6 2.4 5.4 2.4 8 0" />
+          </svg>
+        </div>
+        <div class="expression-heading-copy">
+          <p class="expression-kicker">NONVERBAL FEEDBACK</p>
+          <h2>표정 및 얼굴 움직임</h2>
+          <p class="expression-subtitle">카메라에 기록된 표정 관련 움직임을 기존 자세·시선 분석과 함께 확인할 수 있습니다.</p>
+        </div>
+        <button
+          v-if="!embedded"
+          type="button"
+          class="expression-close"
+          aria-label="표정 결과 닫기"
+          @click="emit('close')"
+        >✕</button>
+      </div>
+
+      <div v-if="!sufficient" class="expression-summary" role="status">
+        <span class="expression-summary-dot"></span>
+        <div>
+          <strong>분석 데이터가 충분하지 않습니다</strong>
+          <p>{{ data.note || '카메라가 꺼져 있었거나 분석 가능한 얼굴 영상이 부족했습니다. 조명과 카메라 위치를 확인해 주세요.' }}</p>
+        </div>
+      </div>
+      <div v-else class="expression-summary">
+        <span class="expression-summary-dot"></span>
+        <div>
+          <strong>표정 관련 움직임을 기록했습니다</strong>
+          <p>측정값은 화면 속 움직임의 비율이며, 감정이나 자신감을 평가하는 점수가 아닙니다.</p>
+        </div>
+      </div>
+
+      <div class="expression-metric-grid" aria-label="표정 분석 지표">
+        <article v-for="card in cards" :key="card.name" class="expression-metric">
+          <div class="expression-metric-top">
+            <span>{{ card.name }}</span>
+            <strong>{{ sufficient ? card.value + '%' : '—' }}</strong>
+          </div>
+          <div
+            class="expression-meter"
+            role="progressbar"
+            :aria-label="card.name"
+            :aria-valuemin="0"
+            :aria-valuemax="100"
+            :aria-valuenow="sufficient ? card.value : undefined"
+          >
+            <span :style="{ width: sufficient ? card.value + '%' : '0%' }"></span>
+          </div>
+          <p>{{ card.detail }}</p>
+        </article>
+      </div>
+
+      <div class="expression-tip">
+        <div class="expression-tip-label">
+          <span class="expression-tip-mark" aria-hidden="true">i</span>
+          <strong>연습을 위한 피드백</strong>
+        </div>
+        <p>{{ advice }}</p>
+      </div>
+
+      <p class="expression-note">
+        유효 얼굴 프레임 {{ valid }}개 / 전체 {{ samples }}개 · 얼굴 움직임은 조명, 카메라 각도와 말하는 동작에 영향을 받습니다.
+        영상은 전송·녹화하지 않으며, 계산된 통계만 브라우저 세션에 저장합니다.
+      </p>
+      <button v-if="!embedded" type="button" class="expression-done" @click="emit('close')">결과 화면으로 돌아가기</button>
+    </section>
+  </div>
+</template>
+
+<style scoped>
+.expression-report-block { display:block; width:100%; min-width:0; box-sizing:border-box; }
+.expression-report-panel { box-sizing:border-box; width:100%; padding:30px 34px 28px; border:1px solid #e2e2e2; border-radius:8px; background:#fff; color:#171717; }
+.expression-heading { display:flex; align-items:flex-start; gap:14px; }
+.expression-heading-icon { flex:0 0 42px; height:42px; display:flex; align-items:center; justify-content:center; color:#555; background:#f7f7f7; border:1px solid #e8e8e8; border-radius:8px; }
+.expression-heading-copy { flex:1; min-width:0; }
+.expression-kicker { margin:0 0 5px; color:#888; font-size:10px; font-weight:700; letter-spacing:1.15px; }
+.expression-heading h2 { margin:0; font-size:20px; letter-spacing:-.5px; line-height:1.35; font-weight:800; }
+.expression-subtitle { margin:7px 0 0; color:#777; font-size:12px; line-height:1.7; }
+.expression-close { flex-shrink:0; width:36px; height:36px; background:#fff; border:1px solid #ddd; border-radius:7px; cursor:pointer; }
+.expression-summary { display:flex; align-items:flex-start; gap:11px; margin-top:20px; padding:14px 16px; border:1px solid #edf0f5; background:#f7f7f7; border-radius:7px; }
+.expression-summary-dot { display:block; flex:0 0 7px; height:7px; background:#2b66c3; border-radius:50%; margin-top:7px; }
+.expression-summary strong { display:block; font-size:13px; line-height:1.45; }
+.expression-summary p { margin:5px 0 0; color:#666; font-size:12px; line-height:1.7; }
+.expression-metric-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:11px; margin-top:15px; }
+.expression-metric { min-width:0; padding:15px 14px 14px; border:1px solid #e7e7e7; border-radius:7px; background:#fff; }
+.expression-metric-top { display:flex; align-items:baseline; justify-content:space-between; gap:7px; min-height:30px; }
+.expression-metric-top span { font-size:12px; font-weight:600; line-height:1.5; color:#555; }
+.expression-metric-top strong { font-size:20px; line-height:1.25; color:#161616; font-weight:800; letter-spacing:-.6px; font-variant-numeric:tabular-nums; }
+.expression-meter { height:5px; overflow:hidden; border-radius:99px; background:#eff1f4; margin-top:12px; }
+.expression-meter span { display:block; height:100%; border-radius:99px; background:#2b66c3; transition:width .3s ease; }
+.expression-metric p { margin:10px 0 0; color:#83888f; font-size:11px; line-height:1.55; }
+.expression-tip { margin-top:16px; padding:16px 18px; background:#f7f7f7; border-radius:7px; border-left:3px solid #2b66c3; }
+.expression-tip-label { display:flex; align-items:center; gap:8px; font-size:13px; }
+.expression-tip-mark { display:flex; align-items:center; justify-content:center; border:1px solid #a4acc0; color:#667085; border-radius:50%; width:16px; height:16px; font-size:11px; font-weight:700; font-style:normal; }
+.expression-tip p { margin:8px 0 0; color:#4c5158; font-size:12px; line-height:1.85; }
+.expression-note { margin:14px 0 0; font-size:10px; line-height:1.7; color:#90949a; }
+.expression-dim { position:fixed; inset:0; z-index:2147483400; background:rgba(0,0,0,.7); display:flex; align-items:center; justify-content:center; padding:20px; box-sizing:border-box; }
+.expression-dialog { width:min(900px,100%); max-height:90dvh; overflow-y:auto; box-sizing:border-box; padding:25px; border-radius:13px; background:#fff; color:#171717; }
+.expression-done { margin-top:18px; min-height:43px; border:0; border-radius:6px; width:100%; background:#171717; color:#fff; font-size:12px; font-weight:700; cursor:pointer; }
+@media (max-width:970px) { .expression-metric-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:550px) { .expression-report-panel, .expression-dialog { padding:17px; } .expression-heading { gap:10px; } .expression-heading-icon { flex-basis:36px; height:36px; } .expression-heading h2 { font-size:18px; } .expression-metric { padding:12px; } .expression-metric-top { flex-direction:column; align-items:flex-start; gap:4px; } }
+</style>
