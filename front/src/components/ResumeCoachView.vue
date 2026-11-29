@@ -5,6 +5,7 @@ import AppFooter from './common/AppFooter.vue'
 import AppCard from './common/AppCard.vue'
 import AppButton from './common/AppButton.vue'
 import AppNotice from './common/AppNotice.vue'
+import { clearRevisionBackups, removeRevisionBackup } from '../services/resumeRevisionBackup.js'
 
 // STEP 15-3-2: 문항별 자기소개서 AI 분석 연결
 // 초안 저장은 기존과 동일하게 브라우저에서만 수행합니다.
@@ -219,6 +220,7 @@ function resetDraft() {
   cancelAnalysis()
   try {
     localStorage.removeItem(STORAGE_KEY)
+    clearRevisionBackups()
   } catch (error) {
     console.error('자기소개서 삭제 오류:', error)
     setNotice('저장된 데이터를 삭제하지 못했어요.', 'error')
@@ -278,6 +280,8 @@ async function analyzeCurrentEntry() {
   }
 
   const requestedId = entry.id
+  // 이 문항으로 새 분석·첨삭을 시작하면 이전 결과의 되돌리기 보관본은 정리합니다.
+  removeRevisionBackup(requestedId)
   const requestedSignature = JSON.stringify(payload)
   const controller = new AbortController()
   analysisController = controller

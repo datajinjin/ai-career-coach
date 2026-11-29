@@ -1,11 +1,12 @@
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import AppHeader from './common/AppHeader.vue'
 import AppFooter from './common/AppFooter.vue'
 import AppCard from './common/AppCard.vue'
 import AppButton from './common/AppButton.vue'
 import AppNotice from './common/AppNotice.vue'
 import AppEmptyState from './common/AppEmptyState.vue'
+import { loadRevisionBackup, removeRevisionBackup, saveRevisionBackup } from '../services/resumeRevisionBackup.js'
 
 // AI 첨삭 완료 시 App.vue로부터 첨삭 결과를 전달받습니다.
 // ResumeAnalysisResultView(분석 결과)와 같은 구조입니다.
@@ -118,7 +119,7 @@ async function copyRevision() {
 // 브라우저에 저장된 초안에서 해당 문항의 답변을 첨삭본으로 바꿉니다.
 function applyRevision() {
   if (applied.value || !editedEntry.value || !edit.value.revisedAnswer) return
-  if (!window.confirm('저장된 초안의 이 문항 답변을 첨삭본으로 바꿀까요? 기존 답변은 되돌릴 수 없어요.')) return
+  if (!window.confirm('저장된 초안의 이 문항 답변을 첨삭본으로 바꿀까요? 반영한 뒤 \'되돌리기\'로 원래 답변을 복구할 수 있어요.')) return
 
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null')
@@ -137,6 +138,73 @@ function applyRevision() {
   } catch (error) {
     console.error('첨삭본 반영 오류:', error)
     setNotice('초안에 반영하지 못했어요. 첨삭 이후 초안이 바뀌었다면 복사해서 직접 붙여 넣어 주세요.', 'error')
+  }
+}
+
+// ===== 되돌리기 (반영 직전의 원래 답변 보관·복구) =====
+// 기존 applyRevision()은 그대로 호출하고, 반영에 성공했을 때만 원래 답변을 보관합니다.
+const backupAvailable = ref(false)
+const applyButton = ref(null)
+const revertButton = ref(null)
+const RESTORE_HINT = '원래 답변은 아래 "원본 (전)" 칸에서 복사할 수 있어요.'
+
+function focusButton(target) {
+  nextTick(() => target.value?.$el?.focus?.())
+}
+
+function applyWithBackup() {
+  const entry = editedEntry.value
+  const originalAnswer = entry?.answer
+  const revisedAnswer = edit.value.revisedAnswer
+  const wasApplied = applied.value
+
+  applyRevision()
+  if (wasApplied || !applied.value || !entry) return
+
+  // applyRevision()이 "저장된 답변 === 첨삭 당시 답변"을 확인한 뒤 반영했으므로,
+  // originalAnswer는 반영 직전 초안에 있던 답변과 같습니다.
+  backupAvailable.value = saveRevisionBackup(entry.id, originalAnswer, revisedAnswer)
+  if (backupAvailable.value) {
+    focusButton(revertButton)
+  } else {
+    setNotice('초안에 첨삭본을 반영했어요. 다만 되돌리기용 보관본을 저장하지 못해 되돌리기는 할 수 없어요.', 'error')
+  }
+}
+
+function revertRevision() {
+  const entry = editedEntry.value
+  if (!applied.value || !entry) return
+
+  const backup = loadRevisionBackup(entry.id)
+  if (!backup) {
+    backupAvailable.value = false
+    setNotice(`되돌리기용 보관본을 찾지 못했어요. ${RESTORE_HINT}`, 'error')
+    return
+  }
+  if (!window.confirm('반영을 취소하고 원래 답변으로 되돌릴까요?')) return
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null')
+    if (saved?.version !== 1 || !Array.isArray(saved.entries)) {
+      throw new Error('저장된 초안이 없습니다.')
+    }
+    const target = saved.entries.find(item => item?.id === entry.id)
+    // 반영 이후 사용자가 초안을 바꿨다면 덮어쓰지 않습니다. (보관본은 그대로 둡니다)
+    if (!target || target.answer !== backup.revisedAnswer) {
+      setNotice(`반영 이후 초안이 바뀌어 되돌리지 않았어요. ${RESTORE_HINT}`, 'error')
+      return
+    }
+    target.answer = backup.originalAnswer
+    saved.savedAt = new Date().toISOString()
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved))
+    removeRevisionBackup(entry.id)
+    backupAvailable.value = false
+    applied.value = false
+    setNotice('원래 답변으로 되돌렸어요. 필요하면 다시 반영할 수 있어요.')
+    focusButton(applyButton)
+  } catch (error) {
+    console.error('첨삭본 되돌리기 오류:', error)
+    setNotice(`되돌리지 못했어요. ${RESTORE_HINT}`, 'error')
   }
 }
 </script>
@@ -170,10 +238,14 @@ function applyRevision() {
           <li v-if="edit.charLimit && edit.withinLimit !== false" class="badge good">{{ Number(edit.charLimit).toLocaleString('ko-KR') }}자 제한 이내</li>
         </ul>
         <div class="summary-actions">
-          <AppButton size="lg" :disabled="applied || !hasRevision" @click="applyRevision">
+          <AppButton v-if="applied && backupAvailable" ref="revertButton" variant="secondary" size="lg" @click="revertRevision">
+            되돌리기
+          </AppButton>
+          <AppButton v-else ref="applyButton" size="lg" :disabled="applied || !hasRevision" @click="applyWithBackup">
             {{ applied ? '초안에 반영됨 ✓' : '초안에 반영하기' }}
           </AppButton>
           <AppButton variant="secondary" size="lg" :disabled="!hasRevision" @click="copyRevision">첨삭본 복사</AppButton>
+          <span v-if="applied && backupAvailable" class="applied-status">초안에 반영했어요 ✓</span>
         </div>
         <AppNotice v-if="notice" class="notice" :tone="noticeType === 'error' ? 'error' : 'success'">{{ notice }}</AppNotice>
       </AppCard>
