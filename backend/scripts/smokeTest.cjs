@@ -13,7 +13,7 @@
  *
  * 주의
  * - 실제 OpenAI API를 호출하므로 비용이 발생합니다.
- *   (추정: 음성 제외 약 0.02달러, 음성 1회 포함 약 0.06달러)
+ *   (추정: 음성 제외 약 0.03달러, 음성 1회 포함 약 0.07달러. 루브릭 평가 포함)
  * - 키(OPENAI_API_KEY)는 서버의 backend/.env에서만 읽고, 이 스크립트는 키를 출력하지 않습니다.
  * - 아래 지원자·기업 정보는 모두 가상의 예시입니다.
  * - 서버 주소를 바꾸려면 SMOKE_BASE_URL 환경변수를 지정하세요. (기본: http://localhost:PORT)
@@ -174,6 +174,26 @@ async function runInterview() {
     history: history.map(item => ({ stage: item.stage, question: item.question, answer: item.answer }))
   })
   record('종합 피드백', feedback, feedback.ok ? `"${preview(feedback.data.feedback?.summary)}"` : '')
+
+  // 루브릭 평가 (아이스브레이킹 제외 12문항, 묶음 병렬)
+  const evaluation = await post('/api/interview/evaluate', {
+    ...SETTINGS,
+    items: history.map((item, index) => ({ number: index + 1, stage: item.stage, question: item.question, answer: item.answer }))
+  })
+  if (evaluation.ok) {
+    const items = evaluation.data.evaluation?.items || []
+    const done = items.filter(item => item.status === 'done' && !item.excluded)
+    const excluded = items.filter(item => item.excluded).length
+    const failed = items.filter(item => item.status === 'failed').length
+    const criteria = done.flatMap(item => item.criteria || []).filter(c => c.level !== '해당 없음')
+    const undetermined = criteria.filter(c => c.level === '판단 보류').length
+    const meta = evaluation.data.evaluation?.meta || {}
+    const ok = failed === 0
+    record('루브릭 평가', { ...evaluation, ok, data: { message: `실패 문항 ${failed}개` } },
+      `완료 ${done.length} · 제외 ${excluded} · 실패 ${failed} · 판단 보류 ${undetermined}/${criteria.length} · 인용 검증 통과 ${meta.quotesVerified ?? '?'}/${meta.quotesReturned ?? '?'}`)
+  } else {
+    record('루브릭 평가', evaluation, '')
+  }
 
   if (WITH_SPEECH) {
     const speech = await post('/api/interview/speech', {

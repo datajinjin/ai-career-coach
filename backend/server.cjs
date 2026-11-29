@@ -45,6 +45,11 @@ app.use('/api/resume', resumeAnalysisRouter);
 const resumeEditRouter = require('./routes/resumeEdit.cjs');
 app.use('/api/resume', resumeEditRouter);
 
+// 면접 답변 루브릭 평가 API (POST /api/interview/evaluate)
+// 기존 면접 API와 같은 OpenAI 클라이언트·모델을 사용합니다.
+const createInterviewEvaluateRouter = require('./routes/interviewEvaluate.cjs');
+app.use('/api/interview', createInterviewEvaluateRouter({ openai, model: MODEL }));
+
 // ==========================================
 
 // 1. 기존 13단계 면접 순서

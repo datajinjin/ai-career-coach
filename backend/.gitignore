@@ -1,2 +1,4 @@
 .env
 node_modules/
+# 루브릭 일관성 측정 결과 (로컬 전용)
+eval/results/
