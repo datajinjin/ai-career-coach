@@ -1,6 +1,8 @@
 
 <script setup>
 import { ref } from 'vue'
+import AppButton from './common/AppButton.vue'
+import AppNotice from './common/AppNotice.vue'
 
 const props = defineProps({
   loading: {
@@ -113,31 +115,156 @@ function startInterview() {
           성격에 따라 질문 방식과 말투가 달라져요.
         </div>
 
-        <button
-          class="primary-button"
+        <AppButton
           type="submit"
-          :disabled="loading"
+          size="lg"
+          block
+          justify="between"
+          :loading="loading"
         >
-          <span>
-            {{ loading
-              ? '면접을 준비하고 있어요'
-              : 'AI 면접 시작'
-            }}
-          </span>
+          {{ loading
+            ? '면접을 준비하고 있어요'
+            : 'AI 면접 시작'
+          }}
+          <template #trailing>↗</template>
+        </AppButton>
 
-          <span v-if="!loading">↗</span>
-          <span v-else class="spinner"></span>
-        </button>
-
-        <p
+        <AppNotice
           v-if="localError || errorMessage"
-          class="error"
+          tone="error"
+          class="setup-error"
         >
           {{ localError || errorMessage }}
-        </p>
+        </AppNotice>
 
       </form>
 
     </section>
   </main>
 </template>
+
+<style scoped>
+/* 면접 설정 화면 (기존 interview.css에서 이 화면에 쓰이던 규칙만 옮김) */
+.main {
+  flex: 1;
+  max-width: 1400px;
+  width: 100%;
+  margin: auto;
+  padding: 90px 6%;
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  align-items: center;
+  gap: 8%;
+}
+
+.intro h1 {
+  font-size: var(--fs-fluid-hero-xl);
+  letter-spacing: -4px;
+  line-height: 1.15;
+  margin: 0 0 30px;
+}
+
+.intro h1 em {
+  font-style: normal;
+  color: var(--color-text-muted);
+}
+
+.description {
+  color: var(--color-text-muted);
+  font-size: var(--fs-lg);
+  line-height: 2;
+}
+
+.features {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  margin-top: 55px;
+  font-size: var(--fs-xs);
+  color: var(--color-text-muted);
+}
+
+.panel {
+  background: var(--color-surface);
+  padding: 42px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+
+.panel h2 {
+  margin: 0 0 12px;
+  font-size: var(--fs-4xl);
+  letter-spacing: -1px;
+}
+
+.panel-desc {
+  margin: 0;
+  font-size: var(--fs-md);
+  color: var(--color-text-muted);
+  line-height: 1.7;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  margin-top: 32px;
+}
+
+label {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  margin-bottom: 10px;
+}
+
+input,
+select {
+  width: 100%;
+  padding: 15px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-muted);
+  border-radius: var(--radius-md);
+  margin-bottom: 24px;
+  outline: none;
+  color: var(--color-text);
+}
+
+input:focus,
+select:focus {
+  border-color: var(--color-border-emphasis);
+}
+
+input::placeholder {
+  color: var(--color-text-placeholder);
+}
+
+.personality-hint {
+  font-size: var(--fs-xs);
+  color: var(--color-text-muted);
+  margin: -12px 0 25px;
+  line-height: 1.6;
+}
+
+.setup-error {
+  margin-top: var(--space-3);
+  padding: var(--space-4);
+  background: var(--color-error-subtle);
+  border-radius: var(--radius-md);
+}
+
+@media (max-width: 850px) {
+  .main {
+    grid-template-columns: 1fr;
+    padding: 60px 6%;
+    gap: 55px;
+  }
+
+  .intro h1 {
+    letter-spacing: -2px;
+  }
+
+  .panel {
+    padding: 28px;
+  }
+}
+</style>

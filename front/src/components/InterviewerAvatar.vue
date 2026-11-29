@@ -74,7 +74,7 @@ const photoSrc = computed(() => {
   width: 100%;
   max-width: 725px;
   margin: 0 auto;
-  color: #fff;
+  color: var(--color-text-on-dark);
 }
 
 .interviewer-column,
@@ -91,9 +91,9 @@ const photoSrc = computed(() => {
   max-width: 100%;
   height: 360px;
   overflow: hidden;
-  background: #161616;
-  border: 1px solid #666;
-  border-radius: 14px;
+  background: var(--color-surface-dark);
+  border: 1px solid var(--color-border-dark);
+  border-radius: var(--radius-xl);
   box-sizing: border-box;
 }
 
@@ -113,7 +113,7 @@ const photoSrc = computed(() => {
   height: 100%;
   padding: 20px;
   box-sizing: border-box;
-  color: #bbb;
+  color: var(--color-text-on-dark-muted);
   text-align: center;
   font-size: var(--fs-sm);
 }
@@ -123,9 +123,9 @@ const photoSrc = computed(() => {
   top: 12px;
   left: 12px;
   padding: 7px 9px;
-  border-radius: 3px;
+  border-radius: var(--radius-sm);
   background: rgba(0, 0, 0, .58);
-  color: #fff;
+  color: var(--color-text-on-dark);
   font-size: var(--fs-2xs);
   font-weight: var(--fw-bold);
   letter-spacing: .7px;
@@ -140,7 +140,7 @@ const photoSrc = computed(() => {
   width: 290px;
   max-width: 100%;
   margin-top: 14px;
-  color: #ddd;
+  color: var(--color-text-on-dark-muted);
   font-size: var(--fs-xs);
   text-align: center;
 }
@@ -149,8 +149,8 @@ const photoSrc = computed(() => {
   flex-shrink: 0;
   width: 7px;
   height: 7px;
-  border-radius: 50%;
-  background: #aaa;
+  border-radius: var(--radius-circle);
+  background: var(--color-text-muted);
 }
 
 @media (max-width: 760px) {
