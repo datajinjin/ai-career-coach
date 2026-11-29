@@ -1,10 +1,14 @@
 <script setup>
+import AppDemoTag from './common/AppDemoTag.vue'
+import { isDemoMode } from '../demo/demoMode.js'
 import { computed, ref } from 'vue'
 import AppHeader from './common/AppHeader.vue'
 import AppFooter from './common/AppFooter.vue'
 import AppCard from './common/AppCard.vue'
 import AppButton from './common/AppButton.vue'
 import AppEmptyState from './common/AppEmptyState.vue'
+
+const demo = isDemoMode()
 
 // AI 분석 완료 시 App.vue로부터 실제 분석 결과를 전달받습니다.
 const props = defineProps({
@@ -77,6 +81,7 @@ const originalExpanded = ref(false)
       <header class="page-head">
         <p class="page-kicker">분석 완료</p>
         <h1>AI 자기소개서 분석 결과</h1>
+        <AppDemoTag v-if="demo" />
         <ul v-if="metaItems.length" class="meta-list" aria-label="분석 대상">
           <li v-for="item in metaItems" :key="item">{{ item }}</li>
         </ul>

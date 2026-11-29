@@ -2,6 +2,7 @@
 import { nextTick, reactive, ref, watch } from 'vue'
 import AppButton from './common/AppButton.vue'
 import AppNotice from './common/AppNotice.vue'
+import { isDemoMode } from '../demo/demoMode.js'
 
 const props = defineProps({
   loading: {
@@ -19,6 +20,9 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['start', 'clear-error'])
+
+// 데모 모드: 샘플 시나리오의 기업·직무·성격으로 고정합니다.
+const demo = isDemoMode()
 
 const company = ref(props.initialSettings.company || '')
 const position = ref(props.initialSettings.position || '')
@@ -109,6 +113,7 @@ function startInterview() {
             maxlength="100"
             placeholder="예: 삼성전자"
             autocomplete="organization"
+            :readonly="demo"
             aria-required="true"
             :aria-invalid="fieldErrors.company ? 'true' : undefined"
             :aria-describedby="fieldErrors.company ? `${FIELD_IDS.company}-error` : undefined"
@@ -124,6 +129,7 @@ function startInterview() {
             type="text"
             maxlength="100"
             placeholder="예: 반도체 공정기술"
+            :readonly="demo"
             aria-required="true"
             :aria-invalid="fieldErrors.position ? 'true' : undefined"
             :aria-describedby="fieldErrors.position ? `${FIELD_IDS.position}-error` : undefined"
@@ -139,7 +145,7 @@ function startInterview() {
               :key="option.value"
               :class="['personality-option', { selected: personality === option.value }]"
             >
-              <input v-model="personality" type="radio" name="setup-personality" :value="option.value" />
+              <input v-model="personality" type="radio" name="setup-personality" :value="option.value" :disabled="demo" />
               <span class="option-text">
                 <strong>{{ option.value }}</strong>
                 <small>{{ option.description }}</small>
@@ -151,7 +157,15 @@ function startInterview() {
           </p>
         </fieldset>
 
-        <section class="before-start" aria-labelledby="setup-before-start">
+        <section v-if="demo" class="before-start" aria-labelledby="setup-before-start">
+          <h3 id="setup-before-start">데모 면접 안내</h3>
+          <ul>
+            <li><strong>샘플로 진행</strong> 가상의 지원자 A의 샘플 답변으로 진행해요. 기업·직무·면접관 성격도 샘플로 고정돼요.</li>
+            <li><strong>카메라·마이크·음성</strong> 데모에서는 쓰지 않아요. 리포트에서 샘플 자세·표정 지표를 볼 수 있어요.</li>
+            <li><strong>전송 없음</strong> AI를 호출하지 않으며, 아무것도 이 브라우저 밖으로 전송되지 않아요.</li>
+          </ul>
+        </section>
+        <section v-else class="before-start" aria-labelledby="setup-before-start">
           <h3 id="setup-before-start">시작 전에 확인해 주세요</h3>
           <ul>
             <li><strong>카메라(선택)</strong> 자세·표정 분석에만 쓰고, 영상은 저장하거나 전송하지 않아요.</li>

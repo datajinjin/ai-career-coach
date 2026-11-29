@@ -4,6 +4,7 @@ import AppHeader from './common/AppHeader.vue'
 import AppFooter from './common/AppFooter.vue'
 import AppCard from './common/AppCard.vue'
 import AppButton from './common/AppButton.vue'
+import { isDemoMode, startDemoSession } from '../demo/demoMode.js'
 
 // 기존 App.vue와 연동되는 props / 이벤트 이름을 그대로 유지합니다.
 defineProps({
@@ -12,6 +13,9 @@ defineProps({
 const emit = defineEmits(['open-interview', 'open-resume', 'open-resume-edit'])
 
 const servicesSection = ref(null)
+
+// 데모 모드에서는 샘플 체험 시작 버튼을, 일반 모드에서는 데모 진입 링크를 보여 줍니다.
+const demo = isDemoMode()
 
 // 아래 화살표를 클릭하면 서비스 선택 영역으로 이동합니다.
 // 마우스 휠 / 터치 스크롤은 브라우저 기본 동작 그대로 사용할 수 있습니다.
@@ -39,7 +43,17 @@ function scrollToServices() {
           <p class="hero-lead">
             나의 경험을 정리하고 자기소개서를 완성한 뒤 실제 면접처럼 연습해 보세요
           </p>
-          <div class="hero-actions">
+          <div v-if="demo" class="hero-actions">
+            <AppButton size="lg" @click="emit('open-resume')">
+              샘플로 체험 시작
+              <template #trailing>↗</template>
+            </AppButton>
+            <AppButton variant="secondary" size="lg" @click="emit('open-interview')">
+              면접부터 보기
+              <template #trailing>↗</template>
+            </AppButton>
+          </div>
+          <div v-else class="hero-actions">
             <AppButton size="lg" :disabled="!resumeReady" @click="emit('open-resume')">
               {{ resumeReady ? '자기소개서 분석하기' : '준비 중이에요' }}
               <template #trailing>↗</template>
@@ -49,6 +63,13 @@ function scrollToServices() {
               <template #trailing>↗</template>
             </AppButton>
           </div>
+          <p v-if="demo" class="demo-entry">
+            가상의 지원자 A가 데이터 분석 신입에 지원하는 과정을 샘플로 따라가요. 약 5분 걸려요.
+          </p>
+          <p v-else class="demo-entry">
+            API 키·카메라·마이크 없이 둘러보고 싶다면
+            <button type="button" class="demo-link" @click="startDemoSession">샘플로 체험하기</button>
+          </p>
         </div>
 
         <button type="button" class="scroll-cue" @click="scrollToServices">
@@ -200,6 +221,26 @@ function scrollToServices() {
   margin-top: var(--space-10);
 }
 .hero-actions > * { min-width: 200px; }
+.demo-entry {
+  margin: var(--space-4) 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--fs-md);
+  line-height: 1.7;
+  word-break: keep-all;
+}
+.demo-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-brand);
+  font: inherit;
+  font-weight: var(--fw-bold);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.demo-link:hover { color: var(--color-brand-hover); }
+.demo-link:focus-visible { outline: none; border-radius: var(--radius-sm); box-shadow: var(--focus-ring); }
 
 .scroll-cue {
   display: inline-flex;

@@ -1,9 +1,14 @@
 <script setup>
+import AppDemoTag from './common/AppDemoTag.vue'
+import { isDemoMode } from '../demo/demoMode.js'
+import AppDemoBanner from './common/AppDemoBanner.vue'
 import { computed, ref } from 'vue'
 import InterviewFeedback from './InterviewFeedback.vue'
 import AppButton from './common/AppButton.vue'
 import PostureFeedback from './PostureFeedback.vue'
 import FaceExpressionFeedback from './FaceExpressionFeedback.vue'
+
+const demo = isDemoMode()
 
 // 면접의 기존 정보와 표정 분석 데이터를 같은 결과 화면에 전달합니다.
 const props = defineProps({
@@ -43,10 +48,12 @@ const hiddenRecords = computed(() => records.value.slice(RECORDS_OPEN))
 
 <template>
   <div class="result-window">
+    <AppDemoBanner v-if="demo" current="report" />
     <div class="result-container">
       <header class="result-header">
         <p class="result-kicker">면접 완료</p>
         <h1>AI 면접 결과 리포트</h1>
+        <AppDemoTag v-if="demo" />
         <ul v-if="metaItems.length" class="meta-list" aria-label="면접 정보">
           <li v-for="item in metaItems" :key="item">{{ item }}</li>
         </ul>

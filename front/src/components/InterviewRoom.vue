@@ -1,4 +1,6 @@
 <script setup>
+import AppDemoBanner from './common/AppDemoBanner.vue'
+import { isDemoMode } from '../demo/demoMode.js'
 import { appLocalStorage } from '../services/appStorage.js'
 import {
   ref,
@@ -377,6 +379,43 @@ watch([currentQuestion, questionNumber], () => {
   }
 })
 
+// ===== 데모 모드: 샘플 답변 자동 입력과 "남은 질문 자동 진행" =====
+// 일반 모드에서는 아래 코드가 아무 일도 하지 않습니다.
+const demo = isDemoMode()
+const demoScenario = ref(null)
+const demoAutoAdvancing = ref(false)
+let demoAnswerFor = () => ''
+
+if (demo) {
+  import(/* webpackChunkName: "demo" */ '../demo/demoData.js').then(async module => {
+    demoAnswerFor = module.demoAnswerFor
+    demoScenario.value = await module.loadDemoScenario()
+  })
+}
+
+// 질문이 바뀔 때마다 그 질문의 샘플 답변을 채웁니다. (입력 칸은 읽기 전용)
+watch([questionNumber, completed, demoScenario], () => {
+  if (!demo || completed.value || !demoScenario.value) return
+  answer.value = demoAnswerFor(demoScenario.value, questionNumber.value)
+}, { immediate: true })
+
+// 남은 질문을 같은 제출 경로(submitAnswer)로 차례대로 보냅니다.
+async function demoAutoAdvance() {
+  if (!demo || demoAutoAdvancing.value || loading.value) return
+  demoAutoAdvancing.value = true
+  try {
+    while (!completed.value) {
+      const before = questionNumber.value
+      answer.value = demoAnswerFor(demoScenario.value, before)
+      if (!answer.value) break
+      await submitAnswer()
+      if (errorMessage.value || (!completed.value && questionNumber.value === before)) break
+    }
+  } finally {
+    demoAutoAdvancing.value = false
+  }
+}
+
 onMounted(() => {
   restoreInterview()
   // 임시 저장된 면접을 복구한 뒤 첫 질문을 포함해 추적 ID를 고정합니다.
@@ -667,7 +706,7 @@ const speechMessageTone = computed(() =>
 const roomStatus = computed(() => {
   if (completed.value) return { label: '면접 완료', tone: 'neutral' }
   if (voiceSpeaking.value) return { label: '질문하는 중', tone: 'speaking' }
-  if (loading.value) return { label: '답변 분석 중', tone: 'analyzing' }
+  if (loading.value) return { label: demo ? '다음 샘플 질문 준비 중' : '답변 분석 중', tone: 'analyzing' }
   return { label: '답변 대기', tone: 'waiting' }
 })
 
@@ -754,6 +793,7 @@ onBeforeUnmount(() => {
   />
 
   <main v-if="!showFeedback" class="interview-page">
+    <AppDemoBanner v-if="demo" current="interview" compact class="demo-room-banner" />
     <!-- 페이지를 스크롤하지 않는 고정 헤더 -->
     <header class="session-header">
       <div class="header-title">
@@ -854,8 +894,11 @@ onBeforeUnmount(() => {
 
         <!-- 기존 VOICE READY 제어판을 질문 바로 아래에 유지 -->
         <section class="voice-section" aria-label="AI 면접관 음성 재생">
+          <AppNotice v-if="demo" tone="info" class="demo-voice-note">
+            데모에서는 면접관 음성을 재생하지 않아요. 질문은 위에 글로 보여 드려요.
+          </AppNotice>
           <InterviewerVoice
-            v-if="voiceGender"
+            v-else-if="voiceGender"
             ref="voicePlayer"
             :text="interviewerSpeech"
             :voice-gender="voiceGender"
@@ -875,7 +918,10 @@ onBeforeUnmount(() => {
             <span class="sub-label">{{ answerLength.toLocaleString('ko-KR') }} / 2,000자</span>
           </div>
 
-          <div class="input-methods">
+          <AppNotice v-if="demo" tone="info" class="demo-answer-note">
+            데모에서는 가상의 지원자 A가 준비한 샘플 답변으로 진행돼요. 카메라·마이크는 쓰지 않아요.
+          </AppNotice>
+          <div v-if="!demo" class="input-methods">
             <button
               type="button"
               class="method-button"
@@ -898,7 +944,7 @@ onBeforeUnmount(() => {
             </button>
           </div>
 
-          <div class="speech-slot">
+          <div v-if="!demo" class="speech-slot">
             <AppNotice v-if="inputMode === 'voice' && speechMessage" :tone="speechMessageTone" class="speech-status">
               {{ speechMessage }}
             </AppNotice>
@@ -914,7 +960,7 @@ onBeforeUnmount(() => {
               v-model="answer"
               maxlength="2000"
               :disabled="loading"
-              :readonly="inputMode === 'voice'"
+              :readonly="inputMode === 'voice' || demo"
               :placeholder="inputMode === 'keyboard' ? '답변을 입력해 주세요' : '말하면 여기에 답변이 입력돼요'"
               aria-label="면접 답변"
               @input="errorMessage = ''"
@@ -927,8 +973,13 @@ onBeforeUnmount(() => {
                 :loading="loading"
                 :disabled="isListening || micStarting || !answer.trim()"
               >
-                {{ loading ? '다음 질문 준비 중' : questionNumber === totalQuestions ? '마지막 답변 제출' : '답변 제출 및 다음 질문' }}
+                {{ loading ? '다음 질문 준비 중' : demo ? (questionNumber === totalQuestions ? '마지막 샘플 답변 제출' : '샘플 답변 제출') : questionNumber === totalQuestions ? '마지막 답변 제출' : '답변 제출 및 다음 질문' }}
                 <template #trailing>↗</template>
+              </AppButton>
+            </div>
+            <div v-if="demo" class="demo-auto">
+              <AppButton variant="secondary" size="sm" :disabled="loading || demoAutoAdvancing" @click="demoAutoAdvance">
+                {{ demoAutoAdvancing ? '자동 진행 중' : '남은 질문 자동 진행 (데모 전용)' }}
               </AppButton>
             </div>
             <AppNotice v-if="errorMessage" tone="error" class="answer-error">
@@ -973,6 +1024,18 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
+/* 데모 모드 표시 (데모 모드에서만 렌더링) */
+.demo-room-banner { flex: 0 0 auto; margin: -10px -24px var(--space-2); width: auto; }
+.demo-voice-note { padding: var(--space-2) var(--space-1); }
+.demo-answer-note { margin-bottom: var(--space-2); }
+.demo-auto { display: flex; justify-content: flex-end; margin-top: var(--space-2); }
+@media (max-height: 780px) and (min-width: 821px) {
+  .demo-room-banner { margin: -7px -14px var(--space-1); }
+}
+@media (max-width: 820px) {
+  .demo-room-banner { margin: -15px -15px var(--space-3); }
+}
+
 /* 부모 홈 페이지의 transform / 레이아웃과 분리되는 전용 화면 */
 .interview-independent-root {
   position: fixed;

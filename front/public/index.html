@@ -4,6 +4,10 @@
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <% if (typeof VUE_APP_DEMO_MODE !== 'undefined' && VUE_APP_DEMO_MODE === 'true') { %>
+    <!-- 데모 전용 빌드: 같은 출처 외의 연결을 브라우저가 차단합니다 (입력 내용이 밖으로 나가지 않도록) -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+    <% } %>
     <link rel="icon" href="<%= BASE_URL %>favicon.ico">
     <title>AI 취업 코치</title>
   </head>

@@ -1,6 +1,7 @@
 <script setup>
 import { appLocalStorage } from '../services/appStorage.js'
 import { apiFetch } from '../services/apiFetch.js'
+import { isDemoMode } from '../demo/demoMode.js'
 import { computed, nextTick, onMounted, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import AppHeader from './common/AppHeader.vue'
 import AppFooter from './common/AppFooter.vue'
@@ -9,6 +10,9 @@ import AppButton from './common/AppButton.vue'
 import AppNotice from './common/AppNotice.vue'
 import { clearRevisionBackups, removeRevisionBackup } from '../services/resumeRevisionBackup.js'
 import { API_BASE_URL } from '../services/interviewApi.js'
+
+// 데모 모드: 샘플 자기소개서로 진행하고 입력 칸은 읽기 전용으로 둡니다.
+const demo = isDemoMode()
 
 // 자기소개서 AI 첨삭 화면
 // ResumeCoachView(자기소개서 분석)와 같은 구조이며, 같은 브라우저 초안을 함께 사용합니다.
@@ -321,7 +325,7 @@ async function editCurrentEntry() {
   analysisLoading.value = true
   analyzingEntryId.value = requestedId
   startElapsed()
-  setNotice('AI가 자기소개서를 첨삭하고 있어요. 끝나면 결과 화면으로 이동해요.')
+  setNotice(demo ? '샘플 첨삭 결과를 불러오고 있어요. 데모에서는 AI를 호출하지 않아요.' : 'AI가 자기소개서를 첨삭하고 있어요. 끝나면 결과 화면으로 이동해요.')
 
   // 백엔드에서는 최대 60초까지 응답을 기다립니다.
   const timer = setTimeout(() => controller.abort(), 70000)
@@ -411,7 +415,7 @@ onMounted(() => {
         nextId.value = entries.value.length + 1
         activeId.value = entries.value[0].id
         lastSavedAt.value = typeof saved.savedAt === 'string' ? saved.savedAt : ''
-        setNotice('이 브라우저에 저장된 자기소개서 초안을 불러왔어요.')
+        setNotice(demo ? '샘플 자기소개서를 불러왔어요. 데모에서는 내용을 바꿀 수 없어요.' : '이 브라우저에 저장된 자기소개서 초안을 불러왔어요.')
       }
     }
   } catch (error) {
@@ -451,7 +455,7 @@ onMounted(() => {
               placeholder="예: 삼성전자"
               autocomplete="organization"
               aria-required="true"
-              :readonly="analysisLoading"
+              :readonly="analysisLoading || demo"
               :aria-invalid="fieldErrors.company ? 'true' : undefined"
               :aria-describedby="fieldErrors.company ? `${FIELD_IDS.company}-error` : undefined"
             />
@@ -466,7 +470,7 @@ onMounted(() => {
               maxlength="100"
               placeholder="예: 반도체 공정기술"
               aria-required="true"
-              :readonly="analysisLoading"
+              :readonly="analysisLoading || demo"
               :aria-invalid="fieldErrors.position ? 'true' : undefined"
               :aria-describedby="fieldErrors.position ? `${FIELD_IDS.position}-error` : undefined"
             />
@@ -499,7 +503,7 @@ onMounted(() => {
               </template>
             </button>
           </div>
-          <button type="button" class="add-question" :disabled="entries.length >= MAX_QUESTIONS || analysisLoading" @click="addEntry">
+          <button type="button" class="add-question" :disabled="entries.length >= MAX_QUESTIONS || analysisLoading || demo" @click="addEntry">
             + 문항 추가 ({{ entries.length }}/{{ MAX_QUESTIONS }})
           </button>
         </AppCard>
@@ -507,7 +511,7 @@ onMounted(() => {
         <AppCard v-if="activeEntry" as="div" class="writing-card">
           <div class="editor-heading">
             <h2 class="section-title editor-title">문항 {{ String(entries.findIndex(item => item.id === activeId) + 1).padStart(2, '0') }}</h2>
-            <AppButton v-if="entries.length > 1" variant="danger" size="sm" :disabled="analysisLoading" @click="removeEntry(activeId)">문항 삭제</AppButton>
+            <AppButton v-if="entries.length > 1" variant="danger" size="sm" :disabled="analysisLoading || demo" @click="removeEntry(activeId)">문항 삭제</AppButton>
           </div>
 
           <div class="field">
@@ -520,7 +524,7 @@ onMounted(() => {
               maxlength="1500"
               placeholder="기업에서 제시한 자기소개서 문항을 입력해 주세요"
               aria-required="true"
-              :readonly="analysisLoading"
+              :readonly="analysisLoading || demo"
               :aria-invalid="fieldErrors.question ? 'true' : undefined"
               :aria-describedby="[fieldErrors.question ? `${FIELD_IDS.question}-error` : '', `${FIELD_IDS.question}-count`].filter(Boolean).join(' ')"
             />
@@ -541,7 +545,7 @@ onMounted(() => {
               maxlength="10000"
               placeholder="경험을 바탕으로 작성해 주세요. 처음부터 완성된 문장이 아니어도 괜찮아요."
               aria-required="true"
-              :readonly="analysisLoading"
+              :readonly="analysisLoading || demo"
               :aria-invalid="fieldErrors.answer ? 'true' : undefined"
               :aria-describedby="`${FIELD_IDS.answer}-help ${FIELD_IDS.answer}-count`"
             />
@@ -566,7 +570,7 @@ onMounted(() => {
               :max="MAX_CHAR_LIMIT"
               step="10"
               placeholder="예: 700"
-              :readonly="analysisLoading"
+              :readonly="analysisLoading || demo"
               :aria-invalid="fieldErrors.charLimit ? 'true' : undefined"
               :aria-describedby="`${FIELD_IDS.charLimit}-help`"
             />
@@ -582,8 +586,9 @@ onMounted(() => {
           <div class="progress">
             <span class="progress-spinner" aria-hidden="true"></span>
             <div class="progress-text">
-              <strong role="status" aria-live="polite">{{ progressMessage }}</strong>
-              <p>{{ elapsedSeconds }}초 지났어요 · 보통 30초~1분 정도 걸려요</p>
+              <strong role="status" aria-live="polite">{{ demo ? '샘플 결과를 불러오고 있어요' : progressMessage }}</strong>
+              <p v-if="demo">데모에서는 AI를 호출하지 않고 준비된 샘플을 보여 드려요.</p>
+              <p v-else>{{ elapsedSeconds }}초 지났어요 · 보통 30초~1분 정도 걸려요</p>
               <p class="lock-note">첨삭 중에는 수정할 수 없어요. 수정하려면 취소해 주세요.</p>
             </div>
           </div>
@@ -594,7 +599,8 @@ onMounted(() => {
         <template v-else>
           <div class="save-info">
             <strong>{{ entries.length }}개 문항 · 총 {{ totalCharacters.toLocaleString('ko-KR') }}자</strong>
-            <p>초안은 이 브라우저에만 저장되고 자기소개서 분석 화면과 함께 쓰여요. AI 첨삭을 시작하면 선택한 문항의 기업·직무·질문·답변이 서비스 서버를 거쳐 OpenAI로 전송돼요. 공용 컴퓨터에서는 개인정보에 주의해 주세요.</p>
+            <p v-if="demo">데모 모드에서는 샘플 자기소개서로 진행하며, 입력 내용은 이 브라우저 밖으로 전송되지 않아요.</p>
+            <p v-else>초안은 이 브라우저에만 저장되고 자기소개서 분석 화면과 함께 쓰여요. AI 첨삭을 시작하면 선택한 문항의 기업·직무·질문·답변이 서비스 서버를 거쳐 OpenAI로 전송돼요. 공용 컴퓨터에서는 개인정보에 주의해 주세요.</p>
             <AppNotice v-if="notice" class="notice" :tone="noticeType === 'error' ? 'error' : 'success'">{{ notice }}</AppNotice>
           </div>
           <div class="actions">
@@ -602,8 +608,8 @@ onMounted(() => {
               AI 첨삭 시작
               <template #trailing>↗</template>
             </AppButton>
-            <AppButton variant="secondary" size="lg" @click="saveDraft">초안 저장</AppButton>
-            <AppButton variant="danger" size="lg" @click="resetDraft">초안 전체 삭제</AppButton>
+            <AppButton variant="secondary" size="lg" :disabled="demo" @click="saveDraft">초안 저장</AppButton>
+            <AppButton variant="danger" size="lg" :disabled="demo" @click="resetDraft">초안 전체 삭제</AppButton>
           </div>
         </template>
       </AppCard>
