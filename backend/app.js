@@ -12,6 +12,7 @@ var usersRouter = require('./routes/users');
 // AI 취업 코치 - 자기소개서 분석 기능 추가
 // ==========================================
 var resumeAnalysisRouter = require('./routes/resumeAnalysis.cjs');
+var resumeEditRouter = require('./routes/resumeEdit.cjs');
 
 var app = express();
 
@@ -44,6 +45,11 @@ app.use('/users', usersRouter);
 // POST /api/resume/analyze
 
 app.use('/api/resume', resumeAnalysisRouter);
+
+// 자기소개서 첨삭 API
+// POST /api/resume/edit
+
+app.use('/api/resume', resumeEditRouter);
 
 // ==========================================
 // 4. 404 오류 처리

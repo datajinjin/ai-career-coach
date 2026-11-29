@@ -4,14 +4,29 @@ import InterviewFlow from './components/InterviewFlow.vue'
 import CareerCoachHome from './components/CareerCoachHome.vue'
 import ResumeCoachView from './components/ResumeCoachView.vue'
 import ResumeAnalysisResultView from './components/ResumeAnalysisResultView.vue'
+import ResumeEditView from './components/ResumeEditView.vue'
+import ResumeEditResultView from './components/ResumeEditResultView.vue'
 
-// 화면: coach(홈), resume(작성), analysis(별도 분석 결과), interview(면접)
+// 화면: coach(홈), resume(작성), analysis(별도 분석 결과),
+//       resume-edit(첨삭 작성), edit-result(첨삭 결과), interview(면접)
 const currentPage = ref('coach')
 const analysisResult = ref(null)
+const editResult = ref(null)
 const interviewResumeContext = ref(null)
 
 function openResume() {
   currentPage.value = 'resume'
+  window.scrollTo(0, 0)
+}
+
+function openResumeEdit() {
+  currentPage.value = 'resume-edit'
+  window.scrollTo(0, 0)
+}
+
+function handleEditComplete(result) {
+  editResult.value = result
+  currentPage.value = 'edit-result'
   window.scrollTo(0, 0)
 }
 
@@ -54,6 +69,7 @@ function goToCoachHome() {
     :resume-ready="true"
     @open-interview="openInterview"
     @open-resume="openResume"
+    @open-resume-edit="openResumeEdit"
   />
 
   <ResumeCoachView
@@ -67,6 +83,20 @@ function goToCoachHome() {
     :result="analysisResult"
     @edit-resume="openResume"
     @start-interview="openResumeInterview"
+    @back="goToCoachHome"
+  />
+
+  <ResumeEditView
+    v-else-if="currentPage === 'resume-edit'"
+    @back="goToCoachHome"
+    @edit-complete="handleEditComplete"
+  />
+
+  <ResumeEditResultView
+    v-else-if="currentPage === 'edit-result' && editResult"
+    :result="editResult"
+    @edit-again="openResumeEdit"
+    @open-analysis="openResume"
     @back="goToCoachHome"
   />
 

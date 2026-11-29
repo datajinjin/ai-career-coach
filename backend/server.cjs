@@ -34,6 +34,10 @@ app.use(express.json({ limit: '100kb' }));
 const resumeAnalysisRouter = require('./routes/resumeAnalysis.cjs');
 app.use('/api/resume', resumeAnalysisRouter);
 
+// AI 자기소개서 첨삭 API (POST /api/resume/edit)
+const resumeEditRouter = require('./routes/resumeEdit.cjs');
+app.use('/api/resume', resumeEditRouter);
+
 // ==========================================
 
 // 1. 기존 13단계 면접 순서
