@@ -105,7 +105,7 @@ function handleSpeakingChange(value) {
 
     if (inputMode.value === 'voice' && !completed.value) {
       waitingForQuestionAudio.value = true
-      speechMessage.value = '면접관의 질문이 끝나면 마이크가 자동으로 켜집니다'
+      speechMessage.value = '면접관의 질문이 끝나면 마이크가 자동으로 켜져요'
     }
     return
   }
@@ -339,13 +339,13 @@ function startMicrophoneRecognition() {
   speechHasError = false
   answerBeforeRecording = answer.value.trim()
   micStarting.value = true
-  speechMessage.value = '마이크를 연결하고 있습니다'
+  speechMessage.value = '마이크를 연결하고 있어요'
 
   try {
     recognition.start()
   } catch (error) {
     micStarting.value = false
-    speechMessage.value = '마이크를 자동 시작하지 못했습니다. 버튼을 눌러 다시 시도해 주세요'
+    speechMessage.value = '마이크를 자동으로 켜지 못했어요. 버튼을 눌러 다시 시도해 주세요'
     console.warn('마이크 시작 오류:', error)
   }
 }
@@ -354,7 +354,7 @@ function scheduleAutomaticMicrophone() {
   cancelPendingAutoMic()
   const questionKey = currentQuestionKey()
   waitingForQuestionAudio.value = false
-  speechMessage.value = '질문이 끝났습니다. 마이크를 자동으로 켜고 있습니다'
+  speechMessage.value = '질문이 끝났어요. 마이크를 켜고 있어요'
 
   // 면접관 음성의 마지막 부분이 마이크에 들어가는 현상 방지
   autoMicTimer = setTimeout(() => {
@@ -369,7 +369,7 @@ watch([currentQuestion, questionNumber], () => {
   cancelPendingAutoMic()
   if (inputMode.value === 'voice' && !completed.value) {
     waitingForQuestionAudio.value = true
-    speechMessage.value = '새 질문이 끝나면 마이크가 자동으로 켜집니다'
+    speechMessage.value = '새 질문이 끝나면 마이크가 자동으로 켜져요'
   }
 })
 
@@ -418,7 +418,7 @@ onMounted(() => {
     isListening.value = true
     waitingForQuestionAudio.value = false
     speechHasError = false
-    speechMessage.value = '음성을 인식하고 있습니다. 답변 후 마이크 종료하기를 눌러 주세요'
+    speechMessage.value = '음성을 인식하고 있어요. 답변을 마치면 마이크 종료하기를 눌러 주세요'
   }
 
   recognition.onresult = event => {
@@ -435,7 +435,7 @@ onMounted(() => {
     errorMessage.value = ''
 
     if (combined.length >= 2000) {
-      speechMessage.value = '답변이 2000자에 도달했습니다'
+      speechMessage.value = '답변이 2,000자에 도달했어요'
       recognition.stop()
     }
   }
@@ -445,14 +445,14 @@ onMounted(() => {
     speechHasError = true
     micStarting.value = false
     const messages = {
-      'not-allowed': '마이크 사용 권한이 거부되었습니다',
-      'service-not-allowed': '음성 인식 권한이 없습니다',
-      'no-speech': '음성이 감지되지 않았습니다',
-      'audio-capture': '마이크를 찾을 수 없습니다',
-      'network': '음성 인식 서비스 연결에 실패했습니다'
+      'not-allowed': '마이크 권한이 거부됐어요',
+      'service-not-allowed': '음성 인식 권한이 없어요',
+      'no-speech': '음성이 감지되지 않았어요',
+      'audio-capture': '마이크를 찾을 수 없어요',
+      'network': '음성 인식 서비스에 연결하지 못했어요'
     }
     speechMessage.value = messages[event.error] ||
-      '음성 인식 중 오류가 발생했습니다'
+      '음성 인식 중 오류가 발생했어요'
   }
 
   recognition.onend = () => {
@@ -460,8 +460,8 @@ onMounted(() => {
     micStarting.value = false
     if (inputMode.value === 'voice' && !speechHasError) {
       speechMessage.value = voiceSpeaking.value
-        ? '질문이 끝나면 마이크가 자동으로 켜집니다'
-        : '음성 입력이 종료되었습니다. 답변을 확인하고 제출해 주세요'
+        ? '질문이 끝나면 마이크가 자동으로 켜져요'
+        : '음성 입력이 끝났어요. 답변을 확인하고 제출해 주세요'
     }
   }
 })
@@ -488,13 +488,13 @@ function selectMicrophone() {
   // 면접관이 말하는 동안에는 재생을 중지하거나 녹음을 시작하지 않습니다.
   if (isListening.value) {
     recognition.stop()
-    speechMessage.value = '음성 입력을 종료하는 중입니다'
+    speechMessage.value = '음성 입력을 종료하고 있어요'
     return
   }
   if (micStarting.value) {
     recognition.abort()
     micStarting.value = false
-    speechMessage.value = '마이크 시작이 취소되었습니다. 다시 눌러 시작할 수 있습니다'
+    speechMessage.value = '마이크 시작을 취소했어요. 다시 누르면 시작해요'
     return
   }
 
@@ -504,7 +504,7 @@ function selectMicrophone() {
 
   if (voiceSpeaking.value) {
     waitingForQuestionAudio.value = true
-    speechMessage.value = '면접관의 질문이 끝나면 마이크가 자동으로 켜집니다'
+    speechMessage.value = '면접관의 질문이 끝나면 마이크가 자동으로 켜져요'
     return
   }
 
@@ -522,7 +522,7 @@ function selectMicrophone() {
 
   // 아직 질문 음성이 시작되지 않았을 수도 있으므로 대기 상태로 전환
   waitingForQuestionAudio.value = true
-  speechMessage.value = '질문이 끝나면 자동으로 켜집니다. 음성이 재생되지 않으면 버튼을 다시 눌러 주세요'
+  speechMessage.value = '질문이 끝나면 자동으로 켜져요. 음성이 재생되지 않으면 버튼을 다시 눌러 주세요'
 }
 
 // =====================================
@@ -579,7 +579,7 @@ async function submitAnswer() {
 
     if (result.completed === true) {
       if (!result.closingMessage?.trim()) {
-        throw new Error('면접 마무리 메시지가 생성되지 않았습니다')
+        throw new Error('마무리 인사를 만들지 못했어요. 다시 시도해 주세요')
       }
       saveCurrentAnswer(userAnswer)
       closingMessage.value = result.closingMessage
@@ -594,12 +594,12 @@ async function submitAnswer() {
     if (
       typeof result.followupQuestion !== 'string' ||
       !result.followupQuestion.trim()
-    ) throw new Error('다음 질문이 생성되지 않았습니다')
+    ) throw new Error('다음 질문을 만들지 못했어요. 다시 시도해 주세요')
 
     if (
       !Number.isInteger(result.questionNumber) ||
       result.questionNumber !== questionNumber.value + 1
-    ) throw new Error('면접 질문 순서가 올바르지 않습니다')
+    ) throw new Error('질문 순서가 맞지 않아요. 다시 시도해 주세요')
 
     saveCurrentAnswer(userAnswer)
     currentQuestion.value = result.followupQuestion.trim()
@@ -610,7 +610,7 @@ async function submitAnswer() {
     persistInterview()
   } catch (error) {
     console.error('면접 진행 오류:', error)
-    errorMessage.value = error.message || 'AI 요청에 실패했습니다'
+    errorMessage.value = error.message || 'AI 요청에 실패했어요. 잠시 후 다시 시도해 주세요'
   } finally {
     loading.value = false
   }
@@ -697,7 +697,6 @@ onBeforeUnmount(() => {
     <!-- 페이지를 스크롤하지 않는 고정 헤더 -->
     <header class="session-header">
       <div class="header-title">
-        <span class="eyebrow">YOUR PERSONAL INTERVIEW SESSION</span>
         <h1>AI 면접실</h1>
       </div>
 
@@ -731,11 +730,6 @@ onBeforeUnmount(() => {
     <!-- 왼쪽: 실시간 영상 / 오른쪽: 질문·음성·답변 -->
     <div class="session-workspace">
       <section class="interview-stage" aria-label="실시간 면접 영상">
-        <div class="stage-top">
-          <span><i class="small-dot"></i> AI INTERVIEW SESSION</span>
-          <span>INTERVIEW ROOM 01</span>
-        </div>
-
         <div class="avatar-viewport">
           <div class="avatar-scaler">
             <InterviewerAvatar
@@ -744,7 +738,7 @@ onBeforeUnmount(() => {
               :speaking="voiceSpeaking"
               :mouth-level="mouthLevel"
             />
-            <div v-else class="avatar-note">AI 면접관을 준비하고 있습니다</div>
+            <div v-else class="avatar-note">AI 면접관을 준비하고 있어요</div>
           </div>
         </div>
 
@@ -758,7 +752,7 @@ onBeforeUnmount(() => {
 
         <div class="stage-bottom">
           <span>AI 면접관</span>
-          <span>{{ completed ? 'INTERVIEW COMPLETED' : voiceSpeaking ? 'INTERVIEWER SPEAKING' : loading ? 'ANALYZING ANSWER' : 'QUESTION READY' }}</span>
+          <span role="status">{{ completed ? '면접 완료' : voiceSpeaking ? '질문하는 중' : loading ? '답변 분석 중' : '답변 대기' }}</span>
         </div>
 
         <button
@@ -770,32 +764,28 @@ onBeforeUnmount(() => {
           <span>면접 진행 기록</span>
           <strong>{{ history.length }}개 보기 ↗</strong>
         </button>
-        <p v-if="!storageAvailable" class="storage-warning">면접 기록 자동 저장에 실패했습니다.</p>
+        <p v-if="!storageAvailable" class="storage-warning">면접 기록을 자동 저장하지 못했어요.</p>
       </section>
 
       <div class="conversation-workspace">
         <!-- 현재 질문 -->
         <section v-if="!completed" class="question-panel">
           <div class="panel-head">
-            <span class="eyebrow">QUESTION {{ String(questionNumber).padStart(2, '0') }}</span>
+            <span class="eyebrow">질문 {{ String(questionNumber).padStart(2, '0') }}</span>
             <span class="sub-label">{{ currentStage }}</span>
           </div>
           <div class="question-copy" aria-live="polite">
             <p>{{ currentQuestion }}</p>
           </div>
-          <p class="question-status">
-            {{ voiceSpeaking ? '면접관이 질문을 말하고 있습니다' : loading ? '다음 질문을 준비하고 있습니다' : '질문 준비 완료' }}
-          </p>
         </section>
 
         <!-- 면접 완료 후 인사 -->
         <section v-else class="closing-panel">
-          <span class="eyebrow">INTERVIEW COMPLETED</span>
-          <h2>면접이 종료되었습니다</h2>
-          <p class="closing-intro">총 {{ history.length }}개 질문을 완료했습니다.</p>
+          <h2>면접이 끝났어요</h2>
+          <p class="closing-intro">총 {{ history.length }}개 질문에 답했어요.</p>
           <div class="closing-copy">{{ closingMessage }}</div>
           <button type="button" class="feedback-open" @click="openFeedback">
-            AI 종합 피드백 확인하기 <span>↗</span>
+            AI 종합 피드백 보기 <span>↗</span>
           </button>
         </section>
 
@@ -817,10 +807,9 @@ onBeforeUnmount(() => {
         <section v-if="!completed" class="answer-panel">
           <div class="panel-head answer-heading">
             <div>
-              <span class="eyebrow">YOUR RESPONSE</span>
               <h2>나의 답변</h2>
             </div>
-            <span class="sub-label">{{ answerLength }} / 2000자</span>
+            <span class="sub-label">{{ answerLength.toLocaleString('ko-KR') }} / 2,000자</span>
           </div>
 
           <div class="input-methods">
@@ -851,7 +840,7 @@ onBeforeUnmount(() => {
               {{ speechMessage }}
             </span>
             <span v-else-if="!speechSupported" class="speech-status">
-              현재 브라우저는 음성 인식을 지원하지 않습니다.
+              이 브라우저는 음성 인식을 지원하지 않아요.
             </span>
           </div>
 
@@ -863,7 +852,7 @@ onBeforeUnmount(() => {
               maxlength="2000"
               :disabled="loading"
               :readonly="inputMode === 'voice'"
-              :placeholder="inputMode === 'keyboard' ? '면접 답변을 작성해 주세요...' : '마이크로 말하면 여기에 답변이 나타납니다...'"
+              :placeholder="inputMode === 'keyboard' ? '답변을 입력해 주세요' : '말하면 여기에 답변이 입력돼요'"
               aria-label="면접 답변"
               @input="errorMessage = ''"
             ></textarea>
@@ -874,7 +863,7 @@ onBeforeUnmount(() => {
                 class="submit-button"
                 :disabled="loading || isListening || micStarting || !answer.trim()"
               >
-                {{ loading ? '다음 질문 생성 중...' : questionNumber === totalQuestions ? '마지막 답변 제출' : '답변 제출 및 다음 질문' }} <span>↗</span>
+                {{ loading ? '다음 질문 준비 중' : questionNumber === totalQuestions ? '마지막 답변 제출' : '답변 제출 및 다음 질문' }} <span>↗</span>
               </button>
             </div>
             <p v-if="errorMessage" class="answer-error">{{ errorMessage }}</p>
@@ -888,14 +877,13 @@ onBeforeUnmount(() => {
       <section class="history-dialog" role="dialog" aria-modal="true" aria-label="면접 진행 기록">
         <div class="history-dialog-head">
           <div>
-            <span class="eyebrow">INTERVIEW HISTORY</span>
             <h2>면접 진행 기록 <small>{{ history.length }}개</small></h2>
           </div>
           <button type="button" class="history-close" aria-label="닫기" @click="historyOpened = false">✕</button>
         </div>
         <div class="history-list">
           <article v-for="item in history" :key="item.number" class="history-item">
-            <div class="history-number">QUESTION {{ String(item.number).padStart(2, '0') }} · {{ item.stage }}</div>
+            <div class="history-number">질문 {{ String(item.number).padStart(2, '0') }} · {{ item.stage }}</div>
             <strong>{{ item.question }}</strong>
             <p>{{ item.answer }}</p>
           </article>
@@ -947,14 +935,14 @@ onBeforeUnmount(() => {
 .eyebrow {
   display: block;
   color: #888;
-  font-size: 10px;
-  font-weight: 700;
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-bold);
   letter-spacing: 1.5px;
 }
 
 .header-title h1 {
   margin: 7px 0 0;
-  font-size: 23px;
+  font-size: var(--fs-3xl);
   letter-spacing: -1px;
 }
 
@@ -965,8 +953,8 @@ onBeforeUnmount(() => {
   gap: 9px;
   margin-bottom: 10px;
   color: #555;
-  font-size: 12px;
-  font-weight: 600;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
 }
 .header-settings span:not(.separator) {
   overflow: hidden;
@@ -974,12 +962,12 @@ onBeforeUnmount(() => {
   text-overflow: ellipsis;
 }
 .separator { color: #bbb; }
-.header-progress { display: flex; align-items: center; gap: 14px; font-size: 11px; color: #777; }
+.header-progress { display: flex; align-items: center; gap: 14px; font-size: var(--fs-xs); color: #777; }
 .header-progress > span { min-width: 65px; white-space: nowrap; }
-.header-progress strong { color: #222; font-size: 12px; white-space: nowrap; }
+.header-progress strong { color: #222; font-size: var(--fs-sm); white-space: nowrap; }
 .progress-track { height: 5px; flex: 1; min-width: 70px; border-radius: 10px; background: #ddd; overflow: hidden; }
 .progress-fill { height: 100%; background: #111; transition: width .25s ease; }
-.top-back { padding: 12px 16px; border: 1px solid #d8d8d8; border-radius: 6px; background: #fff; color: #333; font-size: 12px; font-weight: 600; cursor: pointer; }
+.top-back { padding: 12px 16px; border: 1px solid #d8d8d8; border-radius: 6px; background: #fff; color: #333; font-size: var(--fs-sm); font-weight: var(--fw-semibold); cursor: pointer; }
 .top-back:disabled { opacity: .4; cursor: not-allowed; }
 
 /* 영상과 문답을 한눈에 볼 수 있는 2열 레이아웃 */
@@ -1002,7 +990,7 @@ onBeforeUnmount(() => {
   color: #fff;
   overflow: hidden;
 }
-.stage-top, .stage-bottom { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex: 0 0 auto; color: #d6d6d6; font-size: 10px; font-weight: 700; letter-spacing: 1px; }
+.stage-top, .stage-bottom { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex: 0 0 auto; color: #d6d6d6; font-size: var(--fs-2xs); font-weight: var(--fw-bold); letter-spacing: 1px; }
 .stage-top > span:first-child { display: flex; align-items: center; gap: 8px; }
 .small-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #fff; }
 .stage-bottom { border-top: 1px solid #383838; padding: 12px 0; }
@@ -1013,10 +1001,10 @@ onBeforeUnmount(() => {
 .interview-stage :deep(.avatar-identity) { display: none !important; }
 .interview-stage :deep(.user-camera-panel) { color: #fff; }
 .interview-stage :deep(.avatar-status) { color: #ddd; }
-.history-trigger { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 42px; padding: 11px 14px; background: #242424; color: #eee; border: 1px solid #424242; border-radius: 5px; cursor: pointer; font-size: 12px; }
+.history-trigger { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 42px; padding: 11px 14px; background: #242424; color: #eee; border: 1px solid #424242; border-radius: 5px; cursor: pointer; font-size: var(--fs-sm); }
 .history-trigger:hover:not(:disabled) { background: #303030; }
 .history-trigger:disabled { opacity: .55; cursor: default; }
-.storage-warning { color: #ffaaaa; font-size: 11px; margin: 6px 0 0; }
+.storage-warning { color: #ffaaaa; font-size: var(--fs-xs); margin: 6px 0 0; }
 
 /* 오른쪽 질문 카드 상단을 왼쪽 검은 면접 세션 상단과 정확히 맞춤 */
 .conversation-workspace { display: flex; flex-direction: column; justify-content: flex-start; align-self: stretch; gap: 8px; min-width: 0; min-height: 0; margin: 0; padding: 0; overflow: hidden; }
@@ -1025,11 +1013,11 @@ onBeforeUnmount(() => {
 /* 질문이 한두 줄만 보이던 문제를 해결: 질문 카드의 세로 영역 확대 */
 .question-panel { box-sizing: border-box; display: flex; flex-direction: column; flex: 0 0 clamp(185px, 23vh, 230px); min-height: 0; padding: 16px 18px 12px; }
 .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex: 0 0 auto; }
-.sub-label { color: #888; font-size: 11px; white-space: nowrap; }
+.sub-label { color: #888; font-size: var(--fs-xs); white-space: nowrap; }
 /* 긴 질문은 카드 내부에서만 스크롤; 제출 버튼은 아래에서 항상 유지 */
 .question-copy { flex: 1 1 auto; min-height: 0; overflow-y: auto; margin-top: 10px; padding-right: 4px; }
-.question-copy p { margin: 0; color: #111; font-size: clamp(15px, 1.35vw, 19px); font-weight: 600; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
-.question-status { flex: 0 0 auto; margin: 5px 0 0; color: #888; font-size: 10px; }
+.question-copy p { margin: 0; color: #111; font-size: var(--fs-fluid-question); font-weight: var(--fw-semibold); line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
+.question-status { flex: 0 0 auto; margin: 5px 0 0; color: #888; font-size: var(--fs-2xs); }
 .voice-section { flex: 0 0 auto; min-height: 0; }
 /* 음성 제어 패널 높이를 압축하되 기능은 그대로 둠 */
 .voice-section :deep(.voice-panel) { margin: 0 !important; padding: 12px 18px !important; }
@@ -1043,43 +1031,43 @@ onBeforeUnmount(() => {
 .voice-section :deep(.voice-panel .voice-character) { display: none !important; }
 .answer-panel { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; overflow: hidden; padding: 12px 18px 12px; }
 .answer-heading { margin-bottom: 7px; }
-.answer-heading h2 { margin: 4px 0 0; font-size: 18px; }
+.answer-heading h2 { margin: 4px 0 0; font-size: var(--fs-xl); }
 .input-methods { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; flex: 0 0 auto; }
-.method-button { min-width: 0; min-height: 34px; padding: 7px 8px; background: #fff; border: 1px solid #ddd; border-radius: 5px; color: #333; font-size: 11px; font-weight: 600; cursor: pointer; }
+.method-button { min-width: 0; min-height: 34px; padding: 7px 8px; background: #fff; border: 1px solid #ddd; border-radius: 5px; color: #333; font-size: var(--fs-xs); font-weight: var(--fw-semibold); cursor: pointer; }
 .method-button.selected, .method-button.listening { background: #111; color: #fff; border-color: #111; }
 .method-button:disabled { opacity: .45; cursor: not-allowed; }
 /* 마이크 클릭 전후에도 같은 높이 사용: 제출 버튼 위치 유지 */
 .speech-slot { display: flex; align-items: center; flex: 0 0 21px; min-height: 21px; margin-top: 3px; overflow: hidden; }
-.speech-status { display: block; margin: 0; padding: 0; color: #666; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.speech-status { display: block; margin: 0; padding: 0; color: #666; font-size: var(--fs-xs); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .answer-form { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; margin-top: 5px; }
-.answer-form textarea { box-sizing: border-box; flex: 1 1 auto; min-height: 45px; width: 100%; resize: none; padding: 12px 14px; border: 1px solid #ddd; border-radius: 5px; background: #fafafa; font-family: inherit; font-size: 13px; line-height: 1.7; color: #111; outline: none; }
+.answer-form textarea { box-sizing: border-box; flex: 1 1 auto; min-height: 45px; width: 100%; resize: none; padding: 12px 14px; border: 1px solid #ddd; border-radius: 5px; background: #fafafa;font-size: var(--fs-md); line-height: 1.7; color: #111; outline: none; }
 .answer-form textarea:focus { border-color: #111; background: #fff; }
 .answer-form textarea:read-only { background: #f6f6f6; }
 .answer-actions { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex: 0 0 auto; margin-top: 6px; }
-.answer-actions > span { color: #999; font-size: 11px; }
-.submit-button, .feedback-open { display: flex; justify-content: space-between; align-items: center; gap: 15px; min-height: 36px; padding: 7px 14px; border: 0; border-radius: 5px; background: #111; color: #fff; font-size: 12px; font-weight: 700; cursor: pointer; }
+.answer-actions > span { color: #999; font-size: var(--fs-xs); }
+.submit-button, .feedback-open { display: flex; justify-content: space-between; align-items: center; gap: 15px; min-height: 36px; padding: 7px 14px; border: 0; border-radius: 5px; background: #111; color: #fff; font-size: var(--fs-sm); font-weight: var(--fw-bold); cursor: pointer; }
 .submit-button:disabled { opacity: .45; cursor: not-allowed; }
-.answer-error { margin: 7px 0 0; color: #b42318; font-size: 11px; }
+.answer-error { margin: 7px 0 0; color: #b42318; font-size: var(--fs-xs); }
 
 /* 마무리 화면도 별도의 페이지 스크롤 없이 오른쪽 칸에서 확인 */
 .closing-panel { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 13px; padding: 26px; }
-.closing-panel h2 { margin: 0; font-size: 24px; }
-.closing-intro { margin: 0; color: #888; font-size: 12px; }
-.closing-copy { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 18px; background: #f6f6f6; border-radius: 5px; color: #333; font-size: 14px; line-height: 1.9; white-space: pre-wrap; }
+.closing-panel h2 { margin: 0; font-size: var(--fs-3xl); }
+.closing-intro { margin: 0; color: #888; font-size: var(--fs-sm); }
+.closing-copy { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 18px; background: #f6f6f6; border-radius: 5px; color: #333; font-size: var(--fs-base); line-height: 1.9; white-space: pre-wrap; }
 .feedback-open { width: 100%; flex: 0 0 auto; }
 
 /* 기록 팝업: 면접 화면은 그대로 유지 */
 .history-overlay { position: fixed; inset: 0; z-index: 1100; display: flex; justify-content: center; align-items: center; padding: 24px; background: rgba(0,0,0,.65); }
 .history-dialog { display: flex; flex-direction: column; box-sizing: border-box; width: min(760px, 100%); max-height: min(700px, 88dvh); min-height: 0; padding: 25px; border-radius: 12px; background: #fff; box-shadow: 0 20px 60px rgba(0,0,0,.3); }
 .history-dialog-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex: 0 0 auto; padding-bottom: 15px; border-bottom: 1px solid #e5e5e5; }
-.history-dialog-head h2 { margin: 9px 0 0; font-size: 23px; }
-.history-dialog-head h2 small { color: #888; font-size: 12px; font-weight: 400; }
+.history-dialog-head h2 { margin: 9px 0 0; font-size: var(--fs-3xl); }
+.history-dialog-head h2 small { color: #888; font-size: var(--fs-sm); font-weight: var(--fw-regular); }
 .history-close { width: 38px; height: 38px; border: 1px solid #ddd; border-radius: 5px; background: #fff; cursor: pointer; }
 .history-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
 .history-item { padding: 18px 2px; border-bottom: 1px solid #eee; }
-.history-number { margin-bottom: 10px; color: #777; font-size: 10px; font-weight: 700; letter-spacing: 1px; }
-.history-item strong { display: block; font-size: 14px; line-height: 1.7; white-space: pre-wrap; }
-.history-item p { margin: 10px 0 0; padding: 13px 15px; border-radius: 5px; background: #f7f7f7; color: #444; font-size: 13px; line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; }
+.history-number { margin-bottom: 10px; color: #777; font-size: var(--fs-2xs); font-weight: var(--fw-bold); letter-spacing: 1px; }
+.history-item strong { display: block; font-size: var(--fs-base); line-height: 1.7; white-space: pre-wrap; }
+.history-item p { margin: 10px 0 0; padding: 13px 15px; border-radius: 5px; background: #f7f7f7; color: #444; font-size: var(--fs-md); line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; }
 
 /* 노트북 화면 높이가 작은 경우 자동 압축 */
 @media (max-height: 780px) and (min-width: 821px) {
@@ -1118,12 +1106,12 @@ onBeforeUnmount(() => {
 }
 
 @media (max-width: 520px) {
-  .header-settings { font-size: 10px; }
+  .header-settings { font-size: var(--fs-2xs); }
   .interview-stage { padding: 12px; }
   .avatar-scaler { zoom: .49; width: 204%; }
   .avatar-viewport { min-height: 235px; }
-  .stage-top, .stage-bottom { font-size: 8px; }
-  .method-button { font-size: 10px; }
+  .stage-top, .stage-bottom { font-size: var(--fs-2xs); }
+  .method-button { font-size: var(--fs-2xs); }
   .history-dialog { padding: 16px; }
 }
 

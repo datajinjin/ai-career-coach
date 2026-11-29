@@ -30,20 +30,18 @@ function scrollToServices() {
         <span class="brand-career">CAREER</span>
         <span class="brand-coach">COACH</span>
       </strong>
-      <span class="header-en">RESUME · INTERVIEW · FEEDBACK</span>
     </header>
 
     <main class="content">
       <!-- 2. 첫 화면: 사용자의 화면 높이에 맞춘 독립 히어로 섹션 -->
       <section class="hero" aria-labelledby="coach-hero-title">
         <div class="hero-copy">
-          <span class="eyebrow">YOUR CAREER STARTS HERE</span>
           <h1 id="coach-hero-title">
             자기소개서부터 실전 면접까지<br />하나의 흐름으로
           </h1>
           <p>
             나의 경험을 정리하고 자기소개서를 완성한 뒤<br class="wide-only" />
-            실제 면접처럼 연습하며 취업 준비를 이어가세요
+            실제 면접처럼 연습해 보세요
           </p>
         </div>
 
@@ -51,10 +49,9 @@ function scrollToServices() {
         <button
           type="button"
           class="scroll-cue"
-          aria-label="아래로 이동하여 자기소개서 코칭과 AI 가상면접 서비스를 확인하기"
+          aria-label="아래로 이동해 서비스 보기"
           @click="scrollToServices"
         >
-          <span class="scroll-cue-label">SCROLL TO EXPLORE</span>
           <svg class="scroll-arrow" viewBox="0 0 30 86" fill="none" aria-hidden="true">
             <path d="M15 2V81M3 69L15 81L27 69" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
           </svg>
@@ -66,10 +63,6 @@ function scrollToServices() {
         <div class="services-inner">
           <div class="service-grid">
             <article class="service-card">
-              <div class="card-head">
-                <span>01 / RESUME COACHING</span>
-                <small>{{ resumeReady ? '이용 가능' : '준비 중' }}</small>
-              </div>
               <div class="icon-box" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
@@ -78,7 +71,7 @@ function scrollToServices() {
               </div>
               <h2>자기소개서 코칭</h2>
               <p class="description">
-                기업·직무에 맞춰 자기소개서의 내용과 표현을 점검하고 개선 방향을 제안합니다.
+                기업·직무에 맞춰 자기소개서를 분석하고 첨삭해 드려요.
               </p>
               <ul>
                 <li>문항 의도 및 직무 적합성 분석</li>
@@ -92,7 +85,7 @@ function scrollToServices() {
                   :disabled="!resumeReady"
                   @click="emit('open-resume')"
                 >
-                  {{ resumeReady ? '자기소개서 코칭 시작' : '준비 중입니다' }}
+                  {{ resumeReady ? '자기소개서 분석' : '준비 중이에요' }}
                   <span aria-hidden="true">↗</span>
                 </button>
                 <button
@@ -101,14 +94,13 @@ function scrollToServices() {
                   :disabled="!resumeReady"
                   @click="emit('open-resume-edit')"
                 >
-                  {{ resumeReady ? 'AI 첨삭 받기' : '준비 중입니다' }}
+                  {{ resumeReady ? 'AI 첨삭 받기' : '준비 중이에요' }}
                   <span aria-hidden="true">↗</span>
                 </button>
               </div>
             </article>
 
             <article class="service-card dark">
-              <div class="card-head"><span>02 / AI INTERVIEW</span><small>이용 가능</small></div>
               <div class="icon-box" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
                   <rect x="2" y="5" width="15" height="14" rx="2" />
@@ -117,7 +109,7 @@ function scrollToServices() {
               </div>
               <h2>AI 가상면접</h2>
               <p class="description">
-                기업·직무에 맞춘 면접관과 실제처럼 대화하고 답변 및 자세 분석 결과를 확인합니다.
+                기업·직무에 맞춘 AI 면접관과 대화하고 답변·자세 피드백을 받아 보세요.
               </p>
               <ul>
                 <li>실전 면접 질문과 꼬리 질문</li>
@@ -131,15 +123,13 @@ function scrollToServices() {
           </div>
 
           <section class="roadmap" aria-label="취업 준비 흐름">
-            <span class="eyebrow">YOUR NEXT STEP</span>
             <h2>취업 준비가 하나로 이어집니다</h2>
             <div class="roadmap-steps">
               <span>01 자기소개서 입력</span><b aria-hidden="true">→</b>
               <span>02 AI 분석 및 첨삭</span><b aria-hidden="true">→</b>
               <span>03 자기소개서 기반 면접</span><b aria-hidden="true">→</b>
-              <span>04 통합 피드백</span>
+              <span>04 면접 피드백</span>
             </div>
-            <p>자기소개서를 점검하고, 실제 면접에서 경험을 설명하며 피드백까지 확인하세요.</p>
           </section>
         </div>
       </section>
@@ -159,7 +149,6 @@ function scrollToServices() {
   min-height: 100vh;
   background: #f8f8f8;
   color: #111;
-  font-family: inherit;
   overflow-x: clip;
 }
 .coach-home, .coach-home * { box-sizing: border-box; }
@@ -177,8 +166,8 @@ function scrollToServices() {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  font-size: clamp(17px, 1.4vw, 23px);
-  font-weight: 800;
+  font-size: var(--fs-fluid-logo);
+  font-weight: var(--fw-extrabold);
   letter-spacing: -.5px;
   white-space: nowrap;
 }
@@ -186,8 +175,8 @@ function scrollToServices() {
 .brand-career { color: #2b66c3; }
 .header-en, .eyebrow, .card-head {
   color: #969696;
-  font-size: 11px;
-  font-weight: 750;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
   letter-spacing: 1.8px;
 }
 .header-en { white-space: nowrap; }
@@ -211,8 +200,8 @@ function scrollToServices() {
 }
 .hero h1 {
   margin: 28px 0 40px;
-  font-size: clamp(38px, 5vw, 76px);
-  font-weight: 800;
+  font-size: var(--fs-fluid-hero);
+  font-weight: var(--fw-extrabold);
   line-height: 1.32;
   letter-spacing: -.055em;
   word-break: keep-all;
@@ -220,7 +209,7 @@ function scrollToServices() {
 .hero p {
   margin: 0;
   color: #777;
-  font-size: clamp(13px, 1.05vw, 18px);
+  font-size: var(--fs-fluid-lead);
   line-height: 2.05;
   word-break: keep-all;
 }
@@ -242,12 +231,11 @@ function scrollToServices() {
   background: transparent;
   color: #333;
   cursor: pointer;
-  font-family: inherit;
 }
 .scroll-cue-label {
   color: #888;
-  font-size: 10px;
-  font-weight: 750;
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-bold);
   letter-spacing: 2.2px;
   white-space: nowrap;
 }
@@ -285,8 +273,8 @@ function scrollToServices() {
   border: 1px solid #ddd;
   border-radius: 100px;
   color: #777;
-  font-size: 11px;
-  font-weight: 600;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
   letter-spacing: 0;
   white-space: nowrap;
 }
@@ -294,7 +282,7 @@ function scrollToServices() {
 .icon-box {
   width: 55px;
   height: 55px;
-  margin: 38px 0 22px;
+  margin: 0 0 22px;
   border-radius: 10px;
   background: #f2f2f2;
   display: grid;
@@ -302,12 +290,12 @@ function scrollToServices() {
 }
 .dark .icon-box { background: #333; }
 .icon-box svg { width: 29px; height: 29px; }
-.service-card h2 { margin: 0 0 16px; font-size: clamp(25px, 2vw, 34px); letter-spacing: -.8px; }
+.service-card h2 { margin: 0 0 16px; font-size: var(--fs-fluid-card); letter-spacing: -.8px; }
 .description {
   margin: 0;
   min-height: 64px;
   color: #777;
-  font-size: clamp(13px, .9vw, 15px);
+  font-size: var(--fs-fluid-md);
   line-height: 1.8;
   word-break: keep-all;
 }
@@ -318,7 +306,7 @@ function scrollToServices() {
   margin: 0;
   padding: 24px 0 31px 21px;
   color: #777;
-  font-size: clamp(12px, .85vw, 14px);
+  font-size: var(--fs-fluid-sm);
   line-height: 1.6;
 }
 .dark ul { color: #ccc; }
@@ -331,9 +319,8 @@ function scrollToServices() {
   align-items: center;
   margin-top: auto;
   border-radius: 7px;
-  font-size: 14px;
-  font-weight: 750;
-  font-family: inherit;
+  font-size: var(--fs-base);
+  font-weight: var(--fw-bold);
   cursor: pointer;
 }
 .action-group { display: grid; gap: 10px; margin-top: auto; }
@@ -346,10 +333,10 @@ function scrollToServices() {
 .action:focus-visible { outline: 3px solid #2b66c3; outline-offset: 3px; }
 
 .roadmap { padding: clamp(55px, 6vw, 90px) 0 25px; text-align: center; }
-.roadmap h2 { margin: 17px 0 32px; font-size: clamp(21px, 1.8vw, 29px); letter-spacing: -.7px; }
-.roadmap-steps { display: flex; justify-content: center; align-items: center; gap: clamp(8px, 2vw, 30px); font-size: 13px; }
+.roadmap h2 { margin: 17px 0 32px; font-size: var(--fs-fluid-section); letter-spacing: -.7px; }
+.roadmap-steps { display: flex; justify-content: center; align-items: center; gap: clamp(8px, 2vw, 30px); font-size: var(--fs-md); }
 .roadmap-steps b { color: #c1c1c1; }
-.roadmap p { margin: 26px 0 0; color: #999; font-size: 12px; }
+.roadmap p { margin: 26px 0 0; color: #999; font-size: var(--fs-sm); }
 .site-footer {
   padding: 24px clamp(22px, 4.3vw, 82px);
   border-top: 1px solid #e8e8e8;
@@ -358,7 +345,7 @@ function scrollToServices() {
   justify-content: space-between;
   gap: 15px;
   color: #999;
-  font-size: 11px;
+  font-size: var(--fs-xs);
 }
 @keyframes hero-appear { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
 
@@ -374,16 +361,16 @@ function scrollToServices() {
   .site-header { padding: 0 20px; }
   .header-en { display: none; }
   .hero { padding: 60px 20px 145px; }
-  .hero h1 { margin: 24px 0 25px; font-size: clamp(29px, 8vw, 43px); letter-spacing: -.045em; line-height: 1.4; }
-  .hero p { font-size: 13px; }
+  .hero h1 { margin: 24px 0 25px; font-size: var(--fs-fluid-hero-sm); letter-spacing: -.045em; line-height: 1.4; }
+  .hero p { font-size: var(--fs-md); }
   .wide-only { display: none; }
   .scroll-cue { bottom: 17px; }
   .scroll-arrow { height: 62px; }
   .services { padding: 26px 0 35px; }
   .service-grid { gap: 18px; }
   .service-card { min-height: 400px; padding: 28px 24px; }
-  .service-card h2 { font-size: 27px; }
-  .icon-box { margin: 27px 0 19px; }
+  .service-card h2 { font-size: var(--fs-4xl); }
+  .icon-box { margin: 0 0 19px; }
   .description { min-height: 0; }
   .service-card ul { padding-top: 21px; }
   .roadmap { padding: 64px 0 28px; }
@@ -392,7 +379,7 @@ function scrollToServices() {
 }
 @media (max-height: 690px) and (min-width: 601px) {
   .hero { padding-top: 20px; padding-bottom: 130px; }
-  .hero h1 { margin: 15px 0 24px; font-size: clamp(34px, 4.4vw, 60px); }
+  .hero h1 { margin: 15px 0 24px; font-size: var(--fs-fluid-hero-short); }
   .scroll-cue { bottom: 12px; }
   .scroll-arrow { height: 55px; }
 }

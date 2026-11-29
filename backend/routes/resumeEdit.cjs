@@ -162,7 +162,7 @@ router.post('/edit', async (req, res) => {
 
   if (rawAnswer.length > MAX_ANSWER) {
     return res.status(400).json({
-      error: `AI 첨삭은 답변 ${MAX_ANSWER.toLocaleString('ko-KR')}자까지 가능합니다.`
+      error: `AI 첨삭은 답변 ${MAX_ANSWER.toLocaleString('ko-KR')}자까지 가능해요.`
     })
   }
 
@@ -174,8 +174,9 @@ router.post('/edit', async (req, res) => {
 
   // API 키 확인
   if (!process.env.OPENAI_API_KEY) {
+    console.error('OPENAI_API_KEY가 설정되지 않았습니다.')
     return res.status(503).json({
-      error: '서버의 OPENAI_API_KEY 설정을 확인해 주세요.'
+      error: 'AI 서비스를 잠시 이용할 수 없어요. 잠시 후 다시 시도해 주세요.'
     })
   }
 
@@ -237,8 +238,8 @@ router.post('/edit', async (req, res) => {
 
       const message =
         upstream.status === 429
-          ? '요청이 많습니다. 잠시 후 다시 시도해 주세요.'
-          : 'AI 첨삭 서비스에 연결하지 못했습니다. 모델 또는 서버 설정을 확인해 주세요.'
+          ? '요청이 많아요. 잠시 후 다시 시도해 주세요.'
+          : 'AI 서비스를 잠시 이용할 수 없어요. 잠시 후 다시 시도해 주세요.'
 
       console.error(
         '[resume edit] upstream status:',
@@ -257,7 +258,7 @@ router.post('/edit', async (req, res) => {
     if (!text || data.status !== 'completed') {
       return res.status(502).json({
         error:
-          'AI 첨삭 결과가 완성되지 않았습니다. 다시 시도해 주세요.'
+          'AI 첨삭 결과를 완성하지 못했어요. 다시 시도해 주세요.'
       })
     }
 
@@ -274,7 +275,7 @@ router.post('/edit', async (req, res) => {
       revisedAnswer.length < 20
     ) {
       return res.status(502).json({
-        error: 'AI 첨삭 결과 형식을 확인할 수 없습니다.'
+        error: 'AI 첨삭 결과를 처리하지 못했어요. 다시 시도해 주세요.'
       })
     }
 
@@ -298,7 +299,7 @@ router.post('/edit', async (req, res) => {
     if (error?.name === 'AbortError') {
       return res.status(504).json({
         error:
-          'AI 첨삭 응답 시간이 초과되었습니다. 다시 시도해 주세요.'
+          'AI 첨삭 응답 시간이 초과됐어요. 다시 시도해 주세요.'
       })
     }
 
@@ -308,7 +309,7 @@ router.post('/edit', async (req, res) => {
     )
 
     return res.status(502).json({
-      error: 'AI 첨삭 중 오류가 발생했습니다.'
+      error: 'AI 첨삭 중 오류가 발생했어요. 다시 시도해 주세요.'
     })
 
   } finally {

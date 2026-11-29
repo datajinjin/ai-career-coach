@@ -151,7 +151,7 @@ async function startInterview(settings) {
       : await generateInterviewQuestion(settings)
 
     if (!result.question) {
-      throw new Error('AI 질문 생성에 실패했습니다')
+      throw new Error('AI 질문을 만들지 못했어요. 다시 시도해 주세요.')
     }
 
     question.value = result.question
@@ -199,7 +199,7 @@ async function startInterview(settings) {
     console.error('면접 시작 오류:', error)
 
     errorMessage.value =
-      error.message || '면접 시작에 실패했습니다'
+      error.message || '면접을 시작하지 못했어요. 다시 시도해 주세요.'
 
   } finally {
     loading.value = false
@@ -216,7 +216,7 @@ function resumeInterview() {
   if (!draft) {
     savedDraft.value = null
     errorMessage.value =
-      '저장된 면접을 찾을 수 없습니다'
+      '저장된 면접을 찾을 수 없어요.'
     return
   }
 
@@ -257,7 +257,7 @@ function clearSavedDraft() {
   if (loading.value) return
 
   const confirmed = window.confirm(
-    '저장된 면접 기록을 삭제하시겠습니까?'
+    '저장된 면접 기록을 삭제할까요?'
   )
 
   if (!confirmed) return
@@ -270,7 +270,7 @@ function clearSavedDraft() {
     errorMessage.value = ''
   } else {
     errorMessage.value =
-      '저장 기록을 삭제하지 못했습니다'
+      '저장 기록을 삭제하지 못했어요.'
   }
 }
 
@@ -304,7 +304,7 @@ function goBack() {
         class="logo career-brand"
         role="button"
         tabindex="0"
-        aria-label="AI CAREER COACH 면접 설정 화면으로 이동"
+        aria-label="면접 설정 화면으로 이동"
         @click="goBack"
         @keydown.enter="goBack"
         @keydown.space.prevent="goBack"
@@ -313,18 +313,13 @@ function goBack() {
         <span class="brand-career">CAREER</span>
         <span class="brand-coach">COACH</span>
       </div>
-
-      <div class="header-right career-tagline">
-        RESUME · INTERVIEW · FEEDBACK
-      </div>
     </header>
 
     <!-- 면접 설정 화면 -->
     <template v-if="screen === 'setup'">
       <section v-if="hasResumeContext" class="resume-mode-notice">
-        <span class="draft-eyebrow">RESUME-BASED INTERVIEW</span>
-        <h3>작성한 자기소개서를 참고하는 맞춤형 면접</h3>
-        <p>지원 기업과 직무가 자동 입력되었습니다. 면접관 성격을 선택하고 면접을 시작하세요. 기업·직무를 변경하면 일반 면접으로 진행됩니다.</p>
+        <h3>자기소개서를 참고하는 맞춤형 면접</h3>
+        <p>기업·직무가 자동으로 입력됐어요. 기업이나 직무를 바꾸면 일반 면접으로 진행돼요.</p>
       </section>
 
       <!-- 저장된 면접 알림 -->
@@ -334,38 +329,33 @@ function goBack() {
       >
         <div class="draft-heading">
           <div>
-            <span class="draft-eyebrow">
-              SAVED INTERVIEW
-            </span>
-
-            <h3>저장된 면접이 있습니다</h3>
+            <h3>저장된 면접이 있어요</h3>
           </div>
 
           <span class="draft-icon">↗</span>
         </div>
 
         <p class="draft-description">
-          이전에 시작한 면접의 설정과
-          첫 번째 질문을 다시 불러올 수 있습니다
+          이전에 진행하던 면접을 이어서 할 수 있어요.
         </p>
 
         <div class="draft-details">
           <div>
-            <span>COMPANY</span>
+            <span>지원 기업</span>
             <strong>
               {{ savedDraft.settings.company }}
             </strong>
           </div>
 
           <div>
-            <span>POSITION</span>
+            <span>지원 직무</span>
             <strong>
               {{ savedDraft.settings.position }}
             </strong>
           </div>
 
           <div>
-            <span>INTERVIEWER</span>
+            <span>면접관 성격</span>
             <strong>
               {{ savedDraft.settings.personality }}
             </strong>
@@ -423,8 +413,8 @@ function goBack() {
 
     <!-- 공통 푸터: 서비스명 통일 -->
     <footer class="footer">
-      <span>© 2026 AI CAREER COACH</span>
-      <span>RESUME · INTERVIEW · FEEDBACK</span>
+      <span>AI CAREER COACH</span>
+      <span>취업 준비를 위한 AI 연습 서비스</span>
     </footer>
 
   </div>
@@ -443,8 +433,8 @@ function goBack() {
   border: 1px solid #cfdff7;
   border-radius: 8px;
 }
-.resume-mode-notice h3 { margin: 8px 0; color: #183e74; font-size: 18px; }
-.resume-mode-notice p { margin: 0; color: #526987; font-size: 12px; line-height: 1.8; }
+.resume-mode-notice h3 { margin: 0 0 8px; color: #183e74; font-size: var(--fs-xl); }
+.resume-mode-notice p { margin: 0; color: #526987; font-size: var(--fs-sm); line-height: 1.8; }
 /* 홈 화면과 동일한 AI CAREER COACH 브랜드 */
 .header .career-brand {
   display: inline-flex;
@@ -452,8 +442,8 @@ function goBack() {
   gap: 4px;
   margin: 0;
   padding: 0;
-  font-size: 22px;
-  font-weight: 800;
+  font-size: var(--fs-2xl);
+  font-weight: var(--fw-extrabold);
   letter-spacing: -0.7px;
   line-height: 1.2;
   white-space: nowrap;
@@ -479,8 +469,8 @@ function goBack() {
   display: flex;
   align-items: center;
   color: #999999;
-  font-size: 10px;
-  font-weight: 700;
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-bold);
   letter-spacing: 1.5px;
   white-space: nowrap;
 }
@@ -507,27 +497,27 @@ function goBack() {
   display: block;
   margin-bottom: 9px;
   color: #888;
-  font-size: 10px;
-  font-weight: bold;
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-bold);
   letter-spacing: 2px;
 }
 
 .draft-heading h3 {
   margin: 0;
   color: #111;
-  font-size: 20px;
+  font-size: var(--fs-2xl);
   letter-spacing: -0.6px;
 }
 
 .draft-icon {
-  font-size: 24px;
+  font-size: var(--fs-3xl);
   color: #777;
 }
 
 .draft-description {
   margin: 15px 0 22px;
   color: #777;
-  font-size: 13px;
+  font-size: var(--fs-md);
   line-height: 1.8;
 }
 
@@ -549,13 +539,13 @@ function goBack() {
 
 .draft-details span {
   color: #888;
-  font-size: 10px;
-  font-weight: bold;
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-bold);
 }
 
 .draft-details strong {
   color: #222;
-  font-size: 13px;
+  font-size: var(--fs-md);
   overflow-wrap: anywhere;
 }
 
@@ -571,8 +561,8 @@ function goBack() {
   min-height: 44px;
   padding: 12px 17px;
   border-radius: 4px;
-  font-size: 12px;
-  font-weight: bold;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
   cursor: pointer;
 }
 
@@ -601,12 +591,12 @@ function goBack() {
 
 @media (max-width: 650px) {
   .header .career-brand {
-    font-size: 18px;
+    font-size: var(--fs-xl);
     gap: 3px;
   }
 
   .header .career-tagline {
-    font-size: 9px;
+    font-size: var(--fs-2xs);
     letter-spacing: 0.8px;
     white-space: normal;
     text-align: right;

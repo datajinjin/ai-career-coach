@@ -236,7 +236,7 @@ function saveSummary(force = false) {
     )
 
     errorMessage.value =
-      '자세 분석 결과를 저장하지 못했습니다. 브라우저 저장소 설정을 확인해 주세요.'
+      '자세 분석 결과를 저장하지 못했어요. 브라우저 저장 설정을 확인해 주세요.'
 
     return false
   }
@@ -253,7 +253,7 @@ function prepareSummary() {
     summary = null
 
     errorMessage.value =
-      '현재 면접 정보를 확인하지 못해 자세 기록을 저장할 수 없습니다.'
+      '면접 정보를 확인하지 못해 자세 기록을 저장할 수 없어요.'
 
     console.error(
       '자세 분석 기록 생성 실패: 면접 식별 정보 없음'
@@ -759,7 +759,7 @@ async function startAnalysis() {
 
   if (!faceDetector && !poseDetector) {
     showWarning(
-      '얼굴·어깨 분석 기능을 시작하지 못했습니다.'
+      '얼굴·어깨 분석을 시작하지 못했어요.'
     )
 
     console.error(
@@ -985,7 +985,7 @@ async function startCamera() {
           stopCamera()
 
           errorMessage.value =
-            '카메라 연결이 종료되었습니다.'
+            '카메라 연결이 끊겼어요.'
         }
       }
     }
@@ -994,7 +994,7 @@ async function startCamera() {
 
     if (!video) {
       throw new Error(
-        '카메라 화면을 찾을 수 없습니다.'
+        '카메라 화면을 찾을 수 없어요.'
       )
     }
 
@@ -1039,25 +1039,25 @@ async function startCamera() {
 
     const messages = {
       NotAllowedError:
-        '카메라 사용 권한이 거부되었습니다.',
+        '카메라 권한이 거부됐어요.',
 
       NotFoundError:
-        '연결된 카메라를 찾을 수 없습니다.',
+        '연결된 카메라를 찾을 수 없어요.',
 
       NotReadableError:
-        '카메라를 사용할 수 없습니다. 다른 프로그램에서 사용 중인지 확인해 주세요.',
+        '카메라를 쓸 수 없어요. 다른 프로그램에서 사용 중인지 확인해 주세요.',
 
       OverconstrainedError:
-        '카메라 영상 설정을 지원하지 않습니다.',
+        '이 카메라는 필요한 영상 설정을 지원하지 않아요.',
 
       SecurityError:
-        '보안 설정으로 카메라를 사용할 수 없습니다.'
+        '보안 설정 때문에 카메라를 쓸 수 없어요.'
     }
 
     errorMessage.value =
       messages[error.name] ||
       error.message ||
-      '카메라를 시작할 수 없습니다.'
+      '카메라를 시작하지 못했어요.'
 
   } finally {
     if (currentRequest === requestId) {
@@ -1143,7 +1143,7 @@ onBeforeUnmount(() => {
         <strong>
           {{ cameraStarting
             ? '카메라 연결 중'
-            : '카메라가 꺼져 있습니다'
+            : '카메라가 꺼져 있어요'
           }}
         </strong>
 
@@ -1152,16 +1152,12 @@ onBeforeUnmount(() => {
         </span>
       </div>
 
-      <div class="camera-overlay-label">
-        YOUR CAMERA
-      </div>
-
       <div
         v-if="cameraOn"
         class="live-indicator"
       >
         <span class="live-dot"></span>
-        LIVE
+        사용 중
       </div>
 
       <!-- 얼굴·어깨 자세 알림 -->
@@ -1203,7 +1199,7 @@ onBeforeUnmount(() => {
         :class="{ active: cameraOn }"
       >
         <span class="state-dot"></span>
-        {{ cameraOn ? 'ON' : 'OFF' }}
+        {{ cameraOn ? '켜짐' : '꺼짐' }}
       </div>
     </div>
 
@@ -1250,8 +1246,8 @@ onBeforeUnmount(() => {
       v-if="!cameraSupported"
       class="camera-error"
     >
-      이 브라우저에서는 카메라를 사용할 수 없습니다.
-      localhost 또는 HTTPS 환경인지 확인해 주세요.
+      이 브라우저에서는 카메라를 쓸 수 없어요.
+      최신 Chrome에서 다시 시도해 주세요.
     </p>
 
     <p
@@ -1346,12 +1342,12 @@ onBeforeUnmount(() => {
 
 .camera-placeholder strong {
   color: #e8e8e8;
-  font-size: 13px;
+  font-size: var(--fs-md);
 }
 
 .camera-placeholder span {
   color: #aaa;
-  font-size: 11px;
+  font-size: var(--fs-xs);
   line-height: 1.7;
 }
 
@@ -1369,8 +1365,8 @@ onBeforeUnmount(() => {
 
   border-radius: 3px;
 
-  font-size: 8px;
-  font-weight: bold;
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-bold);
   letter-spacing: 1px;
 }
 
@@ -1390,8 +1386,8 @@ onBeforeUnmount(() => {
 
   border-radius: 4px;
 
-  font-size: 9px;
-  font-weight: bold;
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-bold);
   letter-spacing: 1px;
 }
 
@@ -1436,8 +1432,8 @@ onBeforeUnmount(() => {
   box-shadow:
     0 6px 20px rgba(0,0,0,0.20);
 
-  font-size: 11px;
-  font-weight: 600;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
   line-height: 1.6;
 }
 
@@ -1474,8 +1470,8 @@ onBeforeUnmount(() => {
 }
 
 .camera-title strong {
-  font-size: 13px;
-  font-weight: 600;
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
 }
 
 .camera-state {
@@ -1484,8 +1480,8 @@ onBeforeUnmount(() => {
   gap: 6px;
 
   opacity: 0.8;
-  font-size: 10px;
-  font-weight: bold;
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-bold);
 }
 
 .state-dot {
@@ -1520,8 +1516,8 @@ onBeforeUnmount(() => {
   background: transparent;
   color: inherit;
 
-  font-size: 12px;
-  font-weight: 600;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
 
   cursor: pointer;
 
@@ -1553,7 +1549,7 @@ onBeforeUnmount(() => {
 
   opacity: 0.65;
 
-  font-size: 10px;
+  font-size: var(--fs-2xs);
   line-height: 1.7;
   text-align: center;
 }
@@ -1565,7 +1561,7 @@ onBeforeUnmount(() => {
   margin: 12px 0 0;
 
   color: #d85a5a;
-  font-size: 11px;
+  font-size: var(--fs-xs);
   line-height: 1.8;
   text-align: center;
 }

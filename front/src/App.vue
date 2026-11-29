@@ -102,7 +102,7 @@ function goToCoachHome() {
 
   <div v-else-if="currentPage === 'interview'" class="interview-container">
     <button type="button" class="coach-home-button" @click="goToCoachHome">
-      ← AI 취업 코치 홈
+      ← 홈
     </button>
     <InterviewFlow :resume-context="interviewResumeContext" />
   </div>
@@ -120,14 +120,14 @@ function goToCoachHome() {
   color: #fff;
   border: 1px solid #333;
   border-radius: 6px;
-  font-size: 12px;
-  font-weight: 600;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
   cursor: pointer;
   box-shadow: 0 4px 15px rgba(0,0,0,.15);
   transition: background .2s;
 }
 .coach-home-button:hover { background: #333; }
 @media (max-width: 760px) {
-  .coach-home-button { right: 12px; bottom: 12px; padding: 10px 13px; font-size: 11px; }
+  .coach-home-button { right: 12px; bottom: 12px; padding: 10px 13px; font-size: var(--fs-xs); }
 }
 </style>

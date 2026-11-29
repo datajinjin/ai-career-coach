@@ -22,29 +22,28 @@ const emit = defineEmits(['back', 'home'])
       <!-- 화면 제목 -->
       <header class="result-header">
         <div class="header-info">
-          <span class="eyebrow">INTERVIEW ANALYSIS REPORT</span>
           <h1>AI 면접 종합 결과</h1>
-          <p>면접 답변과 카메라·자세·표정 분석 결과를 한곳에서 확인하세요.</p>
+          <p>답변 피드백과 자세·표정 분석 결과예요.</p>
         </div>
       </header>
 
       <!-- 면접 정보 -->
       <section class="interview-info" aria-label="면접 기본 정보">
         <div class="info-item">
-          <span>COMPANY</span>
+          <span>지원 기업</span>
           <strong>{{ company }}</strong>
         </div>
         <div class="info-item">
-          <span>POSITION</span>
+          <span>지원 직무</span>
           <strong>{{ position }}</strong>
         </div>
         <div class="info-item">
-          <span>INTERVIEWER</span>
+          <span>면접관 성격</span>
           <strong>{{ personality }}</strong>
         </div>
         <div class="info-item">
-          <span>QUESTIONS</span>
-          <strong>{{ history.length }}개 완료</strong>
+          <span>답변 수</span>
+          <strong>{{ history.length }}개</strong>
         </div>
       </section>
 
@@ -81,15 +80,15 @@ const emit = defineEmits(['back', 'home'])
       <!-- 마지막: 모든 분석 섹션이 끝난 뒤에 두 개의 복귀 버튼 -->
       <footer class="result-footer">
         <div class="footer-info">
-          <strong>면접 분석이 완료되었습니다</strong>
-          <p>피드백을 참고하여 부족한 부분을 보완하고 다시 연습해 보세요.</p>
+          <strong>분석이 끝났어요</strong>
+          <p>피드백을 참고해 다시 연습해 보세요.</p>
         </div>
         <div class="footer-actions">
           <button type="button" class="outline-button" @click="emit('back')">
             면접 종료 화면으로
           </button>
           <button type="button" class="primary-button" @click="emit('home')">
-            처음 화면으로 돌아가기
+            처음 화면으로
           </button>
         </div>
       </footer>
@@ -130,15 +129,15 @@ const emit = defineEmits(['back', 'home'])
 .eyebrow {
   display: block;
   color: #888;
-  font-size: 10px;
-  font-weight: 700;
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-bold);
   letter-spacing: 2px;
 }
 
 .result-header h1 {
   margin: 12px 0;
-  font-size: 30px;
-  font-weight: 700;
+  font-size: var(--fs-4xl);
+  font-weight: var(--fw-bold);
   letter-spacing: -1px;
   color: #111;
 }
@@ -146,7 +145,7 @@ const emit = defineEmits(['back', 'home'])
 .result-header p {
   margin: 0;
   color: #777;
-  font-size: 13px;
+  font-size: var(--fs-md);
   line-height: 1.8;
 }
 
@@ -164,8 +163,8 @@ const emit = defineEmits(['back', 'home'])
 }
 
 .info-item { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.info-item span { color: #999; font-size: 10px; font-weight: 700; letter-spacing: 1px; }
-.info-item strong { color: #222; font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
+.info-item span { color: #999; font-size: var(--fs-2xs); font-weight: var(--fw-bold); letter-spacing: 1px; }
+.info-item strong { color: #222; font-size: var(--fs-md); font-weight: var(--fw-semibold); overflow-wrap: anywhere; }
 
 /* 답변 / 자세 / 표정 분석 모두 이 공통 블록의 크기와 간격 사용 */
 .report-section {
@@ -195,15 +194,15 @@ const emit = defineEmits(['back', 'home'])
   border-radius: 8px;
 }
 
-.footer-info strong { display: block; font-size: 15px; font-weight: 700; }
-.footer-info p { margin: 9px 0 0; color: #888; font-size: 12px; line-height: 1.8; }
+.footer-info strong { display: block; font-size: var(--fs-lg); font-weight: var(--fw-bold); }
+.footer-info p { margin: 9px 0 0; color: #888; font-size: var(--fs-sm); line-height: 1.8; }
 .footer-actions { display: flex; flex-shrink: 0; gap: 10px; }
 .footer-actions button {
   min-height: 44px;
   padding: 12px 17px;
   border-radius: 5px;
-  font-size: 12px;
-  font-weight: 600;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
   cursor: pointer;
 }
 .outline-button { background: #fff; border: 1px solid #ccc; color: #333; }
@@ -213,7 +212,7 @@ const emit = defineEmits(['back', 'home'])
 
 @media (max-width: 760px) {
   .result-container { padding: 24px 15px 45px; }
-  .result-header h1 { font-size: 25px; }
+  .result-header h1 { font-size: var(--fs-3xl); }
   .interview-info { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; padding: 22px; }
   .result-footer { flex-direction: column; align-items: stretch; padding: 24px; }
   .footer-actions { flex-direction: column; }
