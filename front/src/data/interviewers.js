@@ -1,10 +1,10 @@
-import male1 from '../assets/interviewers/male-1.png'
-import male2 from '../assets/interviewers/male-2.png'
-import male3 from '../assets/interviewers/male-3.png'
+import male1 from '../assets/interviewers/male-1.webp'
+import male2 from '../assets/interviewers/male-2.webp'
+import male3 from '../assets/interviewers/male-3.webp'
 
-import female1 from '../assets/interviewers/female-1.png'
-import female2 from '../assets/interviewers/female-2.png'
-import female3 from '../assets/interviewers/female-3.png'
+import female1 from '../assets/interviewers/female-1.webp'
+import female2 from '../assets/interviewers/female-2.webp'
+import female3 from '../assets/interviewers/female-3.webp'
 
 export const INTERVIEWERS = [
   {

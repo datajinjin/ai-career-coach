@@ -1,0 +1,19 @@
+# Cloudflare Pages 응답 헤더 (데모 전용 빌드에만 복사됩니다: npm run build:demo)
+# - CSP: 같은 출처 외의 연결 차단 (index.html의 CSP 메타 태그와 같은 정책 + 다른 사이트에 끼워 넣기 금지)
+# - 데모는 카메라·마이크를 쓰지 않으므로 브라우저 권한도 막습니다.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+
+# 파일 이름에 해시가 붙는 빌드 결과물은 오래 캐시합니다. (index.html은 캐시하지 않음)
+/js/*
+  Cache-Control: public, max-age=31536000, immutable
+/css/*
+  Cache-Control: public, max-age=31536000, immutable
+/img/*
+  Cache-Control: public, max-age=31536000, immutable
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
