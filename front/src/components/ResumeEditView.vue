@@ -6,6 +6,7 @@ import AppCard from './common/AppCard.vue'
 import AppButton from './common/AppButton.vue'
 import AppNotice from './common/AppNotice.vue'
 import { clearRevisionBackups, removeRevisionBackup } from '../services/resumeRevisionBackup.js'
+import { API_BASE_URL } from '../services/interviewApi.js'
 
 // 자기소개서 AI 첨삭 화면
 // ResumeCoachView(자기소개서 분석)와 같은 구조이며, 같은 브라우저 초안을 함께 사용합니다.
@@ -28,8 +29,8 @@ const notice = ref('')
 const noticeType = ref('success')
 const savedSnapshot = ref('')
 
-// 로컬 개발 서버의 AI 첨삭 API (백엔드 3000번 포트)
-const EDIT_API_URL = 'http://localhost:3000/api/resume/edit'
+// AI 첨삭 API (주소는 services/interviewApi.js의 API_BASE_URL)
+const EDIT_API_URL = `${API_BASE_URL}/api/resume/edit`
 const analysisLoading = ref(false)
 const analyzingEntryId = ref(null)
 let analysisController = null

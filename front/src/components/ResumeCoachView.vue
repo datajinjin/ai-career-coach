@@ -6,6 +6,7 @@ import AppCard from './common/AppCard.vue'
 import AppButton from './common/AppButton.vue'
 import AppNotice from './common/AppNotice.vue'
 import { clearRevisionBackups, removeRevisionBackup } from '../services/resumeRevisionBackup.js'
+import { API_BASE_URL } from '../services/interviewApi.js'
 
 // STEP 15-3-2: 문항별 자기소개서 AI 분석 연결
 // 초안 저장은 기존과 동일하게 브라우저에서만 수행합니다.
@@ -24,8 +25,8 @@ const notice = ref('')
 const noticeType = ref('success')
 const savedSnapshot = ref('')
 
-// 로컬 개발 서버의 AI 분석 API (백엔드 3000번 포트)
-const ANALYSIS_API_URL = 'http://localhost:3000/api/resume/analyze'
+// AI 분석 API (주소는 services/interviewApi.js의 API_BASE_URL)
+const ANALYSIS_API_URL = `${API_BASE_URL}/api/resume/analyze`
 const analysisLoading = ref(false)
 const analyzingEntryId = ref(null)
 let analysisController = null
