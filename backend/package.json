@@ -6,7 +6,8 @@
     "start": "node server.cjs",
     "smoke": "node scripts/smokeTest.cjs",
     "test": "node --test \"tests/*.test.cjs\" && node scripts/checkRubricSync.cjs",
-    "check:rubric": "node scripts/checkRubricSync.cjs"
+    "check:rubric": "node scripts/checkRubricSync.cjs",
+    "eval:consistency": "node scripts/evalConsistency.cjs"
   },
   "dependencies": {
     "cors": "^2.8.6",
