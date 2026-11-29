@@ -1,10 +1,11 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import AppHeader from './common/AppHeader.vue'
 import AppFooter from './common/AppFooter.vue'
 import AppCard from './common/AppCard.vue'
 import AppButton from './common/AppButton.vue'
 import AppNotice from './common/AppNotice.vue'
+import AppEmptyState from './common/AppEmptyState.vue'
 
 // AI 첨삭 완료 시 App.vue로부터 첨삭 결과를 전달받습니다.
 // ResumeAnalysisResultView(분석 결과)와 같은 구조입니다.
@@ -23,6 +24,77 @@ const editedEntry = computed(() =>
 )
 const editedIndex = computed(() => Math.max(1, entries.value.findIndex(item => item.id === editedEntry.value?.id) + 1))
 const lengthDiff = computed(() => (edit.value.revisedLength || 0) - (edit.value.originalLength || 0))
+
+// ===== 화면 표시용 정리 =====
+// 실제 AI 응답에 빈 항목이나 빠진 필드가 있어도 화면이 깨지지 않도록, 보여 주기 전에만 걸러 냅니다.
+const text = value => (typeof value === 'string' ? value.trim() : '')
+const list = value => (Array.isArray(value) ? value : [])
+const summary = computed(() => text(edit.value.summary))
+const revisedText = computed(() => (typeof edit.value.revisedAnswer === 'string' ? edit.value.revisedAnswer : ''))
+const hasRevision = computed(() => Boolean(revisedText.value.trim()))
+const changes = computed(() => list(edit.value.changes)
+  .filter(item => item && (text(item.original) || text(item.revised) || text(item.reason)))
+  .map(item => ({ original: text(item.original), revised: text(item.revised), reason: text(item.reason) })))
+const needsConfirmation = computed(() => list(edit.value.needsConfirmation).map(text).filter(Boolean))
+const hasLengths = computed(() => Number.isFinite(edit.value.originalLength) && Number.isFinite(edit.value.revisedLength))
+const metaItems = computed(() => [
+  text(props.result?.company),
+  text(props.result?.position),
+  `문항 ${String(editedIndex.value).padStart(2, '0')}`
+].filter(Boolean))
+
+// 본문에서 수정 내역의 문장을 찾아 번호와 함께 강조합니다. 찾지 못한 문장은 강조하지 않습니다.
+function segmentText(source, key) {
+  const value = typeof source === 'string' ? source : ''
+  const marks = []
+  changes.value.forEach((item, index) => {
+    const phrase = item[key]
+    if (!phrase || phrase.length < 4) return
+    const start = value.indexOf(phrase)
+    if (start < 0) return
+    const end = start + phrase.length
+    if (marks.some(mark => start < mark.end && end > mark.start)) return
+    marks.push({ start, end, number: index + 1 })
+  })
+  marks.sort((a, b) => a.start - b.start)
+  const segments = []
+  let cursor = 0
+  marks.forEach(mark => {
+    if (mark.start > cursor) segments.push({ text: value.slice(cursor, mark.start) })
+    segments.push({ text: value.slice(mark.start, mark.end), number: mark.number })
+    cursor = mark.end
+  })
+  if (cursor < value.length) segments.push({ text: value.slice(cursor) })
+  return segments
+}
+const originalSegments = computed(() => segmentText(editedEntry.value?.answer, 'original'))
+const revisedSegments = computed(() => segmentText(revisedText.value, 'revised'))
+const highlightCount = computed(() => revisedSegments.value.filter(item => item.number).length)
+
+// 좁은 화면(720px 미만)에서는 원본·첨삭본을 탭으로 하나씩 보여 줍니다.
+const NARROW_QUERY = '(max-width: 719px)'
+const isNarrow = ref(false)
+const compareTab = ref('revised')
+let narrowMedia = null
+const syncNarrow = () => { isNarrow.value = Boolean(narrowMedia?.matches) }
+onMounted(() => {
+  narrowMedia = window.matchMedia?.(NARROW_QUERY) || null
+  syncNarrow()
+  narrowMedia?.addEventListener?.('change', syncNarrow)
+})
+onBeforeUnmount(() => narrowMedia?.removeEventListener?.('change', syncNarrow))
+function onTabKeydown(event) {
+  if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
+  event.preventDefault()
+  compareTab.value = compareTab.value === 'revised' ? 'original' : 'revised'
+  document.getElementById(`compare-tab-${compareTab.value}`)?.focus()
+}
+
+// 수정 내역 접기·펼치기
+const CHANGES_OPEN = 3
+const changesExpanded = ref(false)
+const visibleChanges = computed(() => changes.value.slice(0, CHANGES_OPEN))
+const hiddenChanges = computed(() => changes.value.slice(CHANGES_OPEN))
 
 const notice = ref('')
 const noticeType = ref('success')
@@ -70,97 +142,179 @@ function applyRevision() {
 </script>
 
 <template>
-  <div class="edit-result-page">
+  <div class="result-page">
     <AppHeader show-home @home="emit('back')" />
 
     <main class="content">
-      <div class="headline">
-        <div>
-          <h1>AI 자기소개서 첨삭 결과</h1>
-          <p>사실은 그대로 두고 문장과 구성을 다듬었어요.</p>
-        </div>
-        <span class="result-pill">첨삭 완료</span>
-      </div>
+      <header class="page-head">
+        <p class="page-kicker">첨삭 완료</p>
+        <h1>AI 자기소개서 첨삭 결과</h1>
+        <ul v-if="metaItems.length" class="meta-list" aria-label="첨삭 대상">
+          <li v-for="item in metaItems" :key="item">{{ item }}</li>
+        </ul>
+      </header>
 
-      <section class="target-strip" aria-label="첨삭 대상">
-        <div>
-          <small>지원 기업</small>
-          <strong>{{ result.company }}</strong>
-        </div>
-        <div>
-          <small>지원 직무</small>
-          <strong>{{ result.position }}</strong>
-        </div>
-        <div>
-          <small>첨삭한 문항</small>
-          <strong>문항 {{ String(editedIndex).padStart(2, '0') }}</strong>
-        </div>
-        <div>
-          <small>글자 수</small>
-          <strong>
-            {{ (edit.originalLength || 0).toLocaleString('ko-KR') }}자 → {{ (edit.revisedLength || 0).toLocaleString('ko-KR') }}자
-            <span class="diff">({{ lengthDiff > 0 ? '+' : '' }}{{ lengthDiff.toLocaleString('ko-KR') }})</span>
-          </strong>
-        </div>
-      </section>
-
-      <p v-if="edit.charLimit && !edit.withinLimit" class="limit-warning" role="alert">
-        첨삭본이 글자 수 제한({{ edit.charLimit.toLocaleString('ko-KR') }}자)을 넘었어요. 제출 전에 분량을 직접 줄여 주세요.
+      <p v-if="edit.charLimit && edit.withinLimit === false" class="limit-warning" role="alert">
+        첨삭본이 글자 수 제한({{ Number(edit.charLimit).toLocaleString('ko-KR') }}자)을 넘었어요. 제출 전에 분량을 직접 줄여 주세요.
       </p>
 
-      <AppCard class="card">
-        <div class="section-title"><h2>첨삭 요약</h2></div>
-        <p class="summary">{{ edit.summary || '첨삭 내용을 확인할 수 없습니다.' }}</p>
-      </AppCard>
-
-      <AppCard v-if="editedEntry" class="card">
-        <div class="section-title"><h2>원본과 첨삭본 비교</h2></div>
-        <div class="original-question">{{ editedEntry.question }}</div>
-        <div class="compare-grid">
-          <article>
-            <span class="compare-label">원본</span>
-            <p class="answer-box original">{{ editedEntry.answer }}</p>
-          </article>
-          <article>
-            <span class="compare-label revised-label">첨삭본</span>
-            <p class="answer-box revised">{{ edit.revisedAnswer }}</p>
-          </article>
-        </div>
-        <div class="compare-actions">
-          <AppButton variant="secondary" @click="copyRevision">첨삭본 복사</AppButton>
-          <AppButton :disabled="applied" @click="applyRevision">
-            {{ applied ? '초안에 반영됨' : '초안에 반영하기' }}
+      <!-- 1. 핵심 요약과 다음 행동 -->
+      <AppCard class="summary-card" padding="lg" aria-labelledby="edit-summary-title">
+        <h2 id="edit-summary-title" class="card-title">첨삭 요약</h2>
+        <p class="lead">{{ summary || '첨삭 요약을 받지 못했어요. 아래 비교에서 바뀐 내용을 확인해 주세요.' }}</p>
+        <ul v-if="hasLengths || edit.charLimit" class="tally" aria-label="글자 수">
+          <li v-if="hasLengths" class="badge neutral">
+            {{ edit.originalLength.toLocaleString('ko-KR') }}자 → {{ edit.revisedLength.toLocaleString('ko-KR') }}자
+            ({{ lengthDiff > 0 ? '+' : '' }}{{ lengthDiff.toLocaleString('ko-KR') }}자)
+          </li>
+          <li v-if="edit.charLimit && edit.withinLimit !== false" class="badge good">{{ Number(edit.charLimit).toLocaleString('ko-KR') }}자 제한 이내</li>
+        </ul>
+        <div class="summary-actions">
+          <AppButton size="lg" :disabled="applied || !hasRevision" @click="applyRevision">
+            {{ applied ? '초안에 반영됨 ✓' : '초안에 반영하기' }}
           </AppButton>
+          <AppButton variant="secondary" size="lg" :disabled="!hasRevision" @click="copyRevision">첨삭본 복사</AppButton>
         </div>
         <AppNotice v-if="notice" class="notice" :tone="noticeType === 'error' ? 'error' : 'success'">{{ notice }}</AppNotice>
       </AppCard>
 
-      <AppCard v-if="edit.changes?.length" class="card">
-        <div class="section-title"><h2>주요 수정 내역</h2></div>
-        <div class="change-list">
-          <article v-for="(item, i) in edit.changes" :key="i" class="change">
-            <span class="change-number">{{ String(i + 1).padStart(2, '0') }}</span>
-            <p><strong>원문</strong>{{ item.original }}</p>
-            <p class="revised-line"><strong>수정</strong>{{ item.revised }}</p>
-            <p class="reason"><strong>이유</strong>{{ item.reason }}</p>
-          </article>
+      <!-- 2. 전/후 비교 -->
+      <AppCard v-if="editedEntry" class="section" aria-labelledby="edit-compare-title">
+        <div class="card-title-row">
+          <h2 id="edit-compare-title" class="card-title">원본과 첨삭본 비교</h2>
+          <span v-if="highlightCount" class="count">바뀐 문장 {{ highlightCount }}곳 표시</span>
         </div>
+        <p v-if="editedEntry.question" class="compare-question">{{ editedEntry.question }}</p>
+
+        <AppEmptyState
+          v-if="!hasRevision"
+          title="첨삭본을 받지 못했어요"
+          description="AI 응답에 수정본이 없었어요. 다시 첨삭해 보세요."
+        >
+          <template #actions>
+            <AppButton variant="secondary" @click="emit('edit-again')">다시 첨삭하기</AppButton>
+          </template>
+        </AppEmptyState>
+
+        <template v-else>
+          <div v-if="isNarrow" class="compare-tabs" role="tablist" aria-label="비교할 글 선택">
+            <button
+              id="compare-tab-revised"
+              type="button"
+              role="tab"
+              :aria-selected="compareTab === 'revised' ? 'true' : 'false'"
+              aria-controls="compare-panel-revised"
+              :tabindex="compareTab === 'revised' ? 0 : -1"
+              :class="['compare-tab', { active: compareTab === 'revised' }]"
+              @click="compareTab = 'revised'"
+              @keydown="onTabKeydown"
+            >첨삭본 (후)</button>
+            <button
+              id="compare-tab-original"
+              type="button"
+              role="tab"
+              :aria-selected="compareTab === 'original' ? 'true' : 'false'"
+              aria-controls="compare-panel-original"
+              :tabindex="compareTab === 'original' ? 0 : -1"
+              :class="['compare-tab', { active: compareTab === 'original' }]"
+              @click="compareTab = 'original'"
+              @keydown="onTabKeydown"
+            >원본 (전)</button>
+          </div>
+
+          <div class="compare-grid">
+            <section
+              v-show="!isNarrow || compareTab === 'original'"
+              id="compare-panel-original"
+              class="compare-panel original"
+              :role="isNarrow ? 'tabpanel' : undefined"
+              :aria-labelledby="isNarrow ? 'compare-tab-original' : undefined"
+              :aria-label="isNarrow ? undefined : '원본'"
+            >
+              <h3 v-if="!isNarrow" class="compare-label">원본 (전)</h3>
+              <p class="compare-text">
+                <template v-for="(part, i) in originalSegments" :key="'o' + i">
+                  <mark v-if="part.number" class="mark mark-before"><span class="visually-hidden">수정 {{ part.number }} 전: </span>{{ part.text }}<sup aria-hidden="true">{{ part.number }}</sup></mark>
+                  <template v-else>{{ part.text }}</template>
+                </template>
+              </p>
+            </section>
+            <section
+              v-show="!isNarrow || compareTab === 'revised'"
+              id="compare-panel-revised"
+              class="compare-panel revised"
+              :role="isNarrow ? 'tabpanel' : undefined"
+              :aria-labelledby="isNarrow ? 'compare-tab-revised' : undefined"
+              :aria-label="isNarrow ? undefined : '첨삭본'"
+            >
+              <h3 v-if="!isNarrow" class="compare-label">첨삭본 (후)</h3>
+              <p class="compare-text">
+                <template v-for="(part, i) in revisedSegments" :key="'r' + i">
+                  <mark v-if="part.number" class="mark mark-after"><span class="visually-hidden">수정 {{ part.number }}: </span>{{ part.text }}<sup aria-hidden="true">{{ part.number }}</sup></mark>
+                  <template v-else>{{ part.text }}</template>
+                </template>
+              </p>
+            </section>
+          </div>
+        </template>
       </AppCard>
 
-      <AppCard v-if="edit.needsConfirmation?.length" class="card">
-        <div class="section-title"><h2>직접 보완하면 좋은 내용</h2></div>
-        <ul class="plain-list"><li v-for="(item, i) in edit.needsConfirmation" :key="i">{{ item }}</li></ul>
+      <!-- 3. 수정 내역 (이유 우선) -->
+      <AppCard v-if="changes.length" class="section" aria-labelledby="edit-changes-title">
+        <div class="card-title-row">
+          <h2 id="edit-changes-title" class="card-title">주요 수정 내역</h2>
+          <span class="count">{{ changes.length }}개</span>
+        </div>
+        <ol class="item-list">
+          <li v-for="(item, i) in visibleChanges" :key="'v' + i" class="item">
+            <span class="item-number" aria-hidden="true">{{ i + 1 }}</span>
+            <div class="item-body">
+              <h3 class="item-title">{{ item.reason || '수정한 문장' }}</h3>
+              <p v-if="item.original" class="before"><span class="tag">전</span>{{ item.original }}</p>
+              <p v-if="item.revised" class="highlight after"><span class="tag">후</span>{{ item.revised }}</p>
+            </div>
+          </li>
+        </ol>
+        <template v-if="hiddenChanges.length">
+          <ol v-show="changesExpanded" id="edit-more-changes" class="item-list more" :start="CHANGES_OPEN + 1">
+            <li v-for="(item, i) in hiddenChanges" :key="'h' + i" class="item">
+              <span class="item-number" aria-hidden="true">{{ i + CHANGES_OPEN + 1 }}</span>
+              <div class="item-body">
+                <h3 class="item-title">{{ item.reason || '수정한 문장' }}</h3>
+                <p v-if="item.original" class="before"><span class="tag">전</span>{{ item.original }}</p>
+                <p v-if="item.revised" class="highlight after"><span class="tag">후</span>{{ item.revised }}</p>
+              </div>
+            </li>
+          </ol>
+          <button
+            type="button"
+            class="toggle"
+            aria-controls="edit-more-changes"
+            :aria-expanded="changesExpanded ? 'true' : 'false'"
+            @click="changesExpanded = !changesExpanded"
+          >
+            {{ changesExpanded ? '접기' : `수정 내역 ${hiddenChanges.length}개 더 보기` }}
+            <span class="toggle-icon" aria-hidden="true">{{ changesExpanded ? '−' : '+' }}</span>
+          </button>
+        </template>
+      </AppCard>
+
+      <!-- 4. 제출 전 확인 -->
+      <AppCard v-if="needsConfirmation.length" variant="muted" class="section confirm-card" aria-labelledby="edit-confirm-title">
+        <h2 id="edit-confirm-title" class="card-title small">제출 전 직접 보완해 주세요</h2>
+        <ul class="dot-list"><li v-for="(item, i) in needsConfirmation" :key="i">{{ item }}</li></ul>
         <p class="footnote">원본에 없는 경험이나 수치는 넣지 않았어요. 실제 내용으로 직접 채워 주세요.</p>
       </AppCard>
 
-      <section class="next-step">
+      <!-- 5. 다음 단계 -->
+      <section class="next-step" aria-labelledby="edit-next-title">
         <div>
-          <h2>첨삭본을 다듬고 점검해 보세요</h2>
+          <h2 id="edit-next-title">첨삭본을 다듬고 점검해 보세요</h2>
           <p>초안에 반영한 뒤 다시 첨삭하거나, 분석으로 항목별 평가와 예상 질문을 확인해 보세요.</p>
         </div>
-        <div class="buttons">
-          <AppButton variant="secondary" on-dark size="lg" @click="emit('edit-again')">← 다시 첨삭하기</AppButton>
+        <div class="next-actions">
           <AppButton size="lg" @click="emit('open-analysis')">자기소개서 분석하기 <template #trailing>↗</template></AppButton>
+          <AppButton variant="secondary" on-dark size="lg" @click="emit('edit-again')">다시 첨삭하기</AppButton>
         </div>
       </section>
       <p class="disclaimer">첨삭 결과는 참고용이며 실제 기업의 평가나 AI 작성 여부 판정이 아니에요. 제출 전에 사실과 맞는지 꼭 확인해 주세요.</p>
@@ -169,49 +323,4 @@ function applyRevision() {
   </div>
 </template>
 
-<style scoped>
-.edit-result-page { min-height: 100dvh; background: var(--color-bg); color: var(--color-text); }
-.content { width: min(1160px,calc(100% - 42px)); margin: 0 auto; padding: 46px 0 72px; }
-.headline { display: flex; justify-content: space-between; align-items: center; gap: 20px; margin-bottom: 23px; }
-.headline h1 { margin: 0 0 9px; font-size: var(--fs-fluid-title); letter-spacing: -1.1px; }
-.headline p { color: var(--color-text-muted); font-size: var(--fs-md); margin: 0; }
-.result-pill { background: var(--color-brand-subtle); color: var(--color-brand-hover); padding: 8px 12px; border-radius: var(--radius-pill); white-space: nowrap; font-size: var(--fs-xs); font-weight: var(--fw-bold); }
-.target-strip { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 14px; background: var(--color-surface-dark); color: var(--color-text-on-dark); border-radius: var(--radius-lg); padding: 25px 29px; margin-bottom: 18px; }
-.target-strip div { min-width: 0; display: flex; flex-direction: column; gap: 9px; }
-.target-strip small { color: var(--color-text-on-dark-muted); font-size: var(--fs-xs); }
-.target-strip strong { font-size: var(--fs-lg); overflow-wrap: anywhere; }
-.target-strip .diff { color: var(--color-brand-on-dark); font-size: var(--fs-sm); font-weight: var(--fw-semibold); }
-.limit-warning { background: var(--color-error-subtle); color: var(--color-error); border-radius: var(--radius-md); padding: 14px 18px; font-size: var(--fs-sm); font-weight: var(--fw-bold); margin: 0 0 17px; }
-.card { margin-bottom: 17px; }
-.section-title { margin-bottom: 18px; }
-.section-title h2 { font-size: var(--fs-xl); margin: 0; letter-spacing: -.5px; }
-.summary { color: var(--color-text-secondary); line-height: 1.9; font-size: var(--fs-base); white-space: pre-wrap; margin: 0; }
-.original-question { margin: 0 0 16px; font-size: var(--fs-base); font-weight: var(--fw-bold); line-height: 1.7; }
-.compare-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
-.compare-grid article { min-width: 0; }
-.compare-label { display: inline-block; font-size: var(--fs-xs); font-weight: var(--fw-bold); color: var(--color-text-muted); margin-bottom: 9px; }
-.compare-label.revised-label { color: var(--color-brand); }
-.answer-box { margin: 0; border-radius: var(--radius-md); padding: 19px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: var(--fs-md); line-height: 1.9; }
-.answer-box.original { background: var(--color-bg); color: var(--color-text-muted); }
-.answer-box.revised { background: var(--color-brand-subtle); color: var(--color-text); }
-.compare-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 16px; }
-.notice { margin-top: var(--space-3); text-align: right; }
-.change-list { display: grid; gap: 12px; }
-.change { border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 18px 20px; }
-.change-number { font-size: var(--fs-xs); font-weight: var(--fw-bold); color: var(--color-brand); }
-.change p { color: var(--color-text-secondary); font-size: var(--fs-md); line-height: 1.8; margin: 12px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
-.change p strong { display: inline-block; margin-right: 12px; color: var(--color-text); }
-.change .revised-line { background: var(--color-brand-subtle); border-radius: var(--radius-md); padding: 13px; }
-.change .reason { color: var(--color-text-muted); font-size: var(--fs-sm); }
-.plain-list { padding-left: 20px; margin: 0; color: var(--color-text-secondary); font-size: var(--fs-md); line-height: 1.9; }
-.plain-list li + li { margin-top: 9px; }
-.footnote { display: block; color: var(--color-text-muted); font-size: var(--fs-xs); line-height: 1.8; margin-top: 12px; }
-.next-step { background: var(--color-surface-dark); color: var(--color-text-on-dark); border-radius: var(--radius-lg); padding: 34px; margin-top: 15px; display: flex; justify-content: space-between; align-items: center; gap: 30px; }
-.next-eyebrow { color: var(--color-brand-on-dark); font-size: var(--fs-xs); letter-spacing: 1px; font-weight: var(--fw-bold); }
-.next-step h2 { font-size: var(--fs-3xl); letter-spacing: -.6px; margin: 0 0 12px; }
-.next-step p { color: var(--color-text-on-dark-muted); font-size: var(--fs-sm); line-height: 1.8; max-width: 580px; }
-.buttons { display: flex; flex-direction: column; gap: 10px; min-width: 238px; }
-.disclaimer { font-size: var(--fs-xs); line-height: 1.8; color: var(--color-text-muted); padding: 0 2px; margin-top: 18px; }
-@media(max-width:830px) { .target-strip { grid-template-columns: repeat(2,minmax(0,1fr)); } .compare-grid { grid-template-columns: 1fr; } .next-step { flex-direction: column; align-items: stretch; } .buttons { width: 100%; flex-direction: row; } .buttons > * { flex:1; } }
-@media(max-width:580px) { .content { width: calc(100% - 26px); padding-top: 26px; } .headline { align-items: flex-start; flex-direction: column; } .target-strip { grid-template-columns: 1fr; padding: 20px; } .compare-actions { flex-direction: column; } .notice { text-align: left; } .next-step { padding: 22px; } .buttons { flex-direction: column; } }
-</style>
+<style scoped src="../styles/result-page.css"></style>
