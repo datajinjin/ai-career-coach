@@ -1,4 +1,6 @@
 <script setup>
+import AppDemoTag from './common/AppDemoTag.vue'
+import { isDemoMode } from '../demo/demoMode.js'
 import { appLocalStorage } from '../services/appStorage.js'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import AppHeader from './common/AppHeader.vue'
@@ -8,6 +10,8 @@ import AppButton from './common/AppButton.vue'
 import AppNotice from './common/AppNotice.vue'
 import AppEmptyState from './common/AppEmptyState.vue'
 import { loadRevisionBackup, removeRevisionBackup, saveRevisionBackup } from '../services/resumeRevisionBackup.js'
+
+const demo = isDemoMode()
 
 // AI 첨삭 완료 시 App.vue로부터 첨삭 결과를 전달받습니다.
 // ResumeAnalysisResultView(분석 결과)와 같은 구조입니다.
@@ -218,6 +222,7 @@ function revertRevision() {
       <header class="page-head">
         <p class="page-kicker">첨삭 완료</p>
         <h1>AI 자기소개서 첨삭 결과</h1>
+        <AppDemoTag v-if="demo" />
         <ul v-if="metaItems.length" class="meta-list" aria-label="첨삭 대상">
           <li v-for="item in metaItems" :key="item">{{ item }}</li>
         </ul>

@@ -84,7 +84,51 @@ export function exitDemoMode() {
   runtimeDemo.value = false
 }
 
-// 앱 시작 시 한 번 호출합니다. 일반 빌드에서는 아무 일도 하지 않습니다.
+const DEMO_QUERY = 'demo'
+
+function urlHasDemoFlag() {
+  try {
+    return new URLSearchParams(window.location.search).get(DEMO_QUERY) === '1'
+  } catch {
+    return false
+  }
+}
+
+function urlWithDemoFlag(on) {
+  const url = new URL(window.location.href)
+  if (on) url.searchParams.set(DEMO_QUERY, '1')
+  else url.searchParams.delete(DEMO_QUERY)
+  url.hash = ''
+  return url.toString()
+}
+
+// 앱 시작 시 한 번 호출합니다.
+// - 데모 전용 빌드: 차단 장치 설치
+// - 일반 빌드: 주소에 ?demo=1 이 있을 때만 데모 모드로 시작 (없으면 아무 일도 하지 않음)
 export function initDemoMode() {
-  if (BUILD_DEMO) installFetchGuard()
+  if (BUILD_DEMO) {
+    installFetchGuard()
+    return
+  }
+  if (urlHasDemoFlag()) enterDemoMode()
+}
+
+// "데모로 체험하기": 데모 공간을 비우고 ?demo=1 로 다시 엽니다.
+// (새로 불러오므로 실행 중이던 카메라·음성 등도 모두 정리됩니다)
+export function startDemoSession() {
+  clearDemoStorage()
+  try {
+    // 다시 열린 뒤 자기소개서 분석 화면부터 시작하도록 표시 (데모 공간, 한 번만 사용)
+    window.sessionStorage.setItem(`${DEMO_STORAGE_PREFIX}landing`, 'resume')
+  } catch {
+    // 저장소를 쓸 수 없으면 홈에서 시작합니다.
+  }
+  window.location.assign(urlWithDemoFlag(true))
+}
+
+// "데모 종료": 데모 공간을 비우고 데모 표시 없이 다시 엽니다.
+// 데모 전용 빌드에서는 종료 대신 처음부터 다시 시작합니다.
+export function endDemoSession() {
+  clearDemoStorage()
+  window.location.assign(urlWithDemoFlag(false))
 }

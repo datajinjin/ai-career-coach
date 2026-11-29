@@ -1,0 +1,81 @@
+/*
+ * 데모 샘플 시나리오 형식 검사
+ *
+ * 샘플이 서버 응답 형식과 화면 쪽 검증 규칙을 지키는지 확인합니다.
+ * (테스트에서 사용합니다. 앱 실행 중에는 쓰지 않습니다)
+ * 오류 메시지 배열을 돌려주며, 빈 배열이면 통과입니다.
+ */
+const ASSESSMENTS = ['좋음', '보통', '보완 필요']
+const isText = (value, max) => typeof value === 'string' && value.trim().length > 0 && value.length <= max
+
+export function validateScenario(scenario) {
+  const errors = []
+  const check = (condition, message) => { if (!condition) errors.push(message) }
+
+  check(scenario?.schemaVersion === 1, 'schemaVersion은 1이어야 해요')
+  check(['handwritten', 'captured'].includes(scenario?.meta?.source), 'meta.source는 handwritten 또는 captured')
+  check(isText(scenario?.target?.company, 100) && isText(scenario?.target?.position, 100), 'target.company·position')
+
+  // 자기소개서
+  const entries = scenario?.resume?.entries || []
+  check(entries.length > 0, '자기소개서 문항이 있어야 해요')
+  entries.forEach(entry => {
+    check(isText(entry.question, 1500), `문항 ${entry.id}: 질문 길이`)
+    check(entry.answer.length >= 50 && entry.answer.length <= 5000, `문항 ${entry.id}: 답변은 50~5,000자 (첨삭 기준)`)
+
+    const analyze = scenario.resume.analyze?.[entry.id]
+    check(analyze?.success === true && analyze.analysis, `문항 ${entry.id}: analyze 응답`)
+    if (analyze?.analysis) {
+      const a = analyze.analysis
+      check(isText(a.summary, 5000), `문항 ${entry.id}: 분석 요약`)
+      check(Array.isArray(a.criteria) && a.criteria.length === 4, `문항 ${entry.id}: 평가 기준 4개`)
+      ;(a.criteria || []).forEach(c => check(ASSESSMENTS.includes(c.assessment), `문항 ${entry.id}: 기준 "${c.name}" 평가 값`))
+      ;(a.improvements || []).forEach(item => check(!item.original || entry.answer.includes(item.original), `문항 ${entry.id}: 개선점 인용이 원문에 없음 → "${item.original}"`))
+      check(Array.isArray(a.strengths) && Array.isArray(a.questionsToClarify) && Array.isArray(a.interviewQuestions), `문항 ${entry.id}: 분석 목록 형식`)
+    }
+
+    const edit = scenario.resume.edit?.[entry.id]
+    check(edit?.success === true && edit.edit, `문항 ${entry.id}: edit 응답`)
+    if (edit?.edit) {
+      const e = edit.edit
+      check(isText(e.revisedAnswer, 5000), `문항 ${entry.id}: 첨삭본`)
+      check(e.originalLength === entry.answer.length && e.revisedLength === e.revisedAnswer.length, `문항 ${entry.id}: 글자 수 값`)
+      ;(e.changes || []).forEach(change => {
+        check(entry.answer.includes(change.original), `문항 ${entry.id}: 수정 내역 원문 인용이 원문에 없음 → "${change.original}"`)
+        check(e.revisedAnswer.includes(change.revised), `문항 ${entry.id}: 수정 내역 수정문이 첨삭본에 없음 → "${change.revised}"`)
+      })
+    }
+  })
+
+  // 면접
+  const interview = scenario?.interview || {}
+  const turns = interview.turns || []
+  check(turns.length === interview.totalQuestions, '면접 질문 수가 totalQuestions와 같아야 해요')
+  turns.forEach((turn, index) => {
+    check(turn.number === index + 1, `질문 ${index + 1}: 번호 순서`)
+    check(isText(turn.question, 1000) && turn.question.trim().endsWith('?'), `질문 ${turn.number}: 질문은 1,000자 이내, 물음표로 끝남`)
+    check(isText(turn.stage, 80), `질문 ${turn.number}: 단계 이름`)
+    check(Array.isArray(turn.attempts) && turn.attempts.length >= 1, `질문 ${turn.number}: attempts`)
+    ;(turn.attempts || []).forEach((attempt, i) => {
+      check(attempt.attempt === i + 1, `질문 ${turn.number}: attempt 번호`)
+      check(isText(attempt.answer, 2000), `질문 ${turn.number}-${attempt.attempt}: 답변은 2,000자 이내`)
+      check('evaluation' in attempt, `질문 ${turn.number}-${attempt.attempt}: evaluation 자리`)
+    })
+  })
+  check(isText(interview.closingMessage, 1000) && !interview.closingMessage.includes('?'), '마무리 인사')
+
+  const feedback = interview.feedback?.feedback
+  check(interview.feedback?.success === true && feedback, 'feedback 응답')
+  if (feedback) {
+    check(isText(feedback.summary, 5000) && isText(feedback.jobFit, 5000), '피드백 summary·jobFit')
+    ;['strengths', 'improvements', 'practiceTips'].forEach(field => {
+      const items = feedback[field]
+      check(Array.isArray(items) && items.length > 0 && items.length <= 12 && items.every(item => isText(item, 2000)), `피드백 ${field}`)
+    })
+  }
+  check('evaluation' in interview && 'retry' in interview, 'evaluation·retry 자리')
+  check(interview.posture?.version === 1 && interview.posture.face && interview.posture.shoulders, '자세 요약 형식')
+  check(interview.expression?.version === 1 && Number.isInteger(interview.expression.sampledFrames), '표정 요약 형식')
+
+  return errors
+}

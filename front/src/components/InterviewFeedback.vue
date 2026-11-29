@@ -6,6 +6,7 @@ import AppButton from './common/AppButton.vue'
 import AppEmptyState from './common/AppEmptyState.vue'
 import AppCard from './common/AppCard.vue'
 import AppNotice from './common/AppNotice.vue'
+import { isDemoMode } from '../demo/demoMode.js'
 
 import {
   loadInterviewFeedback,
@@ -179,6 +180,8 @@ function downloadReport() {
     }
 
     // 기본 정보
+    // 데모 모드에서만 첫 줄에 데모 표시를 덧붙입니다. (일반 모드의 파일 내용은 그대로)
+    if (isDemoMode()) addLine('[데모 샘플 — 가상의 지원자이며 실제 면접 결과가 아닙니다]')
     addLine('AI 취업 코치 (AI CAREER COACH)')
     addLine('AI 면접 종합 분석 리포트')
     addLine('')
@@ -277,7 +280,9 @@ function downloadReport() {
     ].join('')
 
     const filename =
-      `AI취업코치_면접리포트_${safeCompany}_${date}.txt`
+      isDemoMode()
+        ? `AI취업코치_면접리포트_데모_${safeCompany}_${date}.txt`
+        : `AI취업코치_면접리포트_${safeCompany}_${date}.txt`
 
     // 다운로드
     const link = document.createElement('a')

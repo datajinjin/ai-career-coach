@@ -1,11 +1,15 @@
 
 <script setup>
+import { isDemoMode } from '../demo/demoMode.js'
 import { appLocalStorage, appSessionStorage } from '../services/appStorage.js'
 import {
   ref,
   onMounted,
   onBeforeUnmount
 } from 'vue'
+
+// 데모 모드에서는 카메라를 켜지 않습니다. (MediaPipe도 불러오지 않음)
+const demo = isDemoMode()
 
 import {
   FilesetResolver,
@@ -1072,6 +1076,7 @@ async function startCamera() {
 // ==========================================
 
 function toggleCamera() {
+  if (demo) return
   if (
     cameraOn.value ||
     cameraStarting.value
@@ -1208,7 +1213,7 @@ onBeforeUnmount(() => {
       type="button"
       class="camera-button"
       :class="{ enabled: cameraOn }"
-      :disabled="!cameraSupported"
+      :disabled="!cameraSupported || demo"
       :aria-pressed="cameraOn"
       @click="toggleCamera"
     >
@@ -1244,7 +1249,14 @@ onBeforeUnmount(() => {
     </button>
 
     <p
-      v-if="!cameraSupported"
+      v-if="demo"
+      class="camera-demo-note"
+    >
+      데모에서는 카메라를 쓰지 않아요. 리포트에서 샘플 자세·표정 지표를 볼 수 있어요.
+    </p>
+
+    <p
+      v-else-if="!cameraSupported"
       class="camera-error"
     >
       이 브라우저에서는 카메라를 쓸 수 없어요.
@@ -1551,6 +1563,16 @@ onBeforeUnmount(() => {
   font-size: var(--fs-2xs);
   line-height: 1.7;
   text-align: center;
+}
+
+.camera-demo-note {
+  width: 290px;
+  max-width: 100%;
+  margin: 12px 0 0;
+  color: var(--color-text-on-dark-muted);
+  font-size: var(--fs-xs);
+  line-height: 1.6;
+  word-break: keep-all;
 }
 
 .camera-error {
