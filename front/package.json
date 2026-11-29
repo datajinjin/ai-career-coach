@@ -5,7 +5,8 @@
   "scripts": {
     "serve": "vue-cli-service serve",
     "build": "vue-cli-service build",
-    "build:demo": "vue-cli-service build --mode demo --dest dist-demo && node scripts/copyDemoHeaders.cjs"
+    "build:demo": "vue-cli-service build --mode demo --dest dist-demo && node scripts/copyDemoHeaders.cjs",
+    "test": "node --test \"tests/*.test.mjs\""
   },
   "dependencies": {
     "@mediapipe/tasks-vision": "^1.2.3",
