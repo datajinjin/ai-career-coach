@@ -1,4 +1,6 @@
 <script setup>
+import { appLocalStorage } from '../services/appStorage.js'
+import { apiFetch } from '../services/apiFetch.js'
 import { computed, nextTick, onMounted, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import AppHeader from './common/AppHeader.vue'
 import AppFooter from './common/AppFooter.vue'
@@ -215,7 +217,7 @@ function saveDraft() {
   try {
     const savedAt = new Date().toISOString()
     const payload = { version: 1, ...draftData.value, savedAt }
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(payload))
+    appLocalStorage().setItem(STORAGE_KEY, JSON.stringify(payload))
     lastSavedAt.value = savedAt
     savedSnapshot.value = JSON.stringify(draftData.value)
     setNotice('자기소개서 초안을 이 브라우저에 저장했어요.')
@@ -240,7 +242,7 @@ function resetDraft() {
   if (!window.confirm('작성 중인 내용과 이 브라우저에 저장된 초안을 모두 삭제할까요?')) return
   cancelAnalysis()
   try {
-    localStorage.removeItem(STORAGE_KEY)
+    appLocalStorage().removeItem(STORAGE_KEY)
     clearRevisionBackups()
   } catch (error) {
     console.error('자기소개서 삭제 오류:', error)
@@ -325,7 +327,7 @@ async function editCurrentEntry() {
   const timer = setTimeout(() => controller.abort(), 70000)
 
   try {
-    const response = await fetch(EDIT_API_URL, {
+    const response = await apiFetch(EDIT_API_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
@@ -391,7 +393,7 @@ onBeforeUnmount(() => {
 
 onMounted(() => {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY)
+    const raw = appLocalStorage().getItem(STORAGE_KEY)
     if (raw) {
       const saved = JSON.parse(raw)
       if (saved?.version === 1 && Array.isArray(saved.entries)) {

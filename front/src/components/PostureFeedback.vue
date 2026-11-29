@@ -1,5 +1,6 @@
 
 <script setup>
+import { appSessionStorage } from '../services/appStorage.js'
 import {
   ref,
   computed,
@@ -78,7 +79,7 @@ function loadPostureData() {
 
   try {
     const raw =
-      sessionStorage.getItem(POSTURE_KEY)
+      appSessionStorage().getItem(POSTURE_KEY)
 
     if (!raw) {
       dataMessage.value =

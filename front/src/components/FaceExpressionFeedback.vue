@@ -1,4 +1,5 @@
 <script setup>
+import { appSessionStorage } from '../services/appStorage.js'
 import { computed, onMounted, onBeforeUnmount } from 'vue'
 import AppEmptyState from './common/AppEmptyState.vue'
 
@@ -12,7 +13,7 @@ const STORAGE_KEY = 'interview_ai_expression_summary_v1'
 
 function storedSummary() {
   try {
-    const item = JSON.parse(sessionStorage.getItem(STORAGE_KEY) || 'null')
+    const item = JSON.parse(appSessionStorage().getItem(STORAGE_KEY) || 'null')
     if (item?.sessionId === props.sessionId) return item
   } catch (error) {
     console.warn('표정 피드백 읽기 실패:', error)

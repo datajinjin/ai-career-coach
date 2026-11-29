@@ -1,3 +1,4 @@
+import { apiFetch } from './apiFetch.js'
 
 // 백엔드 주소: front/.env 의 VUE_APP_API_BASE_URL, 없으면 로컬 개발 서버
 export const API_BASE_URL =
@@ -6,7 +7,7 @@ export const API_BASE_URL =
 // 공통 API 요청 함수
 export async function requestAPI(path, payload) {
   try {
-    const response = await fetch(
+    const response = await apiFetch(
       `${API_BASE_URL}${path}`,
       {
         method: 'POST',

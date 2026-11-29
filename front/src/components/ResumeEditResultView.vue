@@ -1,4 +1,5 @@
 <script setup>
+import { appLocalStorage } from '../services/appStorage.js'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import AppHeader from './common/AppHeader.vue'
 import AppFooter from './common/AppFooter.vue'
@@ -122,7 +123,7 @@ function applyRevision() {
   if (!window.confirm('저장된 초안의 이 문항 답변을 첨삭본으로 바꿀까요? 반영한 뒤 \'되돌리기\'로 원래 답변을 복구할 수 있어요.')) return
 
   try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null')
+    const saved = JSON.parse(appLocalStorage().getItem(STORAGE_KEY) || 'null')
     if (saved?.version !== 1 || !Array.isArray(saved.entries)) {
       throw new Error('저장된 초안이 없습니다.')
     }
@@ -132,7 +133,7 @@ function applyRevision() {
     }
     target.answer = edit.value.revisedAnswer
     saved.savedAt = new Date().toISOString()
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved))
+    appLocalStorage().setItem(STORAGE_KEY, JSON.stringify(saved))
     applied.value = true
     setNotice('초안에 첨삭본을 반영했어요. 자기소개서 분석이나 다시 첨삭하기에서 이어서 수정할 수 있어요.')
   } catch (error) {
@@ -184,7 +185,7 @@ function revertRevision() {
   if (!window.confirm('반영을 취소하고 원래 답변으로 되돌릴까요?')) return
 
   try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null')
+    const saved = JSON.parse(appLocalStorage().getItem(STORAGE_KEY) || 'null')
     if (saved?.version !== 1 || !Array.isArray(saved.entries)) {
       throw new Error('저장된 초안이 없습니다.')
     }
@@ -196,7 +197,7 @@ function revertRevision() {
     }
     target.answer = backup.originalAnswer
     saved.savedAt = new Date().toISOString()
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved))
+    appLocalStorage().setItem(STORAGE_KEY, JSON.stringify(saved))
     removeRevisionBackup(entry.id)
     backupAvailable.value = false
     applied.value = false

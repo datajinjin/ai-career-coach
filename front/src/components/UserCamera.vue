@@ -1,5 +1,6 @@
 
 <script setup>
+import { appLocalStorage, appSessionStorage } from '../services/appStorage.js'
 import {
   ref,
   onMounted,
@@ -74,7 +75,7 @@ function getInterviewIdentity() {
 
   // 1순위: 기존 면접관 선택 정보
   try {
-    const raw = localStorage.getItem(
+    const raw = appLocalStorage().getItem(
       AVATAR_KEY
     )
 
@@ -220,7 +221,7 @@ function saveSummary(force = false) {
         )
     }
 
-    sessionStorage.setItem(
+    appSessionStorage().setItem(
       POSTURE_KEY,
       JSON.stringify(summary)
     )
@@ -266,7 +267,7 @@ function prepareSummary() {
 
   try {
     const raw =
-      sessionStorage.getItem(POSTURE_KEY)
+      appSessionStorage().getItem(POSTURE_KEY)
 
     if (raw) {
       previous = JSON.parse(raw)

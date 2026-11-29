@@ -1,4 +1,5 @@
 <script setup>
+import { appSessionStorage } from '../services/appStorage.js'
 import { onMounted, onBeforeUnmount } from 'vue'
 
 // 독립 실행형 표정 추적기: 기존 UserCamera의 <video>를 읽기만 합니다.
@@ -38,7 +39,7 @@ function newSummary() {
 
 function recoverSummary() {
   try {
-    const saved = JSON.parse(sessionStorage.getItem(STORAGE_KEY) || 'null')
+    const saved = JSON.parse(appSessionStorage().getItem(STORAGE_KEY) || 'null')
     if (saved?.version === 1 && saved.sessionId === props.sessionId) {
       return {
         ...newSummary(),
@@ -57,7 +58,7 @@ let summary = newSummary()
 function saveSummary() {
   const copy = { ...summary }
   try {
-    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(copy))
+    appSessionStorage().setItem(STORAGE_KEY, JSON.stringify(copy))
   } catch (error) {
     console.warn('표정 데이터 저장 실패:', error)
   }

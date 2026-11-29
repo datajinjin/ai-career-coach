@@ -1,4 +1,5 @@
 <script setup>
+import { appLocalStorage } from '../services/appStorage.js'
 import { ref, computed, onMounted } from 'vue'
 
 import InterviewSetup from './InterviewSetup.vue'
@@ -44,10 +45,10 @@ const RESUME_INTERVIEW_STORAGE_KEY = 'ai_career_coach_interview_resume_context_v
 function rememberInterviewResume(context, settings, firstQuestion) {
   try {
     if (!context) {
-      localStorage.removeItem(RESUME_INTERVIEW_STORAGE_KEY)
+      appLocalStorage().removeItem(RESUME_INTERVIEW_STORAGE_KEY)
       return
     }
-    localStorage.setItem(RESUME_INTERVIEW_STORAGE_KEY, JSON.stringify({
+    appLocalStorage().setItem(RESUME_INTERVIEW_STORAGE_KEY, JSON.stringify({
       version: 1,
       company: settings.company,
       position: settings.position,
@@ -62,7 +63,7 @@ function rememberInterviewResume(context, settings, firstQuestion) {
 
 function restoreInterviewResume(settings, room) {
   try {
-    const raw = localStorage.getItem(RESUME_INTERVIEW_STORAGE_KEY)
+    const raw = appLocalStorage().getItem(RESUME_INTERVIEW_STORAGE_KEY)
     if (!raw) return null
     const saved = JSON.parse(raw)
     const originalQuestion = room.history?.[0]?.question || room.question
