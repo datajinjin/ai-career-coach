@@ -1,0 +1,88 @@
+{
+  "version": "rubric-2026.11-v1",
+  "updatedAt": "2026-11-29",
+  "status": "베타 기준(외부 검토 전)",
+  "purpose": "면접 연습용 기준입니다. 특정 기업의 실제 평가 기준이 아니며, 합격 가능성과 관계없습니다.",
+  "levels": [
+    { "label": "좋음", "points": 2 },
+    { "label": "보통", "points": 1 },
+    { "label": "보완 필요", "points": 0 },
+    { "label": "판단 보류", "points": null, "description": "근거로 인용할 문장이 없어 판정하지 않았어요. 총점에서 제외해요." },
+    { "label": "해당 없음", "points": null, "description": "이 질문의 성격에 맞지 않는 기준이에요. 총점에서 제외해요." }
+  ],
+  "criteria": [
+    {
+      "id": "relevance",
+      "name": "질문 적합성",
+      "description": "질문이 묻는 것에 직접 답하는지",
+      "anchors": {
+        "좋음": "첫 1~2문장에 질문에 대한 답이 있다",
+        "보통": "답은 있으나 뒤에 나오거나 일부만 답한다",
+        "보완 필요": "질문과 다른 이야기가 중심이다"
+      }
+    },
+    {
+      "id": "specificity",
+      "name": "구체성 (STAR)",
+      "description": "상황·과제·행동·결과가 드러나는지",
+      "anchors": {
+        "좋음": "상황·과제·행동·결과가 모두 드러난다",
+        "보통": "4요소 중 1~2개가 빠지거나 흐릿하다",
+        "보완 필요": "3개 이상 빠졌거나 일반론만 있다"
+      }
+    },
+    {
+      "id": "ownership",
+      "name": "본인 역할",
+      "description": "본인이 직접 한 행동이 구분되는지",
+      "anchors": {
+        "좋음": "\"제가 ~했다\"처럼 본인 행동이 구체적이다",
+        "보통": "팀 활동과 본인 행동이 섞여 구분이 어렵다",
+        "보완 필요": "본인 행동이 드러나지 않는다"
+      }
+    },
+    {
+      "id": "result",
+      "name": "근거·결과",
+      "description": "결과나 판단 근거를 확인할 수 있는 사실로 제시하는지",
+      "anchors": {
+        "좋음": "결과나 판단 근거를 확인 가능한 사실(수치, 변화, 산출물)로 제시한다",
+        "보통": "결과는 있으나 막연하다 (예: \"잘 마무리했다\")",
+        "보완 필요": "결과·근거가 없다"
+      }
+    },
+    {
+      "id": "jobFit",
+      "name": "직무 연결",
+      "description": "답변 내용이 지원 직무와 이어지는지",
+      "anchors": {
+        "좋음": "답변 내용이 지원 직무의 업무·역량과 구체적으로 이어진다",
+        "보통": "연결은 언급하지만 일반적이다",
+        "보완 필요": "직무와의 연결이 없다"
+      }
+    }
+  ],
+  "stageGroups": [
+    { "id": "icebreak", "name": "아이스브레이킹", "stages": ["아이스브레이킹"], "questionNumbers": [1], "excluded": true, "criteria": [], "note": "긴장을 푸는 질문이라 평가하지 않아요." },
+    { "id": "motivation", "name": "지원동기", "stages": ["지원동기", "지원동기 심화"], "questionNumbers": [2, 3], "criteria": ["relevance", "result", "jobFit"], "note": "근거·결과는 지원 이유의 근거를 봐요." },
+    { "id": "experience", "name": "개인 경험", "stages": ["개인 경험", "경험 심화 1", "경험 심화 2"], "questionNumbers": [4, 5, 6], "criteria": ["relevance", "specificity", "ownership", "result", "jobFit"], "note": "" },
+    { "id": "expertise", "name": "직무 전문성", "stages": ["직무 전문성", "전문성 심화 1", "전문성 심화 2"], "questionNumbers": [7, 8, 9], "criteria": ["relevance", "result", "jobFit"], "note": "논리와 판단 근거만 봐요. 기술 사실이 맞는지는 판정하지 않으니 직접 확인해 주세요." },
+    { "id": "collaboration", "name": "협업과 소통", "stages": ["협업과 소통"], "questionNumbers": [10], "criteria": ["relevance", "specificity", "ownership", "result", "jobFit"], "note": "" },
+    { "id": "situation", "name": "상황 대처", "stages": ["상황 대처"], "questionNumbers": [11], "criteria": ["relevance", "ownership", "result", "jobFit"], "note": "본인 역할은 무엇을 할지, 근거·결과는 판단 기준을 봐요." },
+    { "id": "goal", "name": "입사 후 목표", "stages": ["입사 후 목표"], "questionNumbers": [12], "criteria": ["relevance", "specificity", "jobFit"], "note": "" },
+    { "id": "closing", "name": "마지막 질문", "stages": ["마지막 질문"], "questionNumbers": [13], "criteria": ["relevance", "jobFit"], "note": "" }
+  ],
+  "scoreFormula": {
+    "question": "문항 점수 = 적용 기준 점수의 합 ÷ (판정된 기준 수 × 2)",
+    "total": "기준 충족도 = 판정된 모든 기준 점수의 합 ÷ (판정된 기준 수 × 2) × 100 (반올림)",
+    "excluded": "판단 보류·해당 없음은 분자와 분모에서 모두 빼요.",
+    "lowConfidence": "판단 보류가 30%를 넘으면 총점의 신뢰도가 낮다고 안내해요."
+  },
+  "limitations": [
+    "공개 자료의 일반 원칙을 바탕으로 이 서비스가 만든 연습용 기준이에요. 외부 전문가 검토 전인 베타 기준이에요.",
+    "같은 답변도 실행할 때마다 판정이 조금 달라질 수 있어요.",
+    "학교·지역·성별·나이·외모·가족 정보는 평가에 쓰지 않도록 지시해요.",
+    "목소리·표정·자세는 이 평가에 쓰지 않아요."
+  ],
+  "sources": []
+}
