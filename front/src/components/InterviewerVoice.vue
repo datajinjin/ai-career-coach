@@ -493,8 +493,10 @@ async function generateAudio(shouldPlay = true) {
     state.value = 'error'
     setSpeaking(false)
 
-    message.value =
-      error.message || '음성을 만들지 못했어요'
+    // 네트워크 오류(TypeError)는 브라우저 원문(영어) 대신 한국어로 안내합니다.
+    message.value = error instanceof TypeError
+      ? '면접관 음성을 불러오지 못했어요. 네트워크를 확인하거나 질문을 글로 확인해 주세요.'
+      : error.message || '음성을 만들지 못했어요'
 
     console.error('AI 면접관 음성 오류:', error)
 

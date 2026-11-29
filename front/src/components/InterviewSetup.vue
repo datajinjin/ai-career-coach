@@ -1,6 +1,5 @@
-
 <script setup>
-import { ref } from 'vue'
+import { nextTick, reactive, ref, watch } from 'vue'
 import AppButton from './common/AppButton.vue'
 import AppNotice from './common/AppNotice.vue'
 
@@ -27,20 +26,44 @@ const personality = ref(
   props.initialSettings.personality || '차분한 분석형'
 )
 
-const localError = ref('')
+// 면접관 성격 (값은 서버의 성격 이름과 같습니다. 설명은 서버 프롬프트의 성격 정의를 옮긴 것)
+const PERSONALITIES = [
+  { value: '차분한 분석형', description: '침착하고 논리적으로 근거를 차분히 확인해요' },
+  { value: '날카로운 검증형', description: '전문성과 근거를 엄격하게 살피되 예의를 지켜요' },
+  { value: '친절한 코칭형', description: '따뜻하고 편안한 말투로 경험을 끌어내요' }
+]
+
+// 입력 칸별 오류 (자기소개서 작성 화면과 같은 방식)
+const FIELD_IDS = { company: 'setup-company', position: 'setup-position' }
+const fieldErrors = reactive({ company: '', position: '' })
 
 function resetStatus() {
-  localError.value = ''
   emit('clear-error')
 }
 
+watch(company, () => { fieldErrors.company = ''; resetStatus() })
+watch(position, () => { fieldErrors.position = ''; resetStatus() })
+watch(personality, resetStatus)
+
+function focusFirstError() {
+  nextTick(() => {
+    const key = Object.keys(FIELD_IDS).find(name => fieldErrors[name])
+    const element = key && document.getElementById(FIELD_IDS[key])
+    if (!element) return
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches
+    element.scrollIntoView({ block: 'center', behavior: reducedMotion ? 'auto' : 'smooth' })
+    element.focus({ preventScroll: true })
+  })
+}
+
 function startInterview() {
-  if (!company.value.trim() || !position.value.trim()) {
-    localError.value = '지원 기업과 직무를 모두 입력해 주세요.'
+  // 검증 규칙은 기존과 같습니다: 지원 기업과 직무 모두 필수
+  fieldErrors.company = company.value.trim() ? '' : '지원 기업을 입력해 주세요.'
+  fieldErrors.position = position.value.trim() ? '' : '지원 직무를 입력해 주세요.'
+  if (fieldErrors.company || fieldErrors.position) {
+    focusFirstError()
     return
   }
-
-  localError.value = ''
 
   emit('start', {
     company: company.value.trim(),
@@ -54,66 +77,89 @@ function startInterview() {
   <main class="main">
 
     <!-- 왼쪽 서비스 소개 -->
-    <section class="intro">
-      <h1>
+    <section class="intro" aria-labelledby="setup-intro-title">
+      <h1 id="setup-intro-title">
         면접의 기준을<br>
         <em>새롭게</em>
       </h1>
 
       <p class="description">
-        기업과 직무에 맞춘 AI 면접관과<br>
-        실제처럼 대화하고 피드백을 받아 보세요.
+        기업과 직무에 맞춘 AI 면접관과 실제처럼 대화하고 피드백을 받아 보세요.
       </p>
 
-      <div class="features">
-        <span>01 — 맞춤형 질문</span>
-        <span>02 — AI 면접관</span>
-        <span>03 — 심층 피드백</span>
-      </div>
+      <ol class="features">
+        <li><span aria-hidden="true">1</span>맞춤형 질문</li>
+        <li><span aria-hidden="true">2</span>AI 면접관</li>
+        <li><span aria-hidden="true">3</span>심층 피드백</li>
+      </ol>
     </section>
 
     <!-- 오른쪽 면접 설정 카드 -->
-    <section class="panel">
+    <section class="panel" aria-labelledby="setup-panel-title">
+      <h2 id="setup-panel-title">면접을 준비해 볼까요?</h2>
+      <p class="panel-desc">지원할 기업과 직무를 입력해 주세요.</p>
 
-      <h2>면접을 준비해 볼까요?</h2>
-
-      <p class="panel-desc">
-        지원할 기업과 직무를 입력해 주세요.
-      </p>
-
-      <form @submit.prevent="startInterview">
-
-        <label>지원 기업</label>
-        <input
-          v-model="company"
-          type="text"
-          maxlength="100"
-          placeholder="예: 삼성전자"
-          @input="resetStatus"
-        />
-
-        <label>지원 직무</label>
-        <input
-          v-model="position"
-          type="text"
-          maxlength="100"
-          placeholder="예: 반도체 공정기술"
-          @input="resetStatus"
-        />
-
-        <label>면접관 성격</label>
-        <select
-          v-model="personality"
-          @change="resetStatus"
-        >
-          <option>차분한 분석형</option>
-          <option>날카로운 검증형</option>
-          <option>친절한 코칭형</option>
-        </select>
-
-        <div class="personality-hint">
-          성격에 따라 질문 방식과 말투가 달라져요.
+      <form novalidate @submit.prevent="startInterview">
+        <div class="field">
+          <label :for="FIELD_IDS.company" class="field-label">지원 기업 <span class="field-badge">필수</span></label>
+          <input
+            :id="FIELD_IDS.company"
+            v-model="company"
+            type="text"
+            maxlength="100"
+            placeholder="예: 삼성전자"
+            autocomplete="organization"
+            aria-required="true"
+            :aria-invalid="fieldErrors.company ? 'true' : undefined"
+            :aria-describedby="fieldErrors.company ? `${FIELD_IDS.company}-error` : undefined"
+          />
+          <p v-if="fieldErrors.company" :id="`${FIELD_IDS.company}-error`" class="field-error">{{ fieldErrors.company }}</p>
         </div>
+
+        <div class="field">
+          <label :for="FIELD_IDS.position" class="field-label">지원 직무 <span class="field-badge">필수</span></label>
+          <input
+            :id="FIELD_IDS.position"
+            v-model="position"
+            type="text"
+            maxlength="100"
+            placeholder="예: 반도체 공정기술"
+            aria-required="true"
+            :aria-invalid="fieldErrors.position ? 'true' : undefined"
+            :aria-describedby="fieldErrors.position ? `${FIELD_IDS.position}-error` : undefined"
+          />
+          <p v-if="fieldErrors.position" :id="`${FIELD_IDS.position}-error`" class="field-error">{{ fieldErrors.position }}</p>
+        </div>
+
+        <fieldset class="field personality" aria-describedby="setup-interviewer-note">
+          <legend class="field-label">면접관 성격</legend>
+          <div class="personality-options">
+            <label
+              v-for="option in PERSONALITIES"
+              :key="option.value"
+              :class="['personality-option', { selected: personality === option.value }]"
+            >
+              <input v-model="personality" type="radio" name="setup-personality" :value="option.value" />
+              <span class="option-text">
+                <strong>{{ option.value }}</strong>
+                <small>{{ option.description }}</small>
+              </span>
+            </label>
+          </div>
+          <p id="setup-interviewer-note" class="field-help">
+            면접관의 얼굴과 목소리(남·여)는 시작할 때 무작위로 정해져요. 이어서 하는 면접에서는 같은 면접관이 유지돼요.
+          </p>
+        </fieldset>
+
+        <section class="before-start" aria-labelledby="setup-before-start">
+          <h3 id="setup-before-start">시작 전에 확인해 주세요</h3>
+          <ul>
+            <li><strong>카메라(선택)</strong> 자세·표정 분석에만 쓰고, 영상은 저장하거나 전송하지 않아요.</li>
+            <li><strong>마이크(선택)</strong> 말한 답변을 글자로 바꿔요. Chrome에서는 Google 음성 인식 서버가 처리해요.</li>
+            <li><strong>답변 내용</strong> 질문과 피드백을 만들기 위해 OpenAI로 전송돼요.</li>
+          </ul>
+          <p>카메라·마이크 없이 키보드로도 진행할 수 있어요.</p>
+        </section>
 
         <AppButton
           type="submit"
@@ -130,141 +176,269 @@ function startInterview() {
         </AppButton>
 
         <AppNotice
-          v-if="localError || errorMessage"
+          v-if="errorMessage"
           tone="error"
           class="setup-error"
         >
-          {{ localError || errorMessage }}
+          {{ errorMessage }}
         </AppNotice>
 
       </form>
-
     </section>
   </main>
 </template>
 
 <style scoped>
-/* 면접 설정 화면 (기존 interview.css에서 이 화면에 쓰이던 규칙만 옮김) */
+/* 면접 설정 화면 — 값은 global.css의 토큰만 사용합니다. */
 .main {
   flex: 1;
-  max-width: 1400px;
-  width: 100%;
-  margin: auto;
-  padding: 90px 6%;
+  width: min(1200px, calc(100% - var(--space-12)));
+  margin: 0 auto;
+  padding: var(--space-12) 0 var(--space-16);
   display: grid;
-  grid-template-columns: 1.2fr 1fr;
-  align-items: center;
-  gap: 8%;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 480px);
+  align-items: start;
+  gap: var(--space-12);
 }
 
+/* 소개 */
+.intro { padding-top: var(--space-8); }
 .intro h1 {
-  font-size: var(--fs-fluid-hero-xl);
-  letter-spacing: -4px;
-  line-height: 1.15;
-  margin: 0 0 30px;
+  margin: 0 0 var(--space-5);
+  font-size: var(--fs-fluid-hero);
+  font-weight: var(--fw-extrabold);
+  letter-spacing: -.05em;
+  line-height: 1.2;
+  word-break: keep-all;
 }
-
 .intro h1 em {
   font-style: normal;
   color: var(--color-text-muted);
 }
-
 .description {
-  color: var(--color-text-muted);
-  font-size: var(--fs-lg);
-  line-height: 2;
+  max-width: 30em;
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--fs-fluid-lead);
+  line-height: 1.8;
+  word-break: keep-all;
 }
-
 .features {
   display: flex;
   flex-wrap: wrap;
-  gap: 20px;
-  margin-top: 55px;
+  gap: var(--space-3);
+  margin: var(--space-8) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.features li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3) var(--space-1) var(--space-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+}
+.features li span {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-circle);
+  background: var(--color-brand-subtle);
+  color: var(--color-brand);
   font-size: var(--fs-xs);
-  color: var(--color-text-muted);
+  font-weight: var(--fw-bold);
 }
 
+/* 설정 카드 */
 .panel {
-  background: var(--color-surface);
-  padding: 42px;
+  padding: var(--space-8);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
+  background: var(--color-surface);
   box-shadow: var(--shadow-md);
 }
-
 .panel h2 {
-  margin: 0 0 12px;
-  font-size: var(--fs-4xl);
-  letter-spacing: -1px;
+  margin: 0 0 var(--space-2);
+  font-size: var(--fs-3xl);
+  letter-spacing: -.8px;
 }
-
 .panel-desc {
   margin: 0;
+  color: var(--color-text-secondary);
   font-size: var(--fs-md);
-  color: var(--color-text-muted);
   line-height: 1.7;
 }
-
 form {
   display: flex;
   flex-direction: column;
-  margin-top: 32px;
+  gap: var(--space-5);
+  margin-top: var(--space-6);
 }
 
-label {
+/* 입력 칸 (자기소개서 작성 화면과 같은 규칙) */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.field-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0;
+  color: var(--color-text);
   font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+}
+.field-badge {
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-brand-subtle);
+  color: var(--color-brand-hover);
+  font-size: var(--fs-2xs);
   font-weight: var(--fw-bold);
-  margin-bottom: 10px;
+  line-height: 1.8;
+}
+input[type='text'] {
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--fs-md);
+  line-height: 1.8;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+input[type='text']:hover { border-color: var(--color-text-placeholder); }
+input[type='text']:focus {
+  outline: none;
+  border-color: var(--color-brand);
+  box-shadow: var(--focus-ring);
+}
+input[type='text']::placeholder { color: var(--color-text-placeholder); }
+input[aria-invalid='true'] { border-color: var(--color-error); }
+.field-error,
+.field-help {
+  margin: 0;
+  font-size: var(--fs-xs);
+  line-height: 1.7;
+}
+.field-error { color: var(--color-error); font-weight: var(--fw-semibold); }
+.field-help { color: var(--color-text-muted); word-break: keep-all; }
+
+/* 면접관 성격 */
+.personality-options {
+  display: grid;
+  gap: var(--space-2);
+}
+.personality-option {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  cursor: pointer;
+  transition: border-color .15s ease, background-color .15s ease;
+}
+.personality-option:hover { border-color: var(--color-text-placeholder); }
+.personality-option.selected {
+  border-color: var(--color-brand);
+  background: var(--color-brand-subtle);
+}
+.personality-option:focus-within { box-shadow: var(--focus-ring); }
+.personality-option input {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  margin: 3px 0 0;
+  accent-color: var(--color-brand);
+}
+.personality-option input:focus { outline: none; }
+.option-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.option-text strong { font-size: var(--fs-md); }
+.option-text small {
+  color: var(--color-text-secondary);
+  font-size: var(--fs-xs);
+  line-height: 1.6;
+  word-break: keep-all;
 }
 
-input,
-select {
-  width: 100%;
-  padding: 15px;
-  border: 1px solid var(--color-border);
-  background: var(--color-surface-muted);
+/* 시작 전 안내 */
+.before-start {
+  padding: var(--space-4);
   border-radius: var(--radius-md);
-  margin-bottom: 24px;
-  outline: none;
+  background: var(--color-surface-muted);
+}
+.before-start h3 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--fs-sm);
+}
+.before-start ul {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.before-start li,
+.before-start p {
+  color: var(--color-text-secondary);
+  font-size: var(--fs-xs);
+  line-height: 1.7;
+  word-break: keep-all;
+}
+.before-start li strong {
+  margin-right: var(--space-1);
   color: var(--color-text);
 }
-
-input:focus,
-select:focus {
-  border-color: var(--color-border-emphasis);
-}
-
-input::placeholder {
-  color: var(--color-text-placeholder);
-}
-
-.personality-hint {
-  font-size: var(--fs-xs);
-  color: var(--color-text-muted);
-  margin: -12px 0 25px;
-  line-height: 1.6;
-}
+.before-start p { margin: var(--space-2) 0 0; }
 
 .setup-error {
-  margin-top: var(--space-3);
-  padding: var(--space-4);
+  padding: var(--space-3) var(--space-4);
   background: var(--color-error-subtle);
   border-radius: var(--radius-md);
 }
 
-@media (max-width: 850px) {
+/* 태블릿·모바일: 소개를 위로 짧게, 폼을 바로 아래에 */
+@media (max-width: 900px) {
   .main {
-    grid-template-columns: 1fr;
-    padding: 60px 6%;
-    gap: 55px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+    padding-top: var(--space-8);
   }
+  .intro { padding-top: 0; }
+  .intro h1 { font-size: var(--fs-fluid-title); margin-bottom: var(--space-3); }
+  .intro h1 br { display: none; }
+  .intro h1 em { margin-left: .25em; }
+  .features { margin-top: var(--space-4); }
+}
 
-  .intro h1 {
-    letter-spacing: -2px;
-  }
+@media (max-width: 520px) {
+  .main { width: calc(100% - var(--space-6)); padding: var(--space-6) 0 var(--space-12); }
+  .panel { padding: var(--space-5); }
+  .features { display: none; }
+}
 
-  .panel {
-    padding: 28px;
-  }
+@media (prefers-reduced-motion: reduce) {
+  input[type='text'],
+  .personality-option { transition: none; }
 }
 </style>

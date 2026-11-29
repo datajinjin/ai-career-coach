@@ -26,6 +26,7 @@ import {
 const props = defineProps({
   resumeContext: { type: Object, default: null }
 })
+const emit = defineEmits(['home'])
 
 const company = ref(props.resumeContext?.company || '')
 const position = ref(props.resumeContext?.position || '')
@@ -302,7 +303,7 @@ function goBack() {
   <div class="app">
 
     <!-- AI 취업 코치 공통 헤더 (로고를 누르면 면접 설정 화면으로 이동) -->
-    <AppHeader brand-clickable brand-aria-label="면접 설정 화면으로 이동" @brand="goBack" />
+    <AppHeader brand-clickable brand-aria-label="면접 설정 화면으로 이동" show-home @brand="goBack" @home="emit('home')" />
 
     <!-- 면접 설정 화면 -->
     <template v-if="screen === 'setup'">
