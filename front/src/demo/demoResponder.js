@@ -5,7 +5,8 @@
  * 서버와 같은 경로·같은 형식의 응답(Response)을 샘플 시나리오로 만들어 돌려줍니다.
  * 사용자가 보낸 요청 본문은 어디에도 전송·저장하지 않으며, 응답을 고르는 데만 씁니다.
  */
-import { loadDemoScenario, seedDemoIndicators } from './demoData.js'
+import rubric from '../data/interviewRubric.json'
+import { buildDemoEvaluationItem, loadDemoScenario, seedDemoIndicators } from './demoData.js'
 
 // 로딩 상태가 보이도록 짧게 기다립니다.
 export const DEMO_RESPONSE_DELAY_MS = 450
@@ -120,10 +121,26 @@ export async function demoFetch(input, init = {}) {
     case '/api/interview/feedback':
       return json(200, interview.feedback)
 
-    case '/api/interview/evaluate':
-      return interview.evaluation
-        ? json(200, interview.evaluation)
-        : json(501, { success: false, message: NOT_IN_DEMO })
+    case '/api/interview/evaluate': {
+      // 요청한 답변과 같은 샘플 답변의 평가로 응답을 조립합니다. (1회차·2회차 모두 같은 방식)
+      const requested = Array.isArray(body.items) ? body.items : []
+      if (!requested.length) {
+        return json(400, { success: false, message: '평가할 답변이 올바르지 않아요.' })
+      }
+      const items = requested
+        .map(item => buildDemoEvaluationItem(scenario, rubric, item))
+        .sort((a, b) => a.number - b.number)
+      const quotes = items.reduce((sum, item) => sum + (item.criteria || []).reduce((n, c) => n + c.evidence.length, 0), 0)
+      return json(200, {
+        success: true,
+        evaluation: {
+          version: 1,
+          rubricVersion: rubric.version,
+          items,
+          meta: { quotesReturned: quotes, quotesVerified: quotes }
+        }
+      })
+    }
 
     case '/api/interview/retry':
       return interview.retry

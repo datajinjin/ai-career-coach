@@ -85,6 +85,8 @@ test('문항 검증: 적용되지 않는 기준은 해당 없음, 아이스브�
   const item = verifyItem({ number: 2, stage: '지원동기', answer: ANSWER }, raw)
   assert.equal(item.criteria.find(c => c.id === 'ownership').level, '해당 없음')
   assert.equal(item.star, null)
+  assert.equal(verifyItem({ number: 12, stage: '입사 후 목표', answer: ANSWER }, raw).star, null, '목표 질문은 STAR 점검 없음')
+  assert.notEqual(verifyItem({ number: 10, stage: '협업과 소통', answer: ANSWER }, raw).star, null)
   const ice = verifyItem({ number: 1, stage: '아이스브레이킹', answer: ANSWER }, raw)
   assert.equal(ice.excluded, true)
   assert.equal(ice.criteria.length, 0)

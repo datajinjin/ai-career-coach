@@ -103,7 +103,7 @@ ${rubricText()}
 3. evidence에는 그 답변에서 글자 그대로 복사한 구절을 1~2개 넣는다(5~80자). 요약하거나 고쳐 쓰지 않는다.
 4. 좋음·보통인데 그대로 인용할 구절이 없으면 level을 판단 보류로 한다.
 5. 보완 필요가 '빠진 내용' 때문이면 missing에 빠진 요소를 짧게 적는다(예: 결과, 본인 행동, 수치 근거).
-6. star는 상황(situation)·과제(task)·행동(action)·결과(result) 각각의 상태(있음·부족·없음)와 근거 구절을 적는다. 근거가 없으면 evidence는 빈 문자열로 둔다.
+6. star는 상황(situation)·과제(task)·행동(action)·결과(result) 각각의 상태(있음·부족·없음)와 근거 구절을 적는다. 근거가 없으면 evidence는 빈 문자열로 둔다. starApplies가 false인 답변은 모두 없음과 빈 문자열로 둔다.
 7. reason은 판정 이유를 존댓말 한 문장(50자 안팎)으로, nextStep은 좋음이 아닐 때 한 단계 올리기 위한 행동을 한 문장으로 쓴다. 좋음이면 nextStep은 빈 문자열이다.
 8. oneFix는 이 답변에서 가장 먼저 고칠 한 가지를 한 문장으로 쓴다.
 9. rewriteTemplate은 고쳐 말해 보기 예시다. 답변에 없는 사실(수치, 기간, 성과, 기관명 등)은 절대 지어내지 말고 [직접 한 일], [확인한 변화]처럼 대괄호 빈칸으로 남긴다. 150자 이내.
@@ -142,12 +142,12 @@ function chunk(list, size) {
 
 // 원문 인용 검증 전후 인용 수를 셉니다. (지어낸 인용 비율 측정용)
 // (적용 기준의 인용과, STAR가 적용되는 문항의 STAR 인용만 셉니다)
-function countQuotes(rawItem, applicable) {
+function countQuotes(rawItem, applicable, starApplies) {
   let count = 0
   for (const criterion of rawItem?.criteria || []) {
     if (applicable.includes(criterion?.id)) count += (criterion.evidence || []).filter(Boolean).slice(0, 2).length
   }
-  if (applicable.includes('specificity')) {
+  if (starApplies) {
     for (const part of Object.values(rawItem?.star || {})) if (part?.evidence && part.state !== '없음') count += 1
   }
   return count
@@ -170,6 +170,7 @@ module.exports = function createInterviewEvaluateRouter({ openai, model }) {
         number: item.number,
         stage: item.stage || '',
         applicableCriteria: item.applicable,
+        starApplies: item.starApplies,
         question: item.question,
         answer: item.answer
       }))
@@ -217,8 +218,8 @@ module.exports = function createInterviewEvaluateRouter({ openai, model }) {
     const items = [...body.items]
       .sort((a, b) => a.number - b.number)
       .map(item => {
-        const { excluded, ids } = applicableCriteria(item.stage, item.number)
-        return { ...item, excluded, applicable: ids }
+        const { excluded, ids, starApplies } = applicableCriteria(item.stage, item.number)
+        return { ...item, excluded, applicable: ids, starApplies }
       })
 
     const output = new Map()
@@ -243,7 +244,7 @@ module.exports = function createInterviewEvaluateRouter({ openai, model }) {
             continue
           }
           const verified = verifyItem(item, raw)
-          meta.quotesReturned += countQuotes(raw, item.applicable)
+          meta.quotesReturned += countQuotes(raw, item.applicable, item.starApplies)
           meta.quotesVerified += countVerified(verified)
           output.set(item.number, verified)
         }

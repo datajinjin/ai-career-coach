@@ -8,7 +8,8 @@
 const ASSESSMENTS = ['좋음', '보통', '보완 필요']
 const isText = (value, max) => typeof value === 'string' && value.trim().length > 0 && value.length <= max
 
-export function validateScenario(scenario) {
+// rubric: front/src/data/interviewRubric.json (평가 샘플 검사에 사용)
+export function validateScenario(scenario, rubric = null) {
   const errors = []
   const check = (condition, message) => { if (!condition) errors.push(message) }
 
@@ -74,6 +75,42 @@ export function validateScenario(scenario) {
     })
   }
   check('evaluation' in interview && 'retry' in interview, 'evaluation·retry 자리')
+
+  // 루브릭 평가 샘플 (W3): 인용이 답변에 그대로 있는지, 기준 id·수준 값, 적용 기준을 지키는지
+  if (rubric) {
+    const ids = rubric.criteria.map(item => item.id)
+    const levels = ['좋음', '보통', '보완 필요', '판단 보류']
+    check(interview.evaluation?.rubricVersion === rubric.version, '평가 샘플의 루브릭 버전')
+    turns.forEach(turn => {
+      const group = rubric.stageGroups.find(g => g.stages.includes(turn.stage)) || rubric.stageGroups.find(g => g.questionNumbers.includes(turn.number))
+      ;(turn.attempts || []).forEach(attempt => {
+        const ev = attempt.evaluation
+        const label = `평가 ${turn.number}-${attempt.attempt}`
+        if (group?.excluded) {
+          check(ev === null, `${label}: 평가 제외 문항은 evaluation이 null`)
+          return
+        }
+        check(ev && Array.isArray(ev.criteria), `${label}: 평가 샘플이 있어야 해요`)
+        if (!ev) return
+        const applicable = group ? group.criteria : ids
+        check(applicable.every(id => ev.criteria.some(c => c.id === id)), `${label}: 적용 기준을 모두 평가`)
+        ev.criteria.forEach(c => {
+          check(ids.includes(c.id) && applicable.includes(c.id), `${label}: 기준 id ${c.id}`)
+          check(levels.includes(c.level), `${label}: ${c.id} 수준 값`)
+          ;(c.evidence || []).forEach(text => check(attempt.answer.includes(text), `${label}: ${c.id} 인용이 답변에 없음 → "${text}"`))
+          if (c.level === '좋음' || c.level === '보통') check((c.evidence || []).length > 0, `${label}: ${c.id} 좋음·보통은 인용 필요`)
+          if (c.level === '보완 필요') check((c.evidence || []).length > 0 || (c.missing || []).length > 0, `${label}: ${c.id} 보완 필요는 인용 또는 빠진 요소 필요`)
+        })
+        if (group?.starApplies) {
+          check(ev.star && ['situation', 'task', 'action', 'result'].every(k => ev.star[k]), `${label}: STAR 4요소`)
+          Object.values(ev.star || {}).forEach(part => { if (part?.evidence) check(attempt.answer.includes(part.evidence), `${label}: STAR 인용이 답변에 없음 → "${part.evidence}"`) })
+        } else {
+          check(ev.star === null, `${label}: STAR 비대상 문항은 star가 null`)
+        }
+        check(isText(ev.oneFix, 300) && isText(ev.rewriteTemplate, 300) && ev.rewriteTemplate.includes('['), `${label}: 먼저 고칠 점·빈칸 템플릿`)
+      })
+    })
+  }
   check(interview.posture?.version === 1 && interview.posture.face && interview.posture.shoulders, '자세 요약 형식')
   check(interview.expression?.version === 1 && Number.isInteger(interview.expression.sampledFrames), '표정 요약 형식')
 

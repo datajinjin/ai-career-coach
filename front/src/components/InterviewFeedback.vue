@@ -7,6 +7,7 @@ import AppEmptyState from './common/AppEmptyState.vue'
 import AppCard from './common/AppCard.vue'
 import AppNotice from './common/AppNotice.vue'
 import { isDemoMode } from '../demo/demoMode.js'
+import { evaluationReportLines, rubric } from '../services/interviewEvaluation.js'
 
 import {
   loadInterviewFeedback,
@@ -24,6 +25,11 @@ const props = defineProps({
   history: {
     type: Array,
     default: () => []
+  },
+  // 루브릭 평가 결과 (있으면 다운로드에 섹션 추가, 화면의 대표 강점·먼저 보완할 점은 평가 요약 카드가 대신 보여 줌)
+  evaluation: {
+    type: Object,
+    default: null
   }
 })
 
@@ -242,6 +248,12 @@ function downloadReport() {
       addLine('')
     })
 
+    // 문항별 루브릭 평가 (평가가 있을 때만)
+    if (props.evaluation) {
+      addSection(`07. 문항별 루브릭 평가 (${rubric.status})`)
+      evaluationReportLines(props.evaluation, props.history).forEach(line => addLine(line))
+    }
+
     // 안내
     addSection('안내 사항')
 
@@ -365,7 +377,7 @@ onMounted(() => {
 
       <template v-else-if="feedback">
         <p class="lead">{{ view.summary || '종합 평가를 받지 못했어요. 아래 세부 내용을 확인해 주세요.' }}</p>
-        <div v-if="view.strengths.length || view.improvements.length" class="highlights">
+        <div v-if="!evaluation && (view.strengths.length || view.improvements.length)" class="highlights">
           <div v-if="view.strengths.length" class="highlight good">
             <span class="highlight-label">대표 강점</span>
             <p>{{ view.strengths[0] }}</p>
