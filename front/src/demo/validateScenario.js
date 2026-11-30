@@ -75,6 +75,12 @@ export function validateScenario(scenario, rubric = null) {
     })
   }
   check('evaluation' in interview && 'retry' in interview, 'evaluation·retry 자리')
+  // 재도전(W4): 데모에서 재도전할 문항에는 2회차 샘플 답변과 평가가 있어야 해요
+  for (const number of interview.retry?.questions || []) {
+    const second = turns.find(turn => turn.number === number)?.attempts?.[1]
+    check(second && isText(second.answer, 2000), `재도전 ${number}번: 2회차 샘플 답변`)
+    check(!rubric || (second && second.evaluation), `재도전 ${number}번: 2회차 샘플 평가`)
+  }
 
   // 루브릭 평가 샘플 (W3): 인용이 답변에 그대로 있는지, 기준 id·수준 값, 적용 기준을 지키는지
   if (rubric) {

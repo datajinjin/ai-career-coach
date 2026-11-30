@@ -505,7 +505,8 @@ export default {
     // W3: 평가 응답의 머리 정보. 문항별 평가는 turns[].attempts[].evaluation에 있습니다.
     // spotlightQuestion: 데모 리포트에서 요약 다음으로 먼저 보여 줄 문항 (약점 → 2회차 개선 장면의 시작점)
     evaluation: { rubricVersion: 'rubric-2026.11-v1', spotlightQuestion: 4 },
-    retry: null, // W4: 재도전 비교 응답(1회차 → 2회차 점수 변화)을 넣을 자리
+    // W4: 데모에서 재도전을 체험할 수 있는 문항 (2회차 샘플 답변·평가가 있는 문항)
+    retry: { questions: [4] },
     // sessionStorage 'interview_ai_posture_summary_v1' 형식 (identity는 응답기가 채움)
     posture: {
       version: 1,

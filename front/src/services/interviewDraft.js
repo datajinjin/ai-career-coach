@@ -518,6 +518,8 @@ export function deleteInterviewDraft() {
     appLocalStorage().removeItem(FEEDBACK_STORAGE_KEY)
     // 루브릭 평가 결과도 함께 지웁니다. (services/interviewEvaluation.js의 저장 키)
     appLocalStorage().removeItem('interview_ai_evaluation_v1')
+    // 재도전 기록도 함께 지웁니다. (services/interviewRetry.js의 저장 키)
+    appLocalStorage().removeItem('interview_ai_retry_v1')
 
     return true
 
