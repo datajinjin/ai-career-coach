@@ -1,13 +1,15 @@
 <script setup>
-// 평가 기준 보기 대화상자: 루브릭 전문 · 단계별 적용 · 총점 공식 · 한계 · 참고 자료
+// 평가 기준 보기 대화상자: 루브릭 전문 · 단계(문항 유형)별 적용 · 점수 공식 · 한계 · 참고 자료
+// 면접 루브릭(stageGroups)과 자기소개서 루브릭(questionTypes, 기준별 설계 근거)을 모두 보여 줍니다.
 // 포커스 처리는 AppConfirmDialog와 같습니다. (열면 닫기 버튼으로, Tab은 창 안에서 순환, Esc·바깥 클릭으로 닫힘, 닫으면 원래 위치로)
-import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import AppButton from '../common/AppButton.vue'
 import { LEVEL_CLASS } from './levelStyle.js'
 
 const props = defineProps({
   open: { type: Boolean, default: false },
-  rubric: { type: Object, required: true }
+  rubric: { type: Object, required: true },
+  title: { type: String, default: '평가 기준' }
 })
 const emit = defineEmits(['close'])
 
@@ -17,6 +19,8 @@ let returnFocusTo = null
 
 const criterionName = id => props.rubric.criteria.find(item => item.id === id)?.name || id
 const JUDGED = ['좋음', '보통', '보완 필요']
+const isResume = computed(() => Array.isArray(props.rubric.questionTypes))
+const formulaLines = computed(() => ['question', 'total', 'excluded', 'lowConfidence'].map(key => props.rubric.scoreFormula?.[key]).filter(Boolean))
 
 function focusables() {
   return [...(dialogRef.value?.querySelectorAll('button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])') || [])]
@@ -73,7 +77,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown, true))
       aria-describedby="rubric-guide-status"
     >
       <div class="guide-head">
-        <h2 id="rubric-guide-title" class="guide-title">평가 기준</h2>
+        <h2 id="rubric-guide-title" class="guide-title">{{ title }}</h2>
         <AppButton ref="closeRef" variant="secondary" size="sm" @click="emit('close')">닫기</AppButton>
       </div>
       <div class="guide-body" tabindex="0" aria-label="평가 기준 내용">
@@ -91,6 +95,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown, true))
               <span>{{ criterion.anchors[level] }}</span>
             </li>
           </ul>
+          <p v-if="criterion.rationale" class="rationale"><span class="rationale-label">설계 근거</span>{{ criterion.rationale }}</p>
         </div>
         <ul class="plain-list">
           <li v-for="level in rubric.levels.filter(item => item.points === null)" :key="level.label">
@@ -98,27 +103,36 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown, true))
           </li>
         </ul>
 
-        <h3 class="section-title">질문 단계별 적용 기준</h3>
-        <ul class="plain-list">
+        <template v-if="isResume">
+          <h3 class="section-title">문항 유형별 적용 기준</h3>
+          <p class="text">{{ rubric.questionTypeRule }}</p>
+          <ul class="plain-list">
+            <li v-for="type in [...rubric.questionTypes, rubric.defaultQuestionType]" :key="type.id">
+              <strong>{{ type.name }}</strong>:
+              {{ type.criteria.map(criterionName).join(', ') }}<template v-if="type.starApplies"> (+ STAR 점검)</template><template v-if="type.note"> — {{ type.note }}</template>
+            </li>
+          </ul>
+        </template>
+
+        <h3 v-if="rubric.stageGroups" class="section-title">질문 단계별 적용 기준</h3>
+        <ul v-if="rubric.stageGroups" class="plain-list">
           <li v-for="group in rubric.stageGroups" :key="group.id">
             <strong>{{ group.name }}</strong>:
             {{ group.excluded ? '평가 제외' : group.criteria.map(criterionName).join(', ') }}<template v-if="group.starApplies"> (+ STAR 점검)</template><template v-if="group.note"> — {{ group.note }}</template>
           </li>
         </ul>
 
-        <h3 class="section-title">총점 계산</h3>
+        <h3 class="section-title">{{ isResume ? '점수 계산' : '총점 계산' }}</h3>
         <ul class="plain-list">
-          <li>{{ rubric.scoreFormula.question }}</li>
-          <li>{{ rubric.scoreFormula.total }}</li>
-          <li>{{ rubric.scoreFormula.excluded }}</li>
-          <li>{{ rubric.scoreFormula.lowConfidence }}</li>
-          <li>총점은 AI가 매기지 않고, 기준별 판정에서 이 공식으로 계산해요.</li>
+          <li v-for="line in formulaLines" :key="line">{{ line }}</li>
+          <li>{{ isResume ? '점수는' : '총점은' }} AI가 매기지 않고, 기준별 판정에서 이 공식으로 계산해요.</li>
         </ul>
 
         <h3 class="section-title">근거 표시</h3>
         <ul class="plain-list">
           <li>모든 판정에는 내 답변에서 그대로 옮긴 문장이 근거로 붙어요. 서버가 원문과 대조해 답변에 없는 인용은 버려요.</li>
           <li>근거를 확인할 수 없는 판정은 억지로 내리지 않고 '판단 보류'로 표시해요.</li>
+          <li v-if="isResume">자기소개서는 문장 단위로 나눠, AI가 가리킨 문장 안에서 인용을 찾아요. 같은 구절이 여러 번 나와 위치를 정할 수 없으면 근거로 인정하지 않아요.</li>
         </ul>
 
         <h3 class="section-title">한계</h3>
@@ -127,7 +141,8 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown, true))
         </ul>
 
         <h3 class="section-title">설계 원리와 참고 자료</h3>
-        <p class="text">같은 기준으로 행동 근거를 평가하는 구조화 면접 방식과, 경험을 상황·과제·행동·결과로 정리하는 STAR 방식을 바탕으로 만들었어요.</p>
+        <p v-if="isResume" class="text">문항이 묻는 것에 답하는지, 주장을 확인할 수 있는 사실로 뒷받침하는지처럼 글을 읽는 사람이 확인하는 내용을 기준으로 이 서비스가 정했어요. 기준마다 설계 근거를 위에 적었어요.</p>
+        <p v-else class="text">같은 기준으로 행동 근거를 평가하는 구조화 면접 방식과, 경험을 상황·과제·행동·결과로 정리하는 STAR 방식을 바탕으로 만들었어요.</p>
         <ul v-if="rubric.sources.length" class="plain-list">
           <li v-for="source in rubric.sources" :key="source.url">
             <a :href="source.url" target="_blank" rel="noopener noreferrer">{{ source.title }}</a><template v-if="source.usedFor"> — {{ source.usedFor }}</template>
@@ -190,6 +205,8 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown, true))
 }
 .plain-list li { display: block; }
 .plain-list a { color: var(--color-brand); font-weight: var(--fw-bold); }
+.rationale { margin: var(--space-1) 0 0; color: var(--color-text-secondary); font-size: var(--fs-sm); line-height: 1.7; word-break: keep-all; }
+.rationale-label { margin-right: var(--space-2); color: var(--color-text); font-weight: var(--fw-bold); }
 @media (max-width: 600px) {
   .guide-head { padding: var(--space-4); }
   .guide-body { padding: var(--space-3) var(--space-4) var(--space-5); }

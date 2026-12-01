@@ -9,6 +9,8 @@ import AppCard from './common/AppCard.vue'
 import AppButton from './common/AppButton.vue'
 import AppNotice from './common/AppNotice.vue'
 import { clearRevisionBackups, removeRevisionBackup } from '../services/resumeRevisionBackup.js'
+import { clearResumeEvaluations, removeResumeEvaluation } from '../services/resumeEvaluation.js'
+import ResumePrivacyNotice from './resume/ResumePrivacyNotice.vue'
 import { API_BASE_URL } from '../services/interviewApi.js'
 
 // 데모 모드: 샘플 자기소개서로 진행하고 입력 칸은 읽기 전용으로 둡니다.
@@ -211,6 +213,7 @@ function removeEntry(id) {
     return
   }
   entries.value = entries.value.filter(item => item.id !== id)
+  removeResumeEvaluation(id)
   if (activeId.value === id) {
     activeId.value = entries.value[0].id
   }
@@ -248,6 +251,7 @@ function resetDraft() {
   try {
     appLocalStorage().removeItem(STORAGE_KEY)
     clearRevisionBackups()
+    clearResumeEvaluations()
   } catch (error) {
     console.error('자기소개서 삭제 오류:', error)
     setNotice('저장된 데이터를 삭제하지 못했어요.', 'error')
@@ -547,7 +551,7 @@ onMounted(() => {
               aria-required="true"
               :readonly="analysisLoading || demo"
               :aria-invalid="fieldErrors.answer ? 'true' : undefined"
-              :aria-describedby="`${FIELD_IDS.answer}-help ${FIELD_IDS.answer}-count`"
+              :aria-describedby="`${FIELD_IDS.answer}-help ${FIELD_IDS.answer}-count re-privacy-line`"
             />
             <div class="field-meta">
               <p :id="`${FIELD_IDS.answer}-help`" :class="['field-help', { error: fieldErrors.answer || answerOverLimit }]">
@@ -557,6 +561,7 @@ onMounted(() => {
                 {{ activeEntry.answer.length.toLocaleString('ko-KR') }} / {{ ANSWER_LIMIT.toLocaleString('ko-KR') }}자
               </span>
             </div>
+            <ResumePrivacyNotice id="re-privacy" purpose="첨삭" :texts="[company, position, activeEntry.question, activeEntry.answer]" />
           </div>
 
           <div class="field limit-field">

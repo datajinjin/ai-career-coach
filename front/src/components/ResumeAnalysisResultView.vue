@@ -1,12 +1,18 @@
 <script setup>
 import AppDemoTag from './common/AppDemoTag.vue'
 import { isDemoMode } from '../demo/demoMode.js'
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import AppHeader from './common/AppHeader.vue'
 import AppFooter from './common/AppFooter.vue'
 import AppCard from './common/AppCard.vue'
 import AppButton from './common/AppButton.vue'
 import AppEmptyState from './common/AppEmptyState.vue'
+import ResumeEvidenceCard from './evaluation/ResumeEvidenceCard.vue'
+import RubricGuideDialog from './evaluation/RubricGuideDialog.vue'
+import resumeRubric from '../data/resumeRubric.json'
+import { scoreQuestion } from '../services/evaluationScore.mjs'
+import { evaluationPayload } from '../services/resumeEvaluationStore.mjs'
+import { MAX_EVALUATION_ANSWER, loadResumeEvaluation, requestResumeEvaluation, saveResumeEvaluation } from '../services/resumeEvaluation.js'
 
 const demo = isDemoMode()
 
@@ -71,6 +77,70 @@ const improvementsExpanded = ref(false)
 const visibleImprovements = computed(() => improvements.value.slice(0, IMPROVEMENTS_OPEN))
 const hiddenImprovements = computed(() => improvements.value.slice(IMPROVEMENTS_OPEN))
 const originalExpanded = ref(false)
+const legacyExpanded = ref(false)
+
+// ===== 근거 인용 평가 (W5) =====
+// 결과 화면을 열면 자동으로 요청합니다. 같은 문항·같은 내용이면 저장본을 보여 주고 다시 요청하지 않습니다.
+// 기존 분석 결과(analysis)와 별개이며, 실패해도 기존 결과 표시는 그대로입니다.
+const evidence = reactive({ status: 'idle', evaluation: null, message: '' })
+const guideOpen = ref(false)
+let evidenceController = null
+const evidencePayload = computed(() => (analyzedEntry.value
+  ? evaluationPayload({ company: props.result?.company, position: props.result?.position, question: analyzedEntry.value.question, answer: analyzedEntry.value.answer })
+  : null))
+const evidenceDone = computed(() => evidence.status === 'done')
+const evidenceScore = computed(() => {
+  if (!evidenceDone.value) return null
+  const score = scoreQuestion(evidence.evaluation.item, resumeRubric)
+  return score.max ? Math.round((score.points / score.max) * 100) : null
+})
+
+async function startEvidence() {
+  const payload = evidencePayload.value
+  if (!payload) return
+  evidenceController?.abort()
+  evidenceController = null
+  if (payload.answer.length > MAX_EVALUATION_ANSWER) {
+    Object.assign(evidence, {
+      status: 'tooLong',
+      evaluation: null,
+      message: `근거 평가는 ${MAX_EVALUATION_ANSWER.toLocaleString('ko-KR')}자까지 할 수 있어요. (지금 ${payload.answer.length.toLocaleString('ko-KR')}자) 다른 분석 결과는 아래에서 볼 수 있어요.`
+    })
+    return
+  }
+  const saved = loadResumeEvaluation(props.result.selectedEntryId, payload)
+  if (saved) {
+    Object.assign(evidence, { status: 'done', evaluation: saved, message: '' })
+    return
+  }
+  const controller = new AbortController()
+  evidenceController = controller
+  Object.assign(evidence, { status: 'loading', evaluation: null, message: '' })
+  const timer = setTimeout(() => controller.abort(), 70000)
+  try {
+    const evaluation = await requestResumeEvaluation(payload, controller.signal)
+    if (evidenceController !== controller) return
+    saveResumeEvaluation(props.result.selectedEntryId, payload, evaluation)
+    Object.assign(evidence, { status: 'done', evaluation, message: '' })
+  } catch (error) {
+    if (evidenceController !== controller) return // 화면을 떠나 취소됨
+    Object.assign(evidence, {
+      status: 'error',
+      evaluation: null,
+      message: error?.name === 'AbortError' ? '근거 평가 응답 시간이 초과됐어요. 다시 시도해 주세요.' : (error?.message || '근거 평가를 만들지 못했어요. 잠시 후 다시 시도해 주세요.')
+    })
+  } finally {
+    clearTimeout(timer)
+    if (evidenceController === controller) evidenceController = null
+  }
+}
+
+onMounted(startEvidence)
+onBeforeUnmount(() => {
+  const controller = evidenceController
+  evidenceController = null
+  controller?.abort()
+})
 </script>
 
 <template>
@@ -91,7 +161,12 @@ const originalExpanded = ref(false)
       <AppCard class="summary-card" padding="lg" aria-labelledby="analysis-summary-title">
         <h2 id="analysis-summary-title" class="card-title">종합 평가</h2>
         <p class="lead">{{ summary || '종합 평가를 받지 못했어요. 아래 세부 내용을 확인하거나 다시 분석해 보세요.' }}</p>
-        <ul v-if="tally.length" class="tally" aria-label="항목 평가 집계">
+        <p v-if="evidenceDone" class="evidence-summary">
+          근거 평가 기준 충족도 <strong>{{ evidenceScore ?? '—' }} / 100</strong>
+          <span class="evidence-summary-note">· {{ resumeRubric.status }}</span>
+          <button type="button" class="evidence-guide-link" aria-haspopup="dialog" @click="guideOpen = true">기준 보기</button>
+        </p>
+        <ul v-else-if="tally.length" class="tally" aria-label="항목 평가 집계">
           <li v-for="item in tally" :key="item.label" :class="['badge', item.tone]">{{ item.label }} {{ item.count }}</li>
         </ul>
         <div class="summary-actions">
@@ -102,6 +177,16 @@ const originalExpanded = ref(false)
           <AppButton variant="secondary" size="lg" @click="emit('edit-resume')">수정하고 다시 분석하기</AppButton>
         </div>
       </AppCard>
+
+      <!-- 근거 인용 평가 (W5) -->
+      <ResumeEvidenceCard
+        v-if="analyzedEntry && evidence.status !== 'idle'"
+        :state="evidence"
+        :answer="evidencePayload.answer"
+        :rubric="resumeRubric"
+        @retry="startEvidence"
+        @guide="guideOpen = true"
+      />
 
       <AppEmptyState
         v-if="!hasDetails"
@@ -114,8 +199,8 @@ const originalExpanded = ref(false)
         </template>
       </AppEmptyState>
 
-      <!-- 2. 항목별 평가 -->
-      <AppCard v-if="criteria.length" class="section" aria-labelledby="analysis-criteria-title">
+      <!-- 2. 항목별 평가 (근거 평가가 성공하면 아래쪽에 '간단 평가(이전 방식)'로 접어서 보여 줌) -->
+      <AppCard v-if="criteria.length && !evidenceDone" class="section" aria-labelledby="analysis-criteria-title">
         <h2 id="analysis-criteria-title" class="card-title">항목별 평가</h2>
         <div class="criteria-grid">
           <article v-for="(criterion, index) in criteria" :key="index" class="criterion">
@@ -185,6 +270,32 @@ const originalExpanded = ref(false)
         </AppCard>
       </div>
 
+      <!-- 2-1. 간단 평가(이전 방식): 근거 평가가 성공했을 때만, 기본 접힘 -->
+      <AppCard v-if="criteria.length && evidenceDone" class="section legacy-card">
+        <button
+          type="button"
+          class="toggle toggle-block"
+          aria-controls="analysis-legacy-criteria"
+          :aria-expanded="legacyExpanded ? 'true' : 'false'"
+          @click="legacyExpanded = !legacyExpanded"
+        >
+          <span>간단 평가(이전 방식) {{ legacyExpanded ? '접기' : '보기' }}</span>
+          <span class="toggle-icon" aria-hidden="true">{{ legacyExpanded ? '−' : '+' }}</span>
+        </button>
+        <div v-show="legacyExpanded" id="analysis-legacy-criteria" class="original-body">
+          <p class="footnote legacy-note">근거 문장 없이 판정한 이전 방식의 항목별 평가예요. 위의 근거 평가와 판정이 다를 수 있어요.</p>
+          <div class="criteria-grid">
+            <article v-for="(criterion, index) in criteria" :key="index" class="criterion">
+              <div class="criterion-head">
+                <span :class="['badge', assessmentClass(criterion.assessment)]">{{ criterion.assessment }}</span>
+                <h3>{{ criterion.name }}</h3>
+              </div>
+              <p v-if="criterion.reason">{{ criterion.reason }}</p>
+            </article>
+          </div>
+        </div>
+      </AppCard>
+
       <!-- 5. 분석한 원문 (기본 접힘) -->
       <AppCard v-if="analyzedEntry" class="section original-card">
         <button
@@ -219,7 +330,28 @@ const originalExpanded = ref(false)
       <p class="disclaimer">분석 결과는 참고용이며 실제 기업의 평가나 AI 작성 여부 판정이 아니에요. 면접을 시작하면 질문을 만들기 위해 자기소개서 일부가 OpenAI로 전송돼요.</p>
     </main>
     <AppFooter />
+    <RubricGuideDialog :open="guideOpen" :rubric="resumeRubric" title="자기소개서 평가 기준" @close="guideOpen = false" />
   </div>
 </template>
 
 <style scoped src="../styles/result-page.css"></style>
+<style scoped>
+.evidence-summary { margin: var(--space-3) 0 0; color: var(--color-text-secondary); font-size: var(--fs-md); line-height: 1.7; word-break: keep-all; }
+.evidence-summary strong { color: var(--color-text); font-size: var(--fs-lg); }
+.evidence-summary-note { color: var(--color-text-secondary); }
+.evidence-guide-link {
+  margin-left: var(--space-2);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-brand);
+  font: inherit;
+  font-weight: var(--fw-bold);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.evidence-guide-link:hover { color: var(--color-brand-hover); }
+.evidence-guide-link:focus-visible { outline: none; border-radius: var(--radius-sm); box-shadow: var(--focus-ring); }
+.legacy-note { margin: 0 0 var(--space-3); }
+</style>

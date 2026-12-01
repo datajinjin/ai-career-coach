@@ -166,6 +166,17 @@ export async function demoFetch(input, init = {}) {
         : json(501, { success: false, error: NOT_IN_DEMO })
     }
 
+    // 자기소개서 근거 인용 평가: 샘플 답변과 같을 때만 샘플 평가를 돌려줍니다. (근거 위치가 샘플 답변 기준이기 때문)
+    case '/api/resume/evaluate': {
+      const entry = findResumeEntry(scenario, body)
+      const response = scenario.resume.evaluate?.[entry.id]
+      if (!response) return json(501, { success: false, message: NOT_IN_DEMO })
+      if (typeof body.answer !== 'string' || body.answer.trim() !== entry.answer.trim()) {
+        return json(400, { success: false, message: '데모에서는 샘플 답변만 근거 평가를 보여 드려요.' })
+      }
+      return json(200, response)
+    }
+
     default:
       return json(404, { success: false, message: NOT_IN_DEMO, error: NOT_IN_DEMO })
   }
