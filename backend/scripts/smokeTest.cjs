@@ -218,6 +218,20 @@ async function runResume() {
 
   const edit = await post('/api/resume/edit', RESUME_SAMPLE)
   record('자소서 첨삭', edit, edit.ok ? `수정 내역 ${edit.data.edit?.changes?.length ?? 0}개 · 첨삭본 ${edit.data.edit?.revisedLength ?? '?'}자` : '')
+
+  // 자소서 근거 인용 평가 (문항 하나)
+  const evaluation = await post('/api/resume/evaluate', RESUME_SAMPLE)
+  if (evaluation.ok) {
+    const ev = evaluation.data.evaluation || {}
+    const criteria = (ev.item?.criteria || []).filter(c => c.level !== '해당 없음')
+    const undetermined = criteria.filter(c => c.level === '판단 보류').length
+    const meta = ev.meta || {}
+    const tokens = meta.usage ? ` · 토큰 ${meta.usage.inputTokens ?? '?'}/${meta.usage.outputTokens ?? '?'}` : ''
+    record('자소서 근거 평가', evaluation,
+      `유형 ${ev.questionType?.label ?? '?'} · 판단 보류 ${undetermined}/${criteria.length} · 인용 검증 통과 ${meta.quotesVerified ?? '?'}/${meta.quotesReturned ?? '?'}${tokens}`)
+  } else {
+    record('자소서 근거 평가', evaluation, '')
+  }
 }
 
 async function main() {

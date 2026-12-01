@@ -50,6 +50,11 @@ app.use('/api/resume', resumeEditRouter);
 const createInterviewEvaluateRouter = require('./routes/interviewEvaluate.cjs');
 app.use('/api/interview', createInterviewEvaluateRouter({ openai, model: MODEL }));
 
+// 자기소개서 근거 인용 평가 API (POST /api/resume/evaluate)
+// 기존 자기소개서 분석·첨삭 API와 별도 경로입니다. 모델은 RESUME_EVALUATION_MODEL로 바꿀 수 있어요.
+const createResumeEvaluateRouter = require('./routes/resumeEvaluate.cjs');
+app.use('/api/resume', createResumeEvaluateRouter({ openai, model: process.env.RESUME_EVALUATION_MODEL || MODEL }));
+
 // ==========================================
 
 // 1. 기존 13단계 면접 순서
