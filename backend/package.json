@@ -8,7 +8,8 @@
     "test": "node --test \"tests/*.test.cjs\" && node scripts/checkRubricSync.cjs",
     "check:rubric": "node scripts/checkRubricSync.cjs",
     "eval:consistency": "node scripts/evalConsistency.cjs",
-    "eval:agreement": "node scripts/evalAgreement.cjs"
+    "eval:agreement": "node scripts/evalAgreement.cjs",
+    "eval:publish": "node scripts/evalPublish.cjs"
   },
   "dependencies": {
     "cors": "^2.8.6",
