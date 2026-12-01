@@ -16,7 +16,7 @@ const props = defineProps({
   // 다시 답하기를 할 수 있는 문항 번호 목록
   practiceNumbers: { type: Array, default: () => [] }
 })
-const emit = defineEmits(['retry', 'open-guide', 'focus-question', 'practice'])
+const emit = defineEmits(['retry', 'open-guide', 'open-reliability', 'focus-question', 'practice'])
 
 const total = computed(() => (props.evaluation ? scoreTotal(props.evaluation.items, props.rubric) : null))
 const distribution = computed(() => (props.evaluation ? criteriaDistribution(props.evaluation.items, props.rubric) : []))
@@ -41,7 +41,10 @@ const rowText = row => SEGMENTS.filter(seg => row.counts[seg.level]).map(seg => 
         <h2 id="eval-summary-title" class="summary-title">답변 기준 충족도</h2>
         <p class="beta-note">{{ rubric.status }} · 합격 가능성과 무관한 연습용 지표예요.</p>
       </div>
-      <button type="button" class="link-button" @click="emit('open-guide')">평가 기준 보기</button>
+      <div class="head-links">
+        <button type="button" class="link-button" @click="emit('open-guide')">평가 기준 보기</button>
+        <button type="button" class="link-button" aria-haspopup="dialog" @click="emit('open-reliability')">이 평가는 얼마나 믿을 수 있나요?</button>
+      </div>
     </div>
 
     <!-- 평가 중 -->
@@ -138,6 +141,7 @@ const rowText = row => SEGMENTS.filter(seg => row.counts[seg.level]).map(seg => 
 .summary-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-2) var(--space-4); }
 .summary-title { margin: 0; font-size: var(--fs-2xl); letter-spacing: -.5px; }
 .summary-head .beta-note { margin: var(--space-1) 0 0; }
+.head-links { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); }
 
 .summary-loading { display: flex; align-items: center; gap: var(--space-3); margin-top: var(--space-5); }
 .summary-loading strong { font-size: var(--fs-md); }
