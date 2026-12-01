@@ -9,7 +9,8 @@ const ASSESSMENTS = ['좋음', '보통', '보완 필요']
 const isText = (value, max) => typeof value === 'string' && value.trim().length > 0 && value.length <= max
 
 // rubric: front/src/data/interviewRubric.json (평가 샘플 검사에 사용)
-export function validateScenario(scenario, rubric = null) {
+// resumeRubric: front/src/data/resumeRubric.json (자기소개서 근거 평가 샘플 검사에 사용)
+export function validateScenario(scenario, rubric = null, resumeRubric = null) {
   const errors = []
   const check = (condition, message) => { if (!condition) errors.push(message) }
 
@@ -47,6 +48,41 @@ export function validateScenario(scenario, rubric = null) {
       })
     }
   })
+
+  // 자기소개서 근거 인용 평가 (W5)
+  if (resumeRubric) {
+    const ids = resumeRubric.criteria.map(item => item.id)
+    const levels = resumeRubric.levels.map(item => item.label)
+    entries.forEach(entry => {
+      const label = `자소서 근거 평가 문항 ${entry.id}`
+      const response = scenario.resume.evaluate?.[entry.id]
+      check(response?.success === true && response.evaluation, `${label}: 응답`)
+      const ev = response?.evaluation
+      if (!ev) return
+      const answer = entry.answer.trim()
+      check(ev.rubricVersion === resumeRubric.version, `${label}: 루브릭 버전`)
+      check(ev.answerLength === answer.length, `${label}: answerLength`)
+      check(Array.isArray(ev.questionType?.criteria) && ev.questionType.criteria.length > 0 && isText(ev.questionType.label, 60), `${label}: 문항 유형`)
+      const item = ev.item || {}
+      check(item.status === 'done' && Array.isArray(item.criteria), `${label}: 평가 항목`)
+      check((item.criteria || []).map(c => c.id).join() === ids.join(), `${label}: 기준 5개가 정의 순서대로`)
+      ;(item.criteria || []).forEach(c => {
+        const applies = ev.questionType.criteria.includes(c.id)
+        check(levels.includes(c.level), `${label}: ${c.id} 수준 값`)
+        check(applies ? c.level !== '해당 없음' : c.level === '해당 없음', `${label}: ${c.id} 적용 여부와 해당 없음`)
+        ;(c.evidence || []).forEach(e => check(answer.slice(e.start, e.end) === e.text && e.text.length > 0, `${label}: ${c.id} 근거 위치가 원문과 다름 → "${e.text}"`))
+        if (c.level === '좋음' || c.level === '보통') check((c.evidence || []).length > 0, `${label}: ${c.id} 좋음·보통은 근거 필요`)
+        if (c.level === '보완 필요') check((c.evidence || []).length > 0 || (c.missing || []).length > 0, `${label}: ${c.id} 보완 필요는 근거 또는 빠진 요소 필요`)
+      })
+      if (ev.questionType.starApplies) {
+        check(item.star && ['situation', 'task', 'action', 'result'].every(k => item.star[k]), `${label}: STAR 4요소`)
+        Object.values(item.star || {}).forEach(part => { if (part?.evidence) check(answer.slice(part.evidence.start, part.evidence.end) === part.evidence.text, `${label}: STAR 근거 위치`) })
+      } else {
+        check(item.star === null, `${label}: STAR 비대상 문항은 star가 null`)
+      }
+      check(isText(item.oneFix, 300) && isText(item.rewriteTemplate, 300) && item.rewriteTemplate.includes('['), `${label}: 먼저 고칠 점·빈칸 템플릿`)
+    })
+  }
 
   // 면접
   const interview = scenario?.interview || {}

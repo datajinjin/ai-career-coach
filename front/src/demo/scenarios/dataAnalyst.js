@@ -7,7 +7,273 @@
  * - source: 'handwritten' = 예시로 직접 작성한 샘플입니다.
  *   이후 backend의 demo:capture 스크립트로 실제 AI 응답을 저장한 샘플('captured')로 바꿀 수 있습니다.
  * - evaluation(W3 루브릭 평가)과 retry(W4 재도전)는 자리만 만들어 두었습니다.
+ * - resume.evaluate(W5 자기소개서 근거 평가)는 아래 RESUME_EVALUATIONS에 있습니다.
  */
+
+/*
+ * 자기소개서 근거 인용 평가 응답 (POST /api/resume/evaluate 응답 본문, 문항 id별)
+ *
+ * 사람이 AI 출력 형식으로 직접 작성한 판정·인용을, 서버와 같은 검증 로직(backend/rubric/resumeEvaluationCore.cjs)에
+ * 통과시켜 만든 결과입니다. 근거 위치(start, end)는 그 검증이 계산한 값이며, 테스트가 원문과 맞는지 확인합니다.
+ * 문항 2의 '직무 연결'은 답변에 없는 문장을 인용한 판정이라 검증에서 인용이 버려져 '판단 보류'가 된 예시입니다.
+ * AI를 호출해 만든 결과가 아닙니다.
+ */
+const RESUME_EVALUATIONS = {
+  "1": {
+    "success": true,
+    "evaluation": {
+      "version": 1,
+      "rubricVersion": "resume-rubric-2026.12-v1",
+      "questionType": {
+        "ids": [
+          "motivation"
+        ],
+        "label": "지원 동기·목표",
+        "criteria": [
+          "questionFit",
+          "result",
+          "jobFit",
+          "clarity"
+        ],
+        "starApplies": false,
+        "notes": [
+          "근거·결과는 지원 이유를 뒷받침하는 사실을 봐요."
+        ]
+      },
+      "answerLength": 376,
+      "answerHash": "fc5dd84a",
+      "item": {
+        "status": "done",
+        "criteria": [
+          {
+            "id": "questionFit",
+            "level": "좋음",
+            "evidence": [
+              {
+                "text": "관심이 있어 가상모빌리티에 지원했습니다",
+                "start": 34,
+                "end": 55
+              },
+              {
+                "text": "입사 후에는 이용 데이터를 빠르게 익혀",
+                "start": 252,
+                "end": 273
+              }
+            ],
+            "missing": [],
+            "reason": "첫 문장에 지원 동기가, 뒤쪽에 입사 후 목표가 있어 두 요소에 모두 답해요.",
+            "nextStep": ""
+          },
+          {
+            "id": "specificity",
+            "level": "해당 없음",
+            "evidence": [],
+            "missing": [],
+            "reason": "",
+            "nextStep": ""
+          },
+          {
+            "id": "result",
+            "level": "보통",
+            "evidence": [
+              {
+                "text": "시간대별 승차 인원을 시각화해 배차 조정안을 제안했고",
+                "start": 136,
+                "end": 165
+              }
+            ],
+            "missing": [],
+            "reason": "분석과 제안은 있지만, 제안 뒤에 확인한 반응이나 변화가 없어요.",
+            "nextStep": "배차 조정안을 제안한 뒤 확인한 반응이나 변화를 한 문장 덧붙여 보세요."
+          },
+          {
+            "id": "jobFit",
+            "level": "좋음",
+            "evidence": [
+              {
+                "text": "수요가 몰리는 지역과 시간을 예측하는 분석을 맡고 싶습니다",
+                "start": 274,
+                "end": 306
+              }
+            ],
+            "missing": [],
+            "reason": "맡고 싶은 분석 업무가 구체적으로 적혀 있어 직무와 이어져요.",
+            "nextStep": ""
+          },
+          {
+            "id": "clarity",
+            "level": "보통",
+            "evidence": [
+              {
+                "text": "가상모빌리티는 이동 데이터를 바탕으로 서비스를 개선하는 회사라고 생각합니다",
+                "start": 209,
+                "end": 250
+              }
+            ],
+            "missing": [],
+            "reason": "회사에 대한 문장이 경험과 목표 사이에 들어가 흐름이 잠깐 끊겨요.",
+            "nextStep": "회사에 대한 문장을 첫 문장 가까이로 옮겨 지원 동기와 함께 묶어 보세요."
+          }
+        ],
+        "star": null,
+        "oneFix": "배차 조정안을 제안한 뒤 확인한 반응이나 변화를 한 문장 덧붙여 보세요.",
+        "rewriteTemplate": "시간대별 승차 인원을 시각화해 배차 조정안을 제안했고, [제안 뒤 확인한 반응이나 변화]를 보며 데이터가 생활의 불편을 줄이는 근거가 될 수 있다는 것을 배웠습니다."
+      },
+      "meta": {
+        "model": "demo-sample",
+        "quotesReturned": 5,
+        "quotesVerified": 5,
+        "quotesRelocated": 0,
+        "sentenceCount": 6,
+        "usage": null
+      }
+    }
+  },
+  "2": {
+    "success": true,
+    "evaluation": {
+      "version": 1,
+      "rubricVersion": "resume-rubric-2026.12-v1",
+      "questionType": {
+        "ids": [
+          "experience"
+        ],
+        "label": "경험",
+        "criteria": [
+          "questionFit",
+          "specificity",
+          "result",
+          "jobFit",
+          "clarity"
+        ],
+        "starApplies": true,
+        "notes": []
+      },
+      "answerLength": 334,
+      "answerHash": "4d0b5674",
+      "item": {
+        "status": "done",
+        "criteria": [
+          {
+            "id": "questionFit",
+            "level": "보통",
+            "evidence": [
+              {
+                "text": "지역 상권 매출 데이터를 분석하는 프로젝트를 진행했습니다",
+                "start": 16,
+                "end": 47
+              }
+            ],
+            "missing": [],
+            "reason": "문항이 묻는 본인의 역할이 셋째 문장에야 나와요.",
+            "nextStep": "첫 문장에 본인이 맡은 역할을 먼저 밝혀 보세요."
+          },
+          {
+            "id": "specificity",
+            "level": "좋음",
+            "evidence": [
+              {
+                "text": "팀원들의 의견을 표로 정리해 공통 목표를 다시 정하자고 제안했습니다",
+                "start": 112,
+                "end": 149
+              },
+              {
+                "text": "입력 양식을 정리하고 전처리 코드를 작성해 팀원들과 공유했습니다",
+                "start": 211,
+                "end": 246
+              }
+            ],
+            "missing": [],
+            "reason": "상황과 본인이 직접 한 행동이 팀의 일과 구분되어 드러나요.",
+            "nextStep": ""
+          },
+          {
+            "id": "result",
+            "level": "보완 필요",
+            "evidence": [
+              {
+                "text": "프로젝트를 잘 마무리할 수 있었습니다",
+                "start": 271,
+                "end": 291
+              }
+            ],
+            "missing": [
+              "확인 가능한 결과"
+            ],
+            "reason": "결과가 \"잘 마무리\"로만 적혀 있어 확인할 수 있는 변화가 없어요.",
+            "nextStep": "결측치가 얼마나 줄었는지, 일정은 어떻게 됐는지처럼 확인한 사실로 바꿔 보세요."
+          },
+          {
+            "id": "jobFit",
+            "level": "판단 보류",
+            "evidence": [],
+            "missing": [],
+            "reason": "근거 문장을 답변에서 확인하지 못해 판정을 보류했어요.",
+            "nextStep": "데이터 분석 업무에서 이 경험이 어떻게 쓰일지 한 문장으로 적어 보세요."
+          },
+          {
+            "id": "clarity",
+            "level": "좋음",
+            "evidence": [
+              {
+                "text": "처음에는 팀원마다 분석 방향이 달라 회의가 길어졌고",
+                "start": 49,
+                "end": 77
+              }
+            ],
+            "missing": [],
+            "reason": "문제 상황 → 본인 행동 → 결과 순서로 흘러 읽기 쉬워요.",
+            "nextStep": ""
+          }
+        ],
+        "star": {
+          "situation": {
+            "state": "있음",
+            "evidence": {
+              "text": "팀원마다 분석 방향이 달라 회의가 길어졌고",
+              "start": 54,
+              "end": 77
+            }
+          },
+          "task": {
+            "state": "부족",
+            "evidence": {
+              "text": "결측치가 생기는 원인을 추적해 보니",
+              "start": 154,
+              "end": 173
+            }
+          },
+          "action": {
+            "state": "있음",
+            "evidence": {
+              "text": "전처리 코드를 작성해 팀원들과 공유했습니다",
+              "start": 223,
+              "end": 246
+            }
+          },
+          "result": {
+            "state": "부족",
+            "evidence": {
+              "text": "분석을 다시 진행할 수 있었고",
+              "start": 253,
+              "end": 269
+            }
+          }
+        },
+        "oneFix": "\"잘 마무리\"를 확인할 수 있는 변화로 바꿔 보세요.",
+        "rewriteTemplate": "그 결과 결측치가 [확인한 비율이나 건수]로 줄어 [걸린 기간] 만에 분석을 다시 진행했고, [지킨 일정이나 얻은 결과]로 프로젝트를 마쳤습니다."
+      },
+      "meta": {
+        "model": "demo-sample",
+        "quotesReturned": 10,
+        "quotesVerified": 9,
+        "quotesRelocated": 0,
+        "sentenceCount": 7,
+        "usage": null
+      }
+    }
+  }
+}
 
 const COMPANY = '가상모빌리티(가상 기업)'
 const POSITION = '데이터 분석 (신입)'
@@ -472,7 +738,9 @@ export default {
           withinLimit: true
         }
       }
-    }
+    },
+    // POST /api/resume/evaluate 응답 본문 (문항 id별, 근거 인용 평가)
+    evaluate: RESUME_EVALUATIONS
   },
   interview: {
     settings: { company: COMPANY, position: POSITION, personality: PERSONALITY },
