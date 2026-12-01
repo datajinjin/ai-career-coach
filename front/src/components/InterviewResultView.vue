@@ -10,6 +10,11 @@ import FaceExpressionFeedback from './FaceExpressionFeedback.vue'
 import EvaluationSummary from './evaluation/EvaluationSummary.vue'
 import EvaluationQuestionCard from './evaluation/EvaluationQuestionCard.vue'
 import RubricGuideDialog from './evaluation/RubricGuideDialog.vue'
+import RetryPractice from './evaluation/RetryPractice.vue'
+import { loadRetries } from '../services/interviewRetry.js'
+import { attemptsFor, remainingRetries } from '../services/retryStore.mjs'
+import { compareAttempts, deltaLabel } from '../services/retryCompare.mjs'
+import { scoreQuestion } from '../services/evaluationScore.mjs'
 import { rubric, requestEvaluation, saveEvaluation, loadEvaluation, mergeEvaluation } from '../services/interviewEvaluation.js'
 import { pickHighlights } from '../services/evaluationScore.mjs'
 
@@ -60,6 +65,7 @@ const evalError = ref('')
 const retrying = ref(new Set())
 const guideOpen = ref(false)
 const demoSpotlight = ref(null)
+const demoScenario = ref(null)
 const showEvaluation = computed(() => evalState.value === 'ok' && Boolean(evaluation.value))
 
 async function runEvaluation(numbers = null) {
@@ -98,8 +104,10 @@ onMounted(async () => {
   }
   if (demo) {
     const { loadDemoScenario, demoSpotlightQuestion } = await import(/* webpackChunkName: "demo" */ '../demo/demoData.js')
-    demoSpotlight.value = demoSpotlightQuestion(await loadDemoScenario())
+    demoScenario.value = await loadDemoScenario()
+    demoSpotlight.value = demoSpotlightQuestion(demoScenario.value)
   }
+  retryStore.value = loadRetries(settings.value, props.history)
   // 같은 면접의 저장된 평가가 있으면 다시 요청하지 않습니다.
   const saved = loadEvaluation(settings.value, props.history)
   if (saved) {
@@ -125,6 +133,59 @@ const EVAL_OPEN = 3
 const evalExpanded = ref(false)
 const visibleEvalItems = computed(() => evalItems.value.slice(0, EVAL_OPEN))
 const hiddenEvalItems = computed(() => evalItems.value.slice(EVAL_OPEN))
+
+// ===== 재도전 (W4) =====
+// 1회차 평가·면접 기록·종합 피드백은 그대로 두고, 재도전 기록만 따로 쌓습니다.
+const retryStore = ref(null)
+const practiceNumber = ref(null)
+const practiceStartsWithHistory = ref(false)
+let practiceReturnFocus = null
+
+function demoSampleAnswer(number, attemptCount) {
+  if (!demo || !demoScenario.value) return ''
+  if (!(demoScenario.value.interview.retry?.questions || []).includes(number)) return ''
+  const turn = demoScenario.value.interview.turns.find(item => item.number === number)
+  return turn?.attempts?.[attemptCount + 1]?.answer || ''
+}
+
+function practiceInfo(item) {
+  if (!retryStore.value || item.status !== 'done' || item.excluded) return null
+  const attempts = attemptsFor(retryStore.value, item.number)
+  const last = attempts[attempts.length - 1]
+  let latest = null
+  if (last) {
+    const comparison = compareAttempts(item, last.item, rubric)
+    latest = { attempt: last.attempt, points: comparison.second.points, max: comparison.second.max, label: deltaLabel(comparison) }
+  }
+  const remaining = remainingRetries(retryStore.value, item.number)
+  let state = 'allowed'
+  if (remaining === 0) state = 'limit'
+  else if (demo && !(demoScenario.value?.interview.retry?.questions || []).includes(item.number)) state = 'demoOther'
+  else if (demo && !demoSampleAnswer(item.number, attempts.length)) state = 'demoUsed'
+  return { state, remaining, latest }
+}
+
+const practiceNumbers = computed(() => evalItems.value.filter(item => practiceInfo(item)?.state === 'allowed').map(item => item.number))
+const retrySummary = computed(() => evalItems.value
+  .filter(item => practiceInfo(item)?.latest)
+  .map(item => {
+    const first = scoreQuestion(item, rubric)
+    const info = practiceInfo(item)
+    return { number: item.number, first: `${first.points} / ${first.max}`, latest: `${info.latest.points} / ${info.latest.max}`, label: info.latest.label }
+  }))
+const practiceItem = computed(() => evalItems.value.find(item => item.number === practiceNumber.value) || null)
+
+function openPractice(number, withHistory = false) {
+  practiceReturnFocus = document.activeElement
+  practiceStartsWithHistory.value = withHistory
+  practiceNumber.value = number
+}
+function closePractice() {
+  practiceNumber.value = null
+  const target = practiceReturnFocus
+  practiceReturnFocus = null
+  nextTick(() => target?.focus?.())
+}
 
 async function focusQuestion(number) {
   if (hiddenEvalItems.value.some(item => item.number === number)) evalExpanded.value = true
@@ -158,6 +219,9 @@ async function focusQuestion(number) {
         :evaluation="evaluation"
         :rubric="rubric"
         :error-message="evalError"
+        :retry-summary="retrySummary"
+        :practice-numbers="practiceNumbers"
+        @practice="number => openPractice(number)"
         @retry="runEvaluation()"
         @open-guide="guideOpen = true"
         @focus-question="focusQuestion"
@@ -172,7 +236,10 @@ async function focusQuestion(number) {
           :rubric="rubric"
           spotlight
           :retrying="retrying.has(spotlightItem.number)"
+          :practice="practiceInfo(spotlightItem)"
           @retry="number => runEvaluation([number])"
+          @practice="number => openPractice(number)"
+          @practice-history="number => openPractice(number, true)"
         />
       </section>
 
@@ -184,6 +251,7 @@ async function focusQuestion(number) {
         :personality="personality"
         :history="history"
         :evaluation="showEvaluation ? evaluation : null"
+        :retry-store="showEvaluation ? retryStore : null"
       >
         <template #actions>
           <AppButton size="lg" @click="emit('open-resume')">
@@ -212,7 +280,10 @@ async function focusQuestion(number) {
               :record="recordFor(item.number)"
               :rubric="rubric"
               :retrying="retrying.has(item.number)"
+              :practice="practiceInfo(item)"
               @retry="number => runEvaluation([number])"
+              @practice="number => openPractice(number)"
+              @practice-history="number => openPractice(number, true)"
             />
           </li>
         </ol>
@@ -229,7 +300,10 @@ async function focusQuestion(number) {
                 :record="recordFor(item.number)"
                 :rubric="rubric"
                 :retrying="retrying.has(item.number)"
+                :practice="practiceInfo(item)"
                 @retry="number => runEvaluation([number])"
+                @practice="number => openPractice(number)"
+                @practice-history="number => openPractice(number, true)"
               />
             </li>
           </ol>
@@ -320,6 +394,20 @@ async function focusQuestion(number) {
       </footer>
     </div>
     <RubricGuideDialog :open="guideOpen" :rubric="rubric" @close="guideOpen = false" />
+    <RetryPractice
+      v-if="practiceItem && retryStore"
+      :key="practiceItem.number"
+      :record="recordFor(practiceItem.number)"
+      :first-item="practiceItem"
+      :store="retryStore"
+      :settings="settings"
+      :rubric="rubric"
+      :demo="demo"
+      :demo-answer="demoSampleAnswer(practiceItem.number, attemptsFor(retryStore, practiceItem.number).length)"
+      :start-with-history="practiceStartsWithHistory"
+      @saved="store => { retryStore = store }"
+      @close="closePractice"
+    />
   </div>
 </template>
 

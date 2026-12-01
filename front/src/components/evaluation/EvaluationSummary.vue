@@ -10,9 +10,13 @@ const props = defineProps({
   state: { type: String, required: true }, // 'loading' | 'ok' | 'error'
   evaluation: { type: Object, default: null },
   rubric: { type: Object, required: true },
-  errorMessage: { type: String, default: '' }
+  errorMessage: { type: String, default: '' },
+  // 재도전 요약 (W4): [{ number, first: '3 / 10', latest: '9 / 10', label: '+6점' }]
+  retrySummary: { type: Array, default: () => [] },
+  // 다시 답하기를 할 수 있는 문항 번호 목록
+  practiceNumbers: { type: Array, default: () => [] }
 })
-const emit = defineEmits(['retry', 'open-guide', 'focus-question'])
+const emit = defineEmits(['retry', 'open-guide', 'focus-question', 'practice'])
 
 const total = computed(() => (props.evaluation ? scoreTotal(props.evaluation.items, props.rubric) : null))
 const distribution = computed(() => (props.evaluation ? criteriaDistribution(props.evaluation.items, props.rubric) : []))
@@ -91,8 +95,16 @@ const rowText = row => SEGMENTS.filter(seg => row.counts[seg.level]).map(seg => 
           <span class="highlight-label">먼저 보완할 점</span>
           <p class="highlight-text">질문 {{ pad(highlights.fix.number) }} · {{ highlights.fix.criterionName }}</p>
           <p v-if="highlights.fix.reason" class="highlight-quote">{{ highlights.fix.reason }}</p>
-          <button type="button" class="link-button" @click="emit('focus-question', highlights.fix.number)">이 문항 보기</button>
+          <span class="highlight-actions">
+            <button type="button" class="link-button" @click="emit('focus-question', highlights.fix.number)">이 문항 보기</button>
+            <button v-if="practiceNumbers.includes(highlights.fix.number)" type="button" class="link-button" @click="emit('practice', highlights.fix.number)">다시 답해 보기</button>
+          </span>
         </div>
+      </div>
+
+      <div v-if="retrySummary.length" class="retry-summary">
+        <p class="retry-line"><strong>재도전 {{ retrySummary.length }}문항</strong> · <template v-for="(entry, index) in retrySummary" :key="entry.number">{{ index ? ', ' : '' }}질문 {{ pad(entry.number) }} {{ entry.first }} → {{ entry.latest }} ({{ entry.label }})</template></p>
+        <p class="beta-note">위 기준 충족도는 1회차 답변 기준이에요. 재도전 결과는 따로 표시해요.</p>
       </div>
 
       <div class="distribution" aria-label="기준별 판정 분포">
@@ -167,6 +179,11 @@ const rowText = row => SEGMENTS.filter(seg => row.counts[seg.level]).map(seg => 
 .highlight-quote { margin: var(--space-1) 0 var(--space-2); color: var(--color-text-secondary); font-size: var(--fs-sm); line-height: 1.7; word-break: keep-all; overflow-wrap: anywhere; }
 
 .distribution { margin-top: var(--space-5); }
+.highlight-actions { display: inline-flex; flex-wrap: wrap; gap: var(--space-3); }
+.retry-summary { margin-top: var(--space-4); padding: var(--space-3) var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius-md); }
+.retry-line { margin: 0; color: var(--color-text-secondary); font-size: var(--fs-sm); line-height: 1.7; word-break: keep-all; }
+.retry-line strong { color: var(--color-text); }
+.retry-summary .beta-note { margin: var(--space-1) 0 0; }
 .distribution-title { margin: 0 0 var(--space-2); font-size: var(--fs-md); }
 .dist-list { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 .dist-row { display: grid; grid-template-columns: 7.5em minmax(0, 1fr) minmax(0, 1.4fr); align-items: center; gap: var(--space-3); }

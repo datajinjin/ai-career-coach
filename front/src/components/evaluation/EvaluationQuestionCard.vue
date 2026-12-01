@@ -3,7 +3,7 @@
 import { computed, ref } from 'vue'
 import AppButton from '../common/AppButton.vue'
 import AppNotice from '../common/AppNotice.vue'
-import { scoreQuestion, evidenceMatches, splitByEvidence } from '../../services/evaluationScore.mjs'
+import { scoreQuestion, evidenceMatches, splitByEvidence, mergeEvidenceRanges, rangeNumber } from '../../services/evaluationScore.mjs'
 import { LEVEL_CLASS, STAR_LABELS, STAR_CLASS, pad } from './levelStyle.js'
 
 const props = defineProps({
@@ -12,33 +12,19 @@ const props = defineProps({
   rubric: { type: Object, required: true },
   spotlight: { type: Boolean, default: false },
   retrying: { type: Boolean, default: false },
-  headingLevel: { type: Number, default: 3 }
+  headingLevel: { type: Number, default: 3 },
+  // 재도전 정보 (W4): { state: 'allowed' | 'limit' | 'demoOther' | 'demoUsed', remaining, latest: { attempt, points, max, label } | null }
+  practice: { type: Object, default: null }
 })
-const emit = defineEmits(['retry'])
+const emit = defineEmits(['retry', 'practice', 'practice-history'])
 
 const answer = computed(() => props.record.answer || '')
 const isDone = computed(() => props.item.status === 'done')
 const score = computed(() => (isDone.value && !props.item.excluded ? scoreQuestion(props.item, props.rubric) : null))
 
-// 모든 기준의 근거를 위치 순서로 모으고, 겹치거나 포함되는 근거는 하나의 표시 구간으로 합쳐 번호를 붙입니다.
-// (STAR 근거는 기준 근거와 같은 문장일 때가 많아 답변 표시에는 기준 근거만 씁니다)
-const evidenceRanges = computed(() => {
-  const list = []
-  for (const criterion of props.item.criteria || []) {
-    for (const evidence of criterion.evidence || []) {
-      if (evidenceMatches(answer.value, evidence)) list.push({ start: evidence.start, end: evidence.end })
-    }
-  }
-  list.sort((a, b) => a.start - b.start || b.end - a.end)
-  const merged = []
-  for (const range of list) {
-    const last = merged[merged.length - 1]
-    if (last && range.start < last.end) last.end = Math.max(last.end, range.end)
-    else merged.push({ ...range })
-  }
-  return merged.map(range => ({ ...range, text: answer.value.slice(range.start, range.end) }))
-})
-const evidenceNumber = evidence => evidenceRanges.value.findIndex(range => evidence.start >= range.start && evidence.end <= range.end) + 1
+// 겹치거나 포함되는 근거는 하나의 표시 구간으로 합쳐 번호를 붙입니다. (evaluationScore.mjs)
+const evidenceRanges = computed(() => mergeEvidenceRanges(answer.value, props.item))
+const evidenceNumber = evidence => rangeNumber(evidenceRanges.value, evidence)
 const answerParts = computed(() => splitByEvidence(answer.value, evidenceRanges.value))
 
 const criteriaRows = computed(() => (props.item.criteria || []).map(criterion => {
@@ -142,6 +128,33 @@ const detailId = id => `eval-q${props.item.number}-${id}`
           <span class="fix-label">고쳐 말해 보기</span>{{ item.rewriteTemplate }}
         </p>
         <p v-if="item.rewriteTemplate" class="fix-note">[ ] 칸은 직접 겪은 사실로만 채워 주세요. AI가 대신 채우지 않아요.</p>
+      </div>
+
+      <!-- 재도전 (W4) -->
+      <div v-if="practice" class="practice">
+        <p v-if="practice.latest" class="practice-status">
+          <strong>재도전 {{ practice.latest.attempt }}회차 {{ practice.latest.points }} / {{ practice.latest.max }}</strong>
+          · 1회차 {{ score ? `${score.points} / ${score.max}` : '' }}에서 {{ practice.latest.label }}
+          <button type="button" class="link-button" @click="emit('practice-history', item.number)">재도전 기록 보기</button>
+        </p>
+        <div class="practice-actions">
+          <AppButton
+            v-if="practice.state === 'allowed'"
+            :variant="spotlight ? 'primary' : 'secondary'"
+            size="sm"
+            @click="emit('practice', item.number)"
+          >
+            이 질문 다시 답하기
+            <template #trailing>↗</template>
+          </AppButton>
+          <AppButton v-else variant="secondary" size="sm" disabled>이 질문 다시 답하기</AppButton>
+          <span class="practice-note">
+            <template v-if="practice.state === 'allowed'">남은 재도전 {{ practice.remaining }}회</template>
+            <template v-else-if="practice.state === 'limit'">이 문항은 재도전을 모두 사용했어요(3회). 다른 문항을 연습해 보세요.</template>
+            <template v-else-if="practice.state === 'demoOther'">데모에서는 먼저 볼 문항(4번)으로 재도전을 체험할 수 있어요.</template>
+            <template v-else-if="practice.state === 'demoUsed'">데모에서는 재도전을 한 번까지 체험할 수 있어요.</template>
+          </span>
+        </div>
       </div>
     </template>
   </article>
@@ -268,6 +281,12 @@ const detailId = id => `eval-q${props.item.number}-${id}`
 .fix-line + .fix-line { margin-top: var(--space-1); }
 .fix-label { display: inline-block; margin-right: var(--space-2); color: var(--color-brand-hover); font-weight: var(--fw-bold); }
 .fix-note { margin: var(--space-2) 0 0; color: var(--color-text-secondary); font-size: var(--fs-xs); line-height: 1.6; }
+
+.practice { margin-top: var(--space-4); padding-top: var(--space-4); border-top: 1px solid var(--color-border); }
+.practice-status { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-2); margin: 0 0 var(--space-3); color: var(--color-text-secondary); font-size: var(--fs-sm); line-height: 1.7; }
+.practice-status strong { color: var(--color-text); }
+.practice-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+.practice-note { color: var(--color-text-secondary); font-size: var(--fs-xs); line-height: 1.6; word-break: keep-all; }
 
 @media (max-width: 600px) {
   .eval-card { padding: var(--space-4); }

@@ -8,6 +8,7 @@ import AppCard from './common/AppCard.vue'
 import AppNotice from './common/AppNotice.vue'
 import { isDemoMode } from '../demo/demoMode.js'
 import { evaluationReportLines, rubric } from '../services/interviewEvaluation.js'
+import { retryReportLines } from '../services/interviewRetry.js'
 
 import {
   loadInterviewFeedback,
@@ -28,6 +29,11 @@ const props = defineProps({
   },
   // 루브릭 평가 결과 (있으면 다운로드에 섹션 추가, 화면의 대표 강점·먼저 보완할 점은 평가 요약 카드가 대신 보여 줌)
   evaluation: {
+    type: Object,
+    default: null
+  },
+  // 재도전 기록 (있으면 다운로드에 섹션 추가)
+  retryStore: {
     type: Object,
     default: null
   }
@@ -252,6 +258,13 @@ function downloadReport() {
     if (props.evaluation) {
       addSection(`07. 문항별 루브릭 평가 (${rubric.status})`)
       evaluationReportLines(props.evaluation, props.history).forEach(line => addLine(line))
+    }
+
+    // 재도전 기록 (재도전이 있을 때만)
+    const retryLines = props.evaluation && props.retryStore ? retryReportLines(props.retryStore, props.evaluation, props.history) : []
+    if (retryLines.length) {
+      addSection('08. 재도전 기록')
+      retryLines.forEach(line => addLine(line))
     }
 
     // 안내

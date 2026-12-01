@@ -156,3 +156,27 @@ export function splitByEvidence(answer, evidenceList) {
   if (cursor < (answer || '').length) parts.push({ text: answer.slice(cursor), evidenceIndex: null })
   return parts
 }
+
+// 문항 평가의 모든 기준 근거를 모아, 겹치거나 포함되는 근거를 하나의 표시 구간으로 합칩니다.
+// 반환: [{ start, end, text }] (위치 순). 원문과 맞지 않는 근거는 뺍니다.
+export function mergeEvidenceRanges(answer, item) {
+  const list = []
+  for (const criterion of item?.criteria || []) {
+    for (const evidence of criterion.evidence || []) {
+      if (evidenceMatches(answer, evidence)) list.push({ start: evidence.start, end: evidence.end })
+    }
+  }
+  list.sort((a, b) => a.start - b.start || b.end - a.end)
+  const merged = []
+  for (const range of list) {
+    const last = merged[merged.length - 1]
+    if (last && range.start < last.end) last.end = Math.max(last.end, range.end)
+    else merged.push({ ...range })
+  }
+  return merged.map(range => ({ ...range, text: answer.slice(range.start, range.end) }))
+}
+
+// 근거가 몇 번째 표시 구간에 들어 있는지 (1부터, 없으면 0)
+export function rangeNumber(ranges, evidence) {
+  return ranges.findIndex(range => evidence.start >= range.start && evidence.end <= range.end) + 1
+}

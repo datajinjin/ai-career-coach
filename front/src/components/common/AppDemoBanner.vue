@@ -17,7 +17,8 @@ const STEPS = [
   { id: 'analysis', label: '자소서 분석' },
   { id: 'edit', label: '첨삭' },
   { id: 'interview', label: '면접' },
-  { id: 'report', label: '리포트' }
+  { id: 'report', label: '리포트' },
+  { id: 'retry', label: '다시 답하기' }
 ]
 const exitLabel = isDemoBuild() ? '처음부터 다시' : '데모 종료'
 </script>
@@ -33,7 +34,7 @@ const exitLabel = isDemoBuild() ? '처음부터 다시' : '데모 종료'
         <ol>
           <li v-for="(step, index) in STEPS" :key="step.id">
             <button
-              v-if="props.navigable && step.id !== 'report'"
+              v-if="props.navigable && step.id !== 'report' && step.id !== 'retry'"
               type="button"
               :class="['demo-step', { 'is-current': props.current === step.id }]"
               :aria-current="props.current === step.id ? 'step' : undefined"
