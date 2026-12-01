@@ -1,7 +1,117 @@
 {
   "schemaVersion": 1,
   "targets": {
-    "resume": null,
-    "interview": null
+    "resume": {
+      "schemaVersion": 1,
+      "target": "resume",
+      "runId": "resume-2026-12-01T16-35-41-760Z",
+      "createdAt": "2026-12-01T16:35:41.760Z",
+      "date": "2026-12-01",
+      "model": "gpt-6-luna",
+      "modelSource": "response",
+      "rubricVersion": "resume-rubric-2026.12-v1",
+      "golden": {
+        "version": 1,
+        "status": "초안 — 사람 검토 전 (수준 순서가 자연스러운지 검토 필요)",
+        "sets": 6,
+        "answers": 18
+      },
+      "runs": 5,
+      "evaluations": {
+        "planned": 90,
+        "succeeded": 90,
+        "failed": 0
+      },
+      "metrics": {
+        "orderAccuracy": 1,
+        "extremeOrderAccuracy": 1,
+        "repeatAgreement": 0.9357,
+        "undeterminedRate": 0.0167,
+        "quoteVerifiedRate": 0.9818,
+        "quoteRelocatedRate": 0
+      },
+      "counts": {
+        "orderPairs": 90,
+        "agreementKeys": 84,
+        "decidableCriteria": 420,
+        "undetermined": 7,
+        "quotesReturned": 878,
+        "quotesVerified": 862,
+        "quotesRelocated": 0
+      },
+      "targets": {
+        "orderAccuracy": 0.9,
+        "repeatAgreement": 0.8,
+        "undeterminedRateMax": 0.2
+      },
+      "tokens": {
+        "evaluations": 90,
+        "avgInput": 1949,
+        "avgOutput": 890
+      },
+      "agreement": null,
+      "rubricCurrentVersion": "resume-rubric-2026.12-v1",
+      "rubricMatches": true,
+      "droppedQuotes": 16,
+      "targetsMet": {
+        "orderAccuracy": true,
+        "repeatAgreement": true,
+        "undeterminedRate": true
+      }
+    },
+    "interview": {
+      "schemaVersion": 1,
+      "target": "interview",
+      "runId": "interview-2026-12-01T17-12-02-082Z",
+      "createdAt": "2026-12-01T17:12:02.082Z",
+      "date": "2026-12-01",
+      "model": "gpt-6-luna",
+      "modelSource": "server-env-default",
+      "rubricVersion": "rubric-2026.11-v1",
+      "golden": {
+        "version": 1,
+        "status": "초안 — 사람 검토 전 (수준 순서가 자연스러운지 검토 필요)",
+        "sets": 7,
+        "answers": 21
+      },
+      "runs": 5,
+      "evaluations": {
+        "planned": 105,
+        "succeeded": 105,
+        "failed": 0
+      },
+      "metrics": {
+        "orderAccuracy": 0.9524,
+        "extremeOrderAccuracy": 1,
+        "repeatAgreement": 0.9333,
+        "undeterminedRate": 0.0071,
+        "quoteVerifiedRate": 0.9956,
+        "quoteRelocatedRate": null
+      },
+      "counts": {
+        "orderPairs": 105,
+        "agreementKeys": 84,
+        "decidableCriteria": 420,
+        "undetermined": 3,
+        "quotesReturned": 679,
+        "quotesVerified": 676,
+        "quotesRelocated": null
+      },
+      "targets": {
+        "orderAccuracy": 0.9,
+        "repeatAgreement": 0.8,
+        "undeterminedRateMax": 0.2
+      },
+      "tokens": null,
+      "agreement": null,
+      "rubricCurrentVersion": "rubric-2026.11-v1",
+      "rubricMatches": true,
+      "droppedQuotes": 3,
+      "targetsMet": {
+        "orderAccuracy": true,
+        "repeatAgreement": true,
+        "undeterminedRate": true
+      }
+    }
   }
 }

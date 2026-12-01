@@ -46,6 +46,8 @@ function validateSummary(summary, target) {
   for (const key of COUNT_KEYS) check(isCount(summary.counts?.[key] ?? null), `counts.${key}는 0 이상의 정수 또는 null`)
   const c = summary.counts || {}
   if (Number.isInteger(c.quotesReturned) && Number.isInteger(c.quotesVerified)) check(c.quotesVerified <= c.quotesReturned, '확인된 인용 수가 AI 인용 수보다 많아요')
+  const tk = summary.tokens
+  check(tk === null || tk === undefined || ([tk.evaluations, tk.avgInput, tk.avgOutput].every(v => Number.isInteger(v) && v >= 0)), 'tokens는 null 또는 평가 수·평균 입력·평균 출력 토큰(정수)')
   const t = summary.targets || {}
   check([t.orderAccuracy, t.repeatAgreement, t.undeterminedRateMax].every(v => typeof v === 'number' && v >= 0 && v <= 1), 'targets 값')
   return errors
@@ -82,6 +84,8 @@ function publishSummary(summary, agreement = null) {
     metrics: Object.fromEntries(METRIC_KEYS.map(key => [key, summary.metrics?.[key] ?? null])),
     counts: Object.fromEntries(COUNT_KEYS.map(key => [key, summary.counts?.[key] ?? null])),
     targets: { orderAccuracy: summary.targets.orderAccuracy, repeatAgreement: summary.targets.repeatAgreement, undeterminedRateMax: summary.targets.undeterminedRateMax },
+    // 평균 토큰 (면접 평가 API는 토큰 수를 돌려주지 않아 null)
+    tokens: summary.tokens ? { evaluations: summary.tokens.evaluations, avgInput: summary.tokens.avgInput, avgOutput: summary.tokens.avgOutput } : null,
     agreement: agreement
       ? {
           createdAt: agreement.createdAt,
