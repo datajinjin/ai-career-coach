@@ -36,13 +36,17 @@ ai-career-coach/
 │   ├── server.cjs                   # ★ 실제 진입점: 면접 API, 음성 API, 자소서 라우터 연결
 │   ├── routes/
 │   │   ├── resumeAnalysis.cjs       # POST /api/resume/analyze — 자기소개서 분석
-│   │   └── resumeEdit.cjs           # POST /api/resume/edit — 자기소개서 첨삭
+│   │   ├── resumeEdit.cjs           # POST /api/resume/edit — 자기소개서 첨삭
+│   │   └── resumeEvaluate.cjs       # POST /api/resume/evaluate — 자기소개서 근거 인용 평가
 │   ├── routes/interviewEvaluate.cjs # POST /api/interview/evaluate — 루브릭 평가
 │   ├── rubric/                      # 루브릭 정의(JSON, 베타 기준)와 근거 인용 검증 로직
-│   ├── eval/goldenAnswers.json      # 일관성 측정용 기준 답변 (7세트 × 3수준, 가상)
+│   ├── eval/goldenAnswers.json      # 일관성 측정용 기준 답변 (면접, 7세트 × 3수준, 가상)
+│   ├── eval/resumeGoldenAnswers.json # 일관성 측정용 기준 답변 (자기소개서, 6세트 × 3수준, 가상)
+│   ├── eval/humanRatings.*.template.csv # 사람 평가 기록표 (일치도 비교용)
 │   ├── tests/                       # 단위·통합 테스트 (npm test)
 │   ├── scripts/smokeTest.cjs        # 전체 흐름 점검 스크립트 (npm run smoke)
 │   ├── scripts/evalConsistency.cjs  # 루브릭 평가 일관성 측정 (npm run eval:consistency)
+│   ├── scripts/evalAgreement.cjs    # AI 판정과 사람 판정 일치도 (npm run eval:agreement, API 호출 없음)
 │   ├── testInterviewerVoice.cjs     # 면접관 음성 생성 테스트 스크립트 (WAV 파일 저장)
 │   ├── .env.example                 # 환경변수 예시 (복사해 .env로 사용)
 │   └── package.json
@@ -114,6 +118,7 @@ cp .env.example .env
 | `AUDIO_MODEL` | 아니요 | `gpt-audio-1.5` | 면접관 음성 모델 |
 | `RESUME_ANALYSIS_MODEL` | 아니요 | `gpt-4.1-mini` | 자기소개서 분석 모델 |
 | `RESUME_EDIT_MODEL` | 아니요 | `RESUME_ANALYSIS_MODEL` → `gpt-4.1-mini` | 자기소개서 첨삭 모델 |
+| `RESUME_EVALUATION_MODEL` | 아니요 | `INTERVIEW_MODEL` → `gpt-6-luna` | 자기소개서 근거 인용 평가 모델 |
 
 > `gpt-4.1-mini`는 OpenAI 모델 페이지에 지원 종료 예정으로 표시되어 있습니다. 모델을 바꾸면 결과 형식과 품질을 다시 확인해 주세요.
 
@@ -125,16 +130,26 @@ npm start
 
 #### 전체 흐름 점검 (선택)
 
-서버를 켠 상태에서 다른 터미널로 실행하면 면접(첫 질문 → 다음 질문 13회 → 종합 피드백)과 자기소개서 분석·첨삭을 실제로 호출해 단계별 성공 여부와 시간을 보여 줍니다. 실제 OpenAI 비용이 발생합니다(추정: 음성 제외 약 0.03달러, 루브릭 평가 포함). 예시 데이터는 모두 가상입니다.
+서버를 켠 상태에서 다른 터미널로 실행하면 면접(첫 질문 → 다음 질문 13회 → 종합 피드백)과 자기소개서 분석·첨삭·근거 평가를 실제로 호출해 단계별 성공 여부와 시간을 보여 줍니다. 실제 OpenAI 비용이 발생합니다(추정: 음성 제외 약 0.03달러, 루브릭 평가 포함). 예시 데이터는 모두 가상입니다.
 
 ```bash
 npm run smoke
 ```
 
-루브릭 평가 일관성 측정(기준 답변 21개 × 5회, 추정 약 0.06달러). 순서 정확도·반복 일치율·판단 보류 비율·인용 검증 통과율을 보여 줍니다. 목표값은 이 프로젝트가 정한 사전 기준입니다.
+루브릭 평가 일관성 측정. 순서 정확도·반복 일치율·판단 보류 비율·인용 검증 통과율(자기소개서는 인용 재배치 비율과 평균 토큰도)을 보여 줍니다. 목표값은 이 프로젝트가 정한 사전 기준이며 업계 표준이 아닙니다.
 
 ```bash
-npm run eval:consistency
+npm run eval:consistency                     # 면접 답변 21개 × 5회 (추정 약 0.06달러)
+npm run eval:consistency -- --target resume  # 자기소개서 18개 × 5회 (추정 약 0.13달러)
+```
+
+결과는 `backend/eval/results/`(git 제외)에 저장됩니다. `summary-<target>-latest.json`에는 지표·날짜·모델·기준 답변 수·루브릭 버전만 담기고(답변 원문 없음), `judgments-<target>-*.jsonl`에는 기준 판정이 한 줄씩 담깁니다.
+
+사람 평가와 비교하려면(API 호출 없음): 기록표를 만든 뒤 `eval/humanRatings.<target>.csv`로 저장하고 평가자마다 익명 번호(R1, R2…)와 판정을 적어 실행합니다. 일치율과 가중 카파(이차 가중)를 AI ↔ 평가자, 평가자 ↔ 평가자로 계산합니다.
+
+```bash
+npm run eval:agreement -- --target resume --make-template
+npm run eval:agreement -- --target resume
 ```
 
 테스트(실제 API 호출 없음):
@@ -195,6 +210,7 @@ node testInterviewerVoice.cjs
 | POST | `/api/interview/speech` | 면접관 대사를 WAV 음성으로 반환 (`text`, `voiceGender`, `personality`) |
 | POST | `/api/resume/analyze` | 자기소개서 분석 (`company`, `position`, `question`, `answer`, 답변 50자 이상) |
 | POST | `/api/resume/edit` | 자기소개서 첨삭 (분석과 같은 입력, 답변 50~5,000자, 선택 `charLimit` 100~5,000) |
+| POST | `/api/resume/evaluate` | 자기소개서 근거 인용 평가 (분석과 같은 입력, 답변 50~5,000자, 문항 하나). 분석·첨삭 API와 별도 경로 |
 
 ## 참고 사항
 
