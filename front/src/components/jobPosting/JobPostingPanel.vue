@@ -270,7 +270,7 @@ function clearPosting() {
 .mini-label { color: var(--color-text-secondary); font-size: var(--fs-xs); font-weight: var(--fw-bold); }
 .evidence { margin: var(--space-1) 0 0; color: var(--color-text-secondary); font-size: var(--fs-sm); line-height: 1.7; word-break: keep-all; overflow-wrap: anywhere; }
 .evidence-label { margin-right: var(--space-2); color: var(--color-text); font-weight: var(--fw-bold); }
-.add { justify-self: start; }
+.add, .body > .link-button { justify-self: start; }
 .original { margin: 0; padding: var(--space-3); border-radius: var(--radius-md); background: var(--color-surface-muted); color: var(--color-text); font-size: var(--fs-sm); line-height: 1.9; white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; }
 .confirm { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-2); color: var(--color-text); font-size: var(--fs-md); font-weight: var(--fw-bold); cursor: pointer; }
 .confirm.disabled { color: var(--color-text-secondary); cursor: default; }

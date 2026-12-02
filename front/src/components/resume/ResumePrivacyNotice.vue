@@ -21,9 +21,14 @@ const open = ref(false)
 const lead = computed(() => (props.variant === 'posting'
   ? '공고 외에 이름·연락처 등 개인정보는 넣지 마세요.'
   : '이름·연락처·주소 등 개인정보는 빼고 입력해 주세요.'))
+// 받침이 있으면 '을', 없으면 '를' (예: 첨삭을, 질문 생성을, 평가를)
+const objectParticle = word => {
+  const code = (word || '').trim().slice(-1).charCodeAt(0) - 0xac00
+  return code >= 0 && code <= 11171 && code % 28 !== 0 ? '을' : '를'
+}
 const line = computed(() => (demo
   ? `${lead.value} 데모에서는 어디로도 전송되지 않아요.`
-  : `${lead.value} ${props.purpose}를 위해 입력 내용이 외부 AI 서비스(OpenAI)로 전송돼요.`))
+  : `${lead.value} ${props.purpose}${objectParticle(props.purpose)} 위해 입력 내용이 외부 AI 서비스(OpenAI)로 전송돼요.`))
 const warning = computed(() => personalInfoMessage(detectPersonalInfo(...props.texts), props.variant === 'posting' ? 'posting' : 'default'))
 </script>
 
