@@ -14,7 +14,9 @@ const props = defineProps({
   retrying: { type: Boolean, default: false },
   headingLevel: { type: Number, default: 3 },
   // 재도전 정보 (W4): { state: 'allowed' | 'limit' | 'demoOther' | 'demoUsed', remaining, latest: { attempt, points, max, label } | null }
-  practice: { type: Object, default: null }
+  practice: { type: Object, default: null },
+  // 채용공고 정보 { basis: { value } | null, linked: { name, quote, source } | null } (선택)
+  job: { type: Object, default: null }
 })
 const emit = defineEmits(['retry', 'practice', 'practice-history'])
 
@@ -59,6 +61,18 @@ const detailId = id => `eval-q${props.item.number}-${id}`
     </header>
 
     <p class="eval-question">{{ record.question }}</p>
+    <div v-if="job" class="job-lines">
+      <p v-if="job.basis" class="job-line">
+        <span class="job-label">질문 근거</span>
+        <template v-if="job.basis.value?.source === 'posting'">공고 역량 {{ job.basis.value.competencyName }} · “{{ job.basis.value.text }}”</template>
+        <template v-else-if="job.basis.value?.source === 'user'">직접 입력한 역량 {{ job.basis.value.competencyName }}</template>
+        <template v-else>이 질문의 공고 근거는 확인하지 못했어요.</template>
+      </p>
+      <p v-if="job.linked" class="job-line">
+        <span class="job-label">연결된 공고 역량</span>{{ job.linked.name }}<template v-if="job.linked.quote"> · 공고 근거 “{{ job.linked.quote }}”</template><template v-else> (직접 입력)</template>
+        <span class="job-note">판정에는 쓰지 않는 참고 표시예요.</span>
+      </p>
+    </div>
 
     <div class="eval-answer">
       <span class="answer-tag">내 답변</span>
@@ -162,6 +176,10 @@ const detailId = id => `eval-q${props.item.number}-${id}`
 
 <style scoped src="../../styles/evaluation.css"></style>
 <style scoped>
+.job-lines { display: grid; gap: var(--space-1); margin-top: var(--space-2); }
+.job-line { margin: 0; color: var(--color-text-secondary); font-size: var(--fs-sm); line-height: 1.7; word-break: keep-all; overflow-wrap: anywhere; }
+.job-label { margin-right: var(--space-2); color: var(--color-brand-hover); font-weight: var(--fw-bold); }
+.job-note { margin-left: var(--space-2); color: var(--color-text-secondary); font-size: var(--fs-xs); }
 .eval-card {
   padding: var(--space-5) var(--space-6);
   border: 1px solid var(--color-border);

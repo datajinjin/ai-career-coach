@@ -13,6 +13,9 @@ export const TARGET_TABS = [
 
 export const GOAL_NOTE = '사전 목표는 이 프로젝트가 측정 전에 정한 기준이에요. 업계 표준이 아니에요.'
 export const NOT_APPLICABLE = '해당 없음'
+export const JOB_POSTING_NOT_MEASURED = '채용공고를 넣은 면접의 평가는 이 측정에 포함되지 않았어요.'
+// 설정 화면(services/jobPostingStore.mjs)과 같은 문장
+export const DEFENSE_NOTE = '지시문 방어는 여러 겹으로 위험을 줄이지만 완전하지 않아요.'
 export const CONSISTENCY_NOTE = '이 측정은 AI가 만든 기준 답변에 대한 판정의 일관성이에요. 사람 평가와의 일치도가 아니에요.'
 
 const pct = value => (value === null || value === undefined ? '측정 안 됨' : `${(Math.round(value * 1000) / 10).toFixed(1)}%`)
@@ -115,6 +118,11 @@ export function limitations(data, target) {
     '재도전의 "변화 작음(±1점)" 기준은 통계적으로 계산한 오차 범위가 아니라 이 서비스가 정한 제안값이에요.',
     GOAL_NOTE
   ]
+  if (target === 'interview') {
+    // 채용공고 맞춤 질문(W7): 측정은 공고 없이 했고, 지시문 방어는 완전하지 않습니다.
+    list.push(JOB_POSTING_NOT_MEASURED)
+    list.push(DEFENSE_NOTE)
+  }
   if (target === 'interview' && data?.modelSource === 'server-env-default') {
     list.push('면접 평가 API는 모델 이름을 돌려주지 않아서, 모델은 측정 스크립트를 실행한 환경 설정을 기준으로 적었어요.')
   }

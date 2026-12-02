@@ -4,6 +4,7 @@ import { ref, computed, onMounted } from 'vue'
 
 import InterviewSetup from './InterviewSetup.vue'
 import InterviewRoom from './InterviewRoom.vue'
+import { loadJobContext, rememberJobContext } from '../services/interviewJobContext.js'
 import AppHeader from './common/AppHeader.vue'
 import AppFooter from './common/AppFooter.vue'
 import AppButton from './common/AppButton.vue'
@@ -40,6 +41,8 @@ const hasResumeContext = computed(() =>
 
 const activeResumeContext = ref(null)
 const RESUME_INTERVIEW_STORAGE_KEY = 'ai_career_coach_interview_resume_context_v1'
+// 채용공고 맞춤 정보 { context, bases } (services/interviewJobContext.js)
+const activeJobInfo = ref(null)
 
 // 기존 면접의 자동 저장과 별도로 자소서 참고 자료도 복원합니다.
 function rememberInterviewResume(context, settings, firstQuestion) {
@@ -140,7 +143,7 @@ onMounted(() => {
 // 2. 새로운 면접 시작
 // ==========================================
 
-async function startInterview(settings) {
+async function startInterview(settings, jobContext = null) {
   if (loading.value) return
 
   loading.value = true
@@ -150,6 +153,7 @@ async function startInterview(settings) {
   position.value = settings.position
   personality.value = settings.personality
   activeResumeContext.value = resumeContextFor(settings)
+  activeJobInfo.value = jobContext ? { context: jobContext, bases: {} } : null
 
   try {
     // 기존 면접 설정 전달
@@ -198,6 +202,7 @@ async function startInterview(settings) {
 
     savedDraft.value = draft
     rememberInterviewResume(activeResumeContext.value, settings, question.value)
+    rememberJobContext(jobContext, settings, question.value)
 
     if (!draft) {
       console.warn(
@@ -257,6 +262,7 @@ function resumeInterview() {
 
   // API를 다시 호출하지 않고 면접실 복원
   activeResumeContext.value = restoreInterviewResume(settings, room)
+  activeJobInfo.value = loadJobContext(settings, room.history?.[0]?.question || room.question)
   screen.value = 'interview'
 
   console.log('저장된 면접 불러오기 완료')
@@ -399,6 +405,7 @@ function goBack() {
       :initial-question-number="initialQuestionNumber"
       :total-questions="totalQuestions"
       :resume-context="activeResumeContext"
+      :job-info="activeJobInfo"
       @back="goBack"
       @open-resume="emit('open-resume')"
     />

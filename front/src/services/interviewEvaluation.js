@@ -20,7 +20,8 @@ const REQUEST_TIMEOUT_MS = 90000
 const LEVELS = ['좋음', '보통', '보완 필요', '판단 보류', '해당 없음']
 
 // 평가 요청 결과: { status: 'ok', evaluation } | { status: 'unavailable' } | { status: 'error', message }
-export async function requestEvaluation(settings, history, numbers = null) {
+// jobContext(선택): 확정한 채용공고 역량. 있으면 문항마다 연결된 역량(linkedCompetency)을 함께 받습니다(판정 기준은 그대로).
+export async function requestEvaluation(settings, history, numbers = null, jobContext = null) {
   const items = history
     .map((item, index) => ({
       number: Number.isInteger(item.number) ? item.number : index + 1,
@@ -36,7 +37,7 @@ export async function requestEvaluation(settings, history, numbers = null) {
     const response = await apiFetch(`${API_BASE_URL}/api/interview/evaluate`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...settings, items }),
+      body: JSON.stringify({ ...settings, items, ...(jobContext ? { jobContext } : {}) }),
       signal: controller.signal
     })
     // 평가 API가 없는 서버(이전 버전)면 조용히 기존 화면을 유지합니다.

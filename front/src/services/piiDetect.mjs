@@ -24,8 +24,11 @@ export function detectPersonalInfo(...texts) {
   return Object.keys(PATTERNS).filter(kind => PATTERNS[kind].some(pattern => pattern.test(text)))
 }
 
-export function personalInfoMessage(kinds) {
+export function personalInfoMessage(kinds, variant = 'default') {
   if (!kinds.length) return ''
   const names = kinds.map(kind => PII_LABELS[kind]).join('·')
+  if (variant === 'posting') {
+    return `공고에 ${names}로 보이는 내용이 있어요. 역량 분석에는 필요 없으니 지우고 붙여도 돼요. (이 확인은 브라우저 안에서만 해요)`
+  }
   return `${names}로 보이는 내용이 있어요. 꼭 필요하지 않다면 지워 주세요. (이 확인은 브라우저 안에서만 해요)`
 }
