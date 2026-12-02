@@ -12,6 +12,7 @@ export const TARGET_TABS = [
 ]
 
 export const GOAL_NOTE = '사전 목표는 이 프로젝트가 측정 전에 정한 기준이에요. 업계 표준이 아니에요.'
+export const NOT_APPLICABLE = '해당 없음'
 export const CONSISTENCY_NOTE = '이 측정은 AI가 만든 기준 답변에 대한 판정의 일관성이에요. 사람 평가와의 일치도가 아니에요.'
 
 const pct = value => (value === null || value === undefined ? '측정 안 됨' : `${(Math.round(value * 1000) / 10).toFixed(1)}%`)
@@ -68,16 +69,18 @@ export function metricRows(data) {
       goal: { text: '—', met: null }
     }
   ]
-  if (m.quoteRelocatedRate !== null && m.quoteRelocatedRate !== undefined) {
-    rows.push({
-      id: 'quoteRelocatedRate',
-      label: '인용 재배치 비율',
-      value: pct(m.quoteRelocatedRate),
-      detail: Number.isInteger(c.quotesRelocated) ? `확인된 인용 ${count(c.quotesVerified)}개 중 ${count(c.quotesRelocated)}개` : '',
-      description: '확인된 인용 중 AI가 가리킨 문장이 아닌 곳에서 찾은 비율이에요. 답변 전체에서 딱 한 번 나올 때만 인정해요.',
-      goal: { text: '—', met: null }
-    })
-  }
+  // 면접 평가는 문장 번호로 인용을 찾지 않아 재배치 개념이 없습니다(null → 해당 없음).
+  const relocated = m.quoteRelocatedRate !== null && m.quoteRelocatedRate !== undefined
+  rows.push({
+    id: 'quoteRelocatedRate',
+    label: '인용 재배치 비율',
+    value: relocated ? pct(m.quoteRelocatedRate) : NOT_APPLICABLE,
+    detail: relocated
+      ? (Number.isInteger(c.quotesRelocated) ? `확인된 인용 ${count(c.quotesVerified)}개 중 ${count(c.quotesRelocated)}개` : '')
+      : '면접 평가는 문장 번호로 인용을 찾지 않아요',
+    description: '확인된 인용 중 AI가 가리킨 문장이 아닌 곳에서 찾은 비율이에요. 답변 전체에서 딱 한 번 나올 때만 인정해요.',
+    goal: { text: '—', met: null }
+  })
   return rows
 }
 
@@ -89,6 +92,12 @@ export function measurementFacts(data) {
     { label: '모델', value: data.modelSource === 'server-env-default' ? `${data.model} (측정 스크립트 환경 설정 기준)` : data.model },
     { label: '기준 답변', value: `${count(data.golden.answers)}개 (${count(data.golden.sets)}세트 × 3수준) × ${count(data.runs)}회 = 평가 ${count(data.evaluations.planned)}회 (성공 ${count(data.evaluations.succeeded)}회)` },
     { label: '기준 답변 상태', value: data.golden.status || '—' },
+    {
+      label: '평균 토큰',
+      value: data.tokens
+        ? `입력 ${count(data.tokens.avgInput)} · 출력 ${count(data.tokens.avgOutput)} (평가 ${count(data.tokens.evaluations)}회 평균)`
+        : `${NOT_APPLICABLE} (면접 평가 API는 토큰 수를 돌려주지 않아요)`
+    },
     { label: '평가 기준', value: data.rubricVersion }
   ]
 }

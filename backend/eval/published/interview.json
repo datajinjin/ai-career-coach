@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "target": "interview",
+  "runId": "interview-2026-12-01T17-12-02-082Z",
+  "createdAt": "2026-12-01T17:12:02.082Z",
+  "date": "2026-12-01",
+  "model": "gpt-6-luna",
+  "modelSource": "server-env-default",
+  "rubricVersion": "rubric-2026.11-v1",
+  "golden": {
+    "version": 1,
+    "status": "초안 — 사람 검토 전 (수준 순서가 자연스러운지 검토 필요)",
+    "sets": 7,
+    "answers": 21
+  },
+  "runs": 5,
+  "evaluations": {
+    "planned": 105,
+    "succeeded": 105,
+    "failed": 0
+  },
+  "metrics": {
+    "orderAccuracy": 0.9524,
+    "extremeOrderAccuracy": 1,
+    "repeatAgreement": 0.9333,
+    "undeterminedRate": 0.0071,
+    "quoteVerifiedRate": 0.9956,
+    "quoteRelocatedRate": null
+  },
+  "counts": {
+    "orderPairs": 105,
+    "agreementKeys": 84,
+    "decidableCriteria": 420,
+    "undetermined": 3,
+    "quotesReturned": 679,
+    "quotesVerified": 676,
+    "quotesRelocated": null
+  },
+  "targets": {
+    "orderAccuracy": 0.9,
+    "repeatAgreement": 0.8,
+    "undeterminedRateMax": 0.2
+  },
+  "tokens": null,
+  "agreement": null
+}
