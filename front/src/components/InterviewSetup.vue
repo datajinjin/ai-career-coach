@@ -3,6 +3,7 @@ import { nextTick, reactive, ref, watch } from 'vue'
 import AppButton from './common/AppButton.vue'
 import AppNotice from './common/AppNotice.vue'
 import { isDemoMode } from '../demo/demoMode.js'
+import JobPostingPanel from './jobPosting/JobPostingPanel.vue'
 
 const props = defineProps({
   loading: {
@@ -31,6 +32,9 @@ const personality = ref(
 )
 
 // 면접관 성격 (값은 서버의 성격 이름과 같습니다. 설명은 서버 프롬프트의 성격 정의를 옮긴 것)
+// 채용공고 맞춤 질문(선택): 사용자가 확인·체크한 역량만 들어옵니다. 면접 설정(기업·직무·성격)과 따로 전달합니다.
+const jobContext = ref(null)
+
 const PERSONALITIES = [
   { value: '차분한 분석형', description: '침착하고 논리적으로 근거를 차분히 확인해요' },
   { value: '날카로운 검증형', description: '전문성과 근거를 엄격하게 살피되 예의를 지켜요' },
@@ -73,7 +77,7 @@ function startInterview() {
     company: company.value.trim(),
     position: position.value.trim(),
     personality: personality.value
-  })
+  }, jobContext.value)
 }
 </script>
 
@@ -156,6 +160,8 @@ function startInterview() {
             면접관의 얼굴과 목소리(남·여)는 시작할 때 무작위로 정해져요. 이어서 하는 면접에서는 같은 면접관이 유지돼요.
           </p>
         </fieldset>
+
+        <JobPostingPanel :company="company" :position="position" :disabled="loading" @change="value => { jobContext = value }" />
 
         <section v-if="demo" class="before-start" aria-labelledby="setup-before-start">
           <h3 id="setup-before-start">데모 면접 안내</h3>

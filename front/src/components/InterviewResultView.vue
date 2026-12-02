@@ -27,6 +27,8 @@ const props = defineProps({
   position: { type: String, default: '' },
   personality: { type: String, default: '' },
   history: { type: Array, default: () => [] },
+  // 채용공고 맞춤 정보 { context, bases } (선택)
+  jobInfo: { type: Object, default: null },
   expressionSummary: { type: Object, default: null },
   expressionSessionId: { type: String, default: '' }
 })
@@ -61,6 +63,17 @@ const hiddenRecords = computed(() => records.value.slice(RECORDS_OPEN))
 // evalState: loading → ok | error | unavailable(평가 API가 없거나 응답이 비어 있음: 기존 화면만 표시)
 const settings = computed(() => ({ company: props.company, position: props.position, personality: props.personality }))
 const evaluation = ref(null)
+
+// 문항 카드에 보여 줄 채용공고 정보: 질문 근거(basis)와 연결된 공고 역량(평가의 linkedCompetency, 직무 연결 A안)
+function jobInfoFor(item) {
+  const info = props.jobInfo
+  if (!info?.context) return null
+  const key = String(item.number)
+  const basis = Object.prototype.hasOwnProperty.call(info.bases || {}, key) ? { value: info.bases[key] } : null
+  const competency = item.linkedCompetency ? info.context.competencies.find(c => c.id === item.linkedCompetency) : null
+  const linked = competency ? { name: competency.name, quote: competency.evidence?.[0]?.text || '', source: competency.source } : null
+  return basis || linked ? { basis, linked } : null
+}
 const evalState = ref('loading')
 const evalError = ref('')
 const retrying = ref(new Set())
@@ -85,7 +98,7 @@ async function runEvaluation(numbers = null) {
     evalError.value = ''
   }
   try {
-    const result = await requestEvaluation(settings.value, props.history, numbers)
+    const result = await requestEvaluation(settings.value, props.history, numbers, props.jobInfo?.context || null)
     if (result.status === 'ok') {
       evaluation.value = numbers ? mergeEvaluation(evaluation.value, result.evaluation) : result.evaluation
       evalState.value = 'ok'
@@ -243,6 +256,7 @@ async function focusQuestion(number) {
         <EvaluationQuestionCard
           :item="spotlightItem"
           :record="recordFor(spotlightItem.number)"
+          :job="jobInfoFor(spotlightItem)"
           :rubric="rubric"
           spotlight
           :retrying="retrying.has(spotlightItem.number)"
@@ -288,6 +302,7 @@ async function focusQuestion(number) {
               v-else
               :item="item"
               :record="recordFor(item.number)"
+              :job="jobInfoFor(item)"
               :rubric="rubric"
               :retrying="retrying.has(item.number)"
               :practice="practiceInfo(item)"
@@ -308,6 +323,7 @@ async function focusQuestion(number) {
                 v-else
                 :item="item"
                 :record="recordFor(item.number)"
+                :job="jobInfoFor(item)"
                 :rubric="rubric"
                 :retrying="retrying.has(item.number)"
                 :practice="practiceInfo(item)"

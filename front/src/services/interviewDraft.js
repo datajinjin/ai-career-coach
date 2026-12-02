@@ -520,6 +520,8 @@ export function deleteInterviewDraft() {
     appLocalStorage().removeItem('interview_ai_evaluation_v1')
     // 재도전 기록도 함께 지웁니다. (services/interviewRetry.js의 저장 키)
     appLocalStorage().removeItem('interview_ai_retry_v1')
+    // 채용공고 맞춤 정보도 함께 지웁니다. (services/interviewJobContext.js의 저장 키)
+    appLocalStorage().removeItem('ai_career_coach_interview_job_context_v1')
 
     return true
 

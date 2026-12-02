@@ -84,6 +84,29 @@ export function validateScenario(scenario, rubric = null, resumeRubric = null) {
     })
   }
 
+  // 채용공고 맞춤 질문 (W7)
+  const jobPosting = scenario?.target?.jobPosting
+  if (jobPosting) {
+    const text = jobPosting.text.trim()
+    const a = jobPosting.analyze?.analysis
+    check(isText(text, 6000) && text.length >= 100, '채용공고 샘플: 100~6,000자')
+    check(a && a.quality === 'ok' && a.postingLength === text.length, '채용공고 샘플: 분석 응답과 길이')
+    const competencies = a?.competencies || []
+    check(competencies.length >= 1 && competencies.length <= 3, '채용공고 샘플: 역량 1~3개')
+    competencies.forEach(c => {
+      check(/^c[1-9]$/.test(c.id) && isText(c.name, 30) && c.source === 'posting', `채용공고 샘플: 역량 ${c.id} 형식`)
+      check(c.evidence.length > 0 && c.evidence.every(e => text.slice(e.start, e.end) === e.text), `채용공고 샘플: 역량 ${c.id} 인용 위치가 원문과 다름`)
+    })
+    ;(a?.removedSentences || []).forEach(r => check(r.end > r.start && !competencies.some(c => c.evidence.some(e => e.start < r.end && e.end > r.start)), '채용공고 샘플: 걸러낸 문장을 인용하지 않음'))
+    Object.entries(jobPosting.bases || {}).forEach(([number, basis]) => {
+      const turn = (scenario.interview?.turns || []).find(t => t.number === Number(number))
+      check(turn && ['직무 전문성', '전문성 심화 1', '입사 후 목표'].includes(turn.stage), `채용공고 샘플: ${number}번은 공고 반영 단계`)
+      const competency = competencies.find(c => c.id === basis?.competencyId)
+      check(competency && text.slice(basis.start, basis.end) === basis.text && competency.evidence.some(e => basis.start >= e.start && basis.end <= e.end), `채용공고 샘플: ${number}번 근거가 역량 인용 안에 있음`)
+    })
+    Object.values(jobPosting.linked || {}).forEach(id => check(competencies.some(c => c.id === id), `채용공고 샘플: 연결 역량 ${id}`))
+  }
+
   // 면접
   const interview = scenario?.interview || {}
   const turns = interview.turns || []

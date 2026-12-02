@@ -12,6 +12,7 @@ import {
 } from 'vue'
 
 import { requestAPI } from '../services/interviewApi.js'
+import { saveJobBasis } from '../services/interviewJobContext.js'
 import InterviewResultView from './InterviewResultView.vue'
 import FaceExpressionMonitor from './FaceExpressionMonitor.vue'
 import InterviewerVoice from './InterviewerVoice.vue'
@@ -39,11 +40,20 @@ const props = defineProps({
   initialStage: { type: String, default: '아이스브레이킹' },
   initialQuestionNumber: { type: Number, default: 1 },
   totalQuestions: { type: Number, default: 13 },
-  resumeContext: { type: Object, default: null }
+  resumeContext: { type: Object, default: null },
+  // 채용공고 맞춤 정보 { context: { competencies }, bases: { "7": basis | null } } (선택)
+  jobInfo: { type: Object, default: null }
 })
 
 const emit = defineEmits(['back', 'open-resume'])
 const currentQuestion = ref(props.question)
+// 질문 번호별 공고 근거 (공고 반영 단계 질문만, null이면 근거를 확인하지 못함)
+const jobBases = ref({ ...(props.jobInfo?.bases || {}) })
+const currentBasis = computed(() => (
+  props.jobInfo && Object.prototype.hasOwnProperty.call(jobBases.value, String(questionNumber.value))
+    ? { value: jobBases.value[String(questionNumber.value)] }
+    : null
+))
 const currentStage = ref(props.initialStage)
 const questionNumber = ref(props.initialQuestionNumber)
 const answer = ref('')
@@ -609,6 +619,8 @@ async function submitAnswer() {
       personality: props.personality,
       // 자기소개서 문항과 답변을 바탕으로 다음 면접 질문을 생성합니다.
       ...(props.resumeContext ? { resumeContext: props.resumeContext } : {}),
+      // 확정한 채용공고 역량 (공고 원문은 보내지 않음). 서버는 공고 반영 단계에서만 씁니다.
+      ...(props.jobInfo?.context ? { jobContext: props.jobInfo.context } : {}),
       questionNumber: questionNumber.value,
       history: getRecentHistory(),
       question: currentQuestion.value,
@@ -640,6 +652,11 @@ async function submitAnswer() {
     ) throw new Error('질문 순서가 맞지 않아요. 다시 시도해 주세요')
 
     saveCurrentAnswer(userAnswer)
+    if (props.jobInfo && Object.prototype.hasOwnProperty.call(result, 'basis')) {
+      const basis = result.basis && typeof result.basis === 'object' ? result.basis : null
+      jobBases.value = { ...jobBases.value, [String(result.questionNumber)]: basis }
+      saveJobBasis({ company: props.company, position: props.position, personality: props.personality }, history.value[0]?.question, result.questionNumber, basis)
+    }
     currentQuestion.value = result.followupQuestion.trim()
     currentStage.value = result.stage || '면접 진행'
     questionNumber.value = result.questionNumber
@@ -785,6 +802,7 @@ onBeforeUnmount(() => {
     :position="position"
     :personality="personality"
     :history="history"
+    :job-info="jobInfo ? { context: jobInfo.context, bases: jobBases } : null"
     :expression-summary="expressionSummary"
     :expression-session-id="expressionSessionId"
     @back="backToClosing"
@@ -878,6 +896,11 @@ onBeforeUnmount(() => {
           </div>
           <div class="question-copy" aria-live="polite">
             <p>{{ currentQuestion }}</p>
+            <p v-if="currentBasis" class="question-basis">
+              <template v-if="currentBasis.value?.source === 'posting'"><span class="basis-label">공고 근거</span>{{ currentBasis.value.competencyName }} · “{{ currentBasis.value.text }}”</template>
+              <template v-else-if="currentBasis.value?.source === 'user'"><span class="basis-label">직접 입력한 역량 기준</span>{{ currentBasis.value.competencyName }}</template>
+              <template v-else>이 질문의 공고 근거는 확인하지 못했어요.</template>
+            </p>
           </div>
         </section>
 
@@ -1164,6 +1187,8 @@ onBeforeUnmount(() => {
 .sub-label { color: var(--color-text-muted); font-size: var(--fs-xs); white-space: nowrap; }
 /* 긴 질문은 카드 내부에서만 스크롤; 제출 버튼은 아래에서 항상 유지 */
 .question-copy { flex: 1 1 auto; min-height: 0; overflow-y: auto; margin-top: var(--space-3); padding-right: 4px; }
+.question-copy .question-basis { margin-top: var(--space-2); color: var(--color-text-secondary); font-size: var(--fs-sm); font-weight: var(--fw-regular); line-height: 1.7; word-break: keep-all; }
+.question-copy .basis-label { margin-right: var(--space-2); color: var(--color-brand-hover); font-weight: var(--fw-bold); }
 .question-copy p { margin: 0; color: var(--color-text); font-size: var(--fs-fluid-question); font-weight: var(--fw-semibold); line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
 .question-status { flex: 0 0 auto; margin: 5px 0 0; color: var(--color-text-muted); font-size: var(--fs-2xs); }
 .voice-section { flex: 0 0 auto; min-height: 0; }

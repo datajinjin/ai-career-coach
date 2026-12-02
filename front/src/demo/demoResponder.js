@@ -7,6 +7,7 @@
  */
 import rubric from '../data/interviewRubric.json'
 import { buildDemoEvaluationItem, loadDemoScenario, seedDemoIndicators } from './demoData.js'
+import { JOB_POSTING_STAGES } from '../services/jobPostingStore.mjs'
 
 // 로딩 상태가 보이도록 짧게 기다립니다.
 export const DEMO_RESPONSE_DELAY_MS = 450
@@ -108,13 +109,17 @@ export async function demoFetch(input, init = {}) {
         })
       }
       const next = interview.turns.find(item => item.number === number + 1)
+      // 채용공고 역량을 확정했고 공고 반영 단계면 샘플 근거를 함께 돌려줍니다. (서버와 같은 응답 형식)
+      const jobPosting = scenario.target?.jobPosting
+      const jobStage = Boolean(body.jobContext && jobPosting && JOB_POSTING_STAGES.includes(next.stage))
       return json(200, {
         success: true,
         completed: false,
         questionNumber: next.number,
         totalQuestions: interview.totalQuestions,
         stage: next.stage,
-        followupQuestion: next.question
+        followupQuestion: next.question,
+        ...(jobStage ? { basis: jobPosting.bases?.[next.number] || null } : {})
       })
     }
 
@@ -127,8 +132,14 @@ export async function demoFetch(input, init = {}) {
       if (!requested.length) {
         return json(400, { success: false, message: '평가할 답변이 올바르지 않아요.' })
       }
+      // 채용공고 역량을 보냈으면 서버처럼 평가 대상 문항에 연결된 역량 id를 더합니다(확정 역량에 있는 id만).
+      const linked = scenario.target?.jobPosting?.linked || {}
+      const contextIds = Array.isArray(body.jobContext?.competencies) ? body.jobContext.competencies.map(c => c.id) : null
       const items = requested
         .map(item => buildDemoEvaluationItem(scenario, rubric, item))
+        .map(item => (contextIds && !item.excluded
+          ? { ...item, linkedCompetency: contextIds.includes(linked[item.number]) ? linked[item.number] : null }
+          : item))
         .sort((a, b) => a.number - b.number)
       const quotes = items.reduce((sum, item) => sum + (item.criteria || []).reduce((n, c) => n + c.evidence.length, 0), 0)
       return json(200, {
@@ -164,6 +175,16 @@ export async function demoFetch(input, init = {}) {
       return response
         ? json(200, response)
         : json(501, { success: false, error: NOT_IN_DEMO })
+    }
+
+    // 채용공고 핵심 역량 추출: 샘플 공고와 같을 때만 샘플 결과를 돌려줍니다. (인용 위치가 샘플 공고 기준이기 때문)
+    case '/api/job-posting/analyze': {
+      const jobPosting = scenario.target?.jobPosting
+      if (!jobPosting) return json(501, { success: false, message: NOT_IN_DEMO })
+      if (typeof body.posting !== 'string' || body.posting.trim() !== jobPosting.text.trim()) {
+        return json(400, { success: false, message: '데모에서는 샘플 공고만 분석할 수 있어요.' })
+      }
+      return json(200, jobPosting.analyze)
     }
 
     // 자기소개서 근거 인용 평가: 샘플 답변과 같을 때만 샘플 평가를 돌려줍니다. (근거 위치가 샘플 답변 기준이기 때문)

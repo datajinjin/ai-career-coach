@@ -25,6 +25,16 @@ test('데모 샘플: 자소서 근거 평가는 샘플 답변의 해시와 맞�
   assert.deepEqual(scenario.resume.evaluate[2].evaluation.questionType.ids, ['experience'])
 })
 
+test('데모 시나리오 검사: 채용공고 인용·근거 위치가 원문과 다르면 잡아낸다', async () => {
+  const scenario = structuredClone((await load('../src/demo/scenarios/dataAnalyst.js')).default)
+  const { validateScenario } = await load('../src/demo/validateScenario.js')
+  scenario.target.jobPosting.analyze.analysis.competencies[0].evidence[0].start += 1
+  scenario.target.jobPosting.bases['7'].end += 2
+  const errors = validateScenario(scenario, rubric, resumeRubric)
+  assert.ok(errors.some(m => m.includes('인용 위치가 원문과 다름')))
+  assert.ok(errors.some(m => m.includes('7번 근거')))
+})
+
 test('데모 시나리오 검사: 근거 위치가 원문과 다르면 잡아낸다', async () => {
   const scenario = structuredClone((await load('../src/demo/scenarios/dataAnalyst.js')).default)
   const { validateScenario } = await load('../src/demo/validateScenario.js')
