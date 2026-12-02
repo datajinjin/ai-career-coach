@@ -10,6 +10,7 @@ import FaceExpressionFeedback from './FaceExpressionFeedback.vue'
 import EvaluationSummary from './evaluation/EvaluationSummary.vue'
 import EvaluationQuestionCard from './evaluation/EvaluationQuestionCard.vue'
 import RubricGuideDialog from './evaluation/RubricGuideDialog.vue'
+import EvaluationReliabilityPanel from './evaluation/EvaluationReliabilityPanel.vue'
 import RetryPractice from './evaluation/RetryPractice.vue'
 import { loadRetries } from '../services/interviewRetry.js'
 import { attemptsFor, remainingRetries } from '../services/retryStore.mjs'
@@ -64,6 +65,14 @@ const evalState = ref('loading')
 const evalError = ref('')
 const retrying = ref(new Set())
 const guideOpen = ref(false)
+const reliabilityOpen = ref(false)
+// 평가 기준 보기에서 열면: 대화상자를 닫아 포커스가 원래 버튼으로 돌아간 뒤 패널을 엽니다(닫으면 그 버튼으로 복귀).
+async function openReliabilityFromGuide() {
+  guideOpen.value = false
+  await nextTick()
+  await nextTick()
+  reliabilityOpen.value = true
+}
 const demoSpotlight = ref(null)
 const demoScenario = ref(null)
 const showEvaluation = computed(() => evalState.value === 'ok' && Boolean(evaluation.value))
@@ -224,6 +233,7 @@ async function focusQuestion(number) {
         @practice="number => openPractice(number)"
         @retry="runEvaluation()"
         @open-guide="guideOpen = true"
+        @open-reliability="reliabilityOpen = true"
         @focus-question="focusQuestion"
       />
 
@@ -393,7 +403,8 @@ async function focusQuestion(number) {
         </div>
       </footer>
     </div>
-    <RubricGuideDialog :open="guideOpen" :rubric="rubric" @close="guideOpen = false" />
+    <RubricGuideDialog :open="guideOpen" :rubric="rubric" @close="guideOpen = false" @reliability="openReliabilityFromGuide" />
+    <EvaluationReliabilityPanel :open="reliabilityOpen" initial-target="interview" @close="reliabilityOpen = false" />
     <RetryPractice
       v-if="practiceItem && retryStore"
       :key="practiceItem.number"

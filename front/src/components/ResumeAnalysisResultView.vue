@@ -1,7 +1,7 @@
 <script setup>
 import AppDemoTag from './common/AppDemoTag.vue'
 import { isDemoMode } from '../demo/demoMode.js'
-import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import AppHeader from './common/AppHeader.vue'
 import AppFooter from './common/AppFooter.vue'
 import AppCard from './common/AppCard.vue'
@@ -9,6 +9,7 @@ import AppButton from './common/AppButton.vue'
 import AppEmptyState from './common/AppEmptyState.vue'
 import ResumeEvidenceCard from './evaluation/ResumeEvidenceCard.vue'
 import RubricGuideDialog from './evaluation/RubricGuideDialog.vue'
+import EvaluationReliabilityPanel from './evaluation/EvaluationReliabilityPanel.vue'
 import resumeRubric from '../data/resumeRubric.json'
 import { scoreQuestion } from '../services/evaluationScore.mjs'
 import { evaluationPayload } from '../services/resumeEvaluationStore.mjs'
@@ -84,6 +85,14 @@ const legacyExpanded = ref(false)
 // 기존 분석 결과(analysis)와 별개이며, 실패해도 기존 결과 표시는 그대로입니다.
 const evidence = reactive({ status: 'idle', evaluation: null, message: '' })
 const guideOpen = ref(false)
+const reliabilityOpen = ref(false)
+// 기준 보기 대화상자에서 열면: 대화상자를 닫아 포커스가 '기준 보기' 버튼으로 돌아간 뒤 패널을 엽니다(닫으면 그 버튼으로 복귀).
+async function openReliabilityFromGuide() {
+  guideOpen.value = false
+  await nextTick()
+  await nextTick()
+  reliabilityOpen.value = true
+}
 let evidenceController = null
 const evidencePayload = computed(() => (analyzedEntry.value
   ? evaluationPayload({ company: props.result?.company, position: props.result?.position, question: analyzedEntry.value.question, answer: analyzedEntry.value.answer })
@@ -186,6 +195,7 @@ onBeforeUnmount(() => {
         :rubric="resumeRubric"
         @retry="startEvidence"
         @guide="guideOpen = true"
+        @reliability="reliabilityOpen = true"
       />
 
       <AppEmptyState
@@ -330,7 +340,8 @@ onBeforeUnmount(() => {
       <p class="disclaimer">분석 결과는 참고용이며 실제 기업의 평가나 AI 작성 여부 판정이 아니에요. 면접을 시작하면 질문을 만들기 위해 자기소개서 일부가 OpenAI로 전송돼요.</p>
     </main>
     <AppFooter />
-    <RubricGuideDialog :open="guideOpen" :rubric="resumeRubric" title="자기소개서 평가 기준" @close="guideOpen = false" />
+    <RubricGuideDialog :open="guideOpen" :rubric="resumeRubric" title="자기소개서 평가 기준" @close="guideOpen = false" @reliability="openReliabilityFromGuide" />
+    <EvaluationReliabilityPanel :open="reliabilityOpen" initial-target="resume" @close="reliabilityOpen = false" />
   </div>
 </template>
 

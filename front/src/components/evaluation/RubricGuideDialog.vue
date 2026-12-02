@@ -11,7 +11,7 @@ const props = defineProps({
   rubric: { type: Object, required: true },
   title: { type: String, default: '평가 기준' }
 })
-const emit = defineEmits(['close'])
+const emit = defineEmits(['close', 'reliability'])
 
 const dialogRef = ref(null)
 const closeRef = ref(null)
@@ -149,6 +149,10 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown, true))
           </li>
         </ul>
         <p v-else class="text muted">확인된 참고 자료 링크가 아직 없어요.</p>
+
+        <h3 class="section-title">측정 결과와 한계</h3>
+        <p class="text">이 기준으로 한 AI 평가가 얼마나 일관적인지 측정한 결과와, 그 측정으로 알 수 없는 것을 따로 정리했어요.</p>
+        <p class="text"><button type="button" class="link-button" aria-haspopup="dialog" @click="emit('reliability')">측정 결과와 한계 보기</button></p>
       </div>
     </div>
   </div>

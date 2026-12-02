@@ -15,7 +15,7 @@ const props = defineProps({
   answer: { type: String, required: true }, // 앞뒤 공백을 뺀 답변 (근거 위치 기준)
   rubric: { type: Object, required: true }
 })
-const emit = defineEmits(['retry', 'guide'])
+const emit = defineEmits(['retry', 'guide', 'reliability'])
 
 const demo = isDemoMode()
 const evaluation = computed(() => (props.state.status === 'done' ? props.state.evaluation : null))
@@ -48,7 +48,10 @@ const notApplicableNames = computed(() => rows.value.filter(row => row.level ===
     <div class="evidence-head">
       <h2 id="resume-evidence-title" class="evidence-title">근거 평가</h2>
       <span class="beta-chip">{{ rubric.status }}</span>
-      <button type="button" class="link-button" aria-haspopup="dialog" @click="emit('guide')">기준 보기</button>
+      <span class="head-links">
+        <button type="button" class="link-button" aria-haspopup="dialog" @click="emit('guide')">기준 보기</button>
+        <button type="button" class="link-button" aria-haspopup="dialog" @click="emit('reliability')">이 평가는 얼마나 믿을 수 있나요?</button>
+      </span>
     </div>
     <p class="evidence-intro">내 답변에서 그대로 옮긴 문장을 근거로 기준마다 판정해요. 근거를 확인할 수 없는 판정은 '판단 보류'로 둬요.</p>
     <ResumePrivacyNotice id="evidence-privacy" purpose="평가" />
@@ -147,7 +150,7 @@ const notApplicableNames = computed(() => rows.value.filter(row => row.level ===
   font-weight: var(--fw-bold);
   line-height: 1.6;
 }
-.evidence-head .link-button { margin-left: auto; }
+.head-links { display: inline-flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin-left: auto; }
 .evidence-intro { margin: var(--space-2) 0 0; color: var(--color-text-secondary); font-size: var(--fs-md); line-height: 1.7; word-break: keep-all; }
 .evidence-loading { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-4); color: var(--color-text-secondary); font-size: var(--fs-md); }
 .spinner {
