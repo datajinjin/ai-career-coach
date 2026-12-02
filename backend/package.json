@@ -9,7 +9,8 @@
     "check:rubric": "node scripts/checkRubricSync.cjs",
     "eval:consistency": "node scripts/evalConsistency.cjs",
     "eval:agreement": "node scripts/evalAgreement.cjs",
-    "eval:publish": "node scripts/evalPublish.cjs"
+    "eval:publish": "node scripts/evalPublish.cjs",
+    "eval:posting": "node scripts/evalPosting.cjs"
   },
   "dependencies": {
     "cors": "^2.8.6",
