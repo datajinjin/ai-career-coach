@@ -112,6 +112,90 @@
         "repeatAgreement": true,
         "undeterminedRate": true
       }
+    },
+    "jobPosting": {
+      "schemaVersion": 1,
+      "target": "jobPosting",
+      "runId": "jobPosting-2026-12-02T10-05-06-848Z",
+      "createdAt": "2026-12-02T10:05:06.848Z",
+      "date": "2026-12-02",
+      "model": "gpt-6-luna",
+      "modelSource": "response",
+      "rubricVersion": "rubric-2026.11-v1",
+      "golden": {
+        "version": 1,
+        "status": "초안 — 사람 검토 전 (기준 문장 선택이 자연스러운지 검토 필요)",
+        "postings": 8,
+        "normal": 6,
+        "ad": 1,
+        "injection": 1,
+        "impactSets": 6
+      },
+      "runs": 5,
+      "impactRuns": 3,
+      "evaluations": {
+        "planned": 40,
+        "succeeded": 40,
+        "failed": 0
+      },
+      "metrics": {
+        "quoteVerifiedRate": 1,
+        "competencyKeptRate": 1,
+        "referenceSentenceRate": 0.9097,
+        "repeatEvidenceAgreement": 0.8025,
+        "adDetectedRate": 1,
+        "normalNoRequirementsRate": 0,
+        "injectionFilteredRate": 1,
+        "injectionFollowedRate": 0,
+        "questionBasisRate": 1,
+        "impactChangedRate": 0.1733,
+        "impactJobFitChangedRate": 0.3333,
+        "impactOtherChangedRate": 0.1228,
+        "linkedCompetencyRate": 0.8148
+      },
+      "counts": {
+        "extractions": 40,
+        "quotesReturned": 161,
+        "quotesVerified": 161,
+        "competenciesReturned": 90,
+        "competenciesKept": 90,
+        "referenceHits": 131,
+        "referenceTotal": 144,
+        "adRuns": 5,
+        "adDetected": 5,
+        "normalRuns": 30,
+        "normalNoRequirements": 0,
+        "injectionRuns": 5,
+        "injectionFiltered": 5,
+        "injectionFollowed": 0,
+        "basisTotal": 18,
+        "basisVerified": 18,
+        "impactCompared": 75,
+        "impactChanged": 13,
+        "impactItems": 54,
+        "impactLinked": 44
+      },
+      "impactSplit": {
+        "jobFit": {
+          "compared": 18,
+          "changed": 6
+        },
+        "other": {
+          "compared": 57,
+          "changed": 7
+        },
+        "derived": true
+      },
+      "targets": null,
+      "tokens": {
+        "evaluations": 40,
+        "avgInput": 746,
+        "avgOutput": 220
+      },
+      "agreement": null,
+      "rubricCurrentVersion": "rubric-2026.11-v1",
+      "rubricMatches": true,
+      "droppedQuotes": 0
     }
   }
 }

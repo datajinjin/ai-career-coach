@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { textHash } from '../src/services/textHash.mjs'
 import { analysisMatchesPosting, buildJobContext, canAddCompetency, editableCompetencies, evidenceRanges, isEdited, nextUserId, DEFENSE_NOTE, JOB_POSTING_STAGES, POSTING_LIMITS } from '../src/services/jobPostingStore.mjs'
-import { limitations, DEFENSE_NOTE as PANEL_DEFENSE_NOTE, JOB_POSTING_NOT_MEASURED } from '../src/services/reliabilityView.mjs'
+import { limitations, DEFENSE_NOTE as PANEL_DEFENSE_NOTE, JOB_POSTING_SCOPE_NOTE } from '../src/services/reliabilityView.mjs'
 import { detectPersonalInfo, personalInfoMessage } from '../src/services/piiDetect.mjs'
 
 const POSTING = '데이터 분석 신입을 채용합니다. 운행 데이터로 지역과 시간대별 수요 지표를 설계합니다.'
@@ -48,9 +48,10 @@ test('지시문 방어 한계와 측정 범위를 설정 화면·신뢰성 패�
   assert.equal(DEFENSE_NOTE, '지시문 방어는 여러 겹으로 위험을 줄이지만 완전하지 않아요.')
   assert.equal(PANEL_DEFENSE_NOTE, DEFENSE_NOTE)
   const interview = limitations(null, 'interview')
-  assert.ok(interview.includes(DEFENSE_NOTE) && interview.includes(JOB_POSTING_NOT_MEASURED))
-  assert.ok(JOB_POSTING_NOT_MEASURED.includes('채용공고를 넣은 면접의 평가는') && JOB_POSTING_NOT_MEASURED.includes('포함되지 않았어요'))
-  assert.ok(!limitations(null, 'resume').includes(JOB_POSTING_NOT_MEASURED))
+  assert.ok(interview.includes(DEFENSE_NOTE) && interview.includes(JOB_POSTING_SCOPE_NOTE))
+  assert.ok(JOB_POSTING_SCOPE_NOTE.includes('채용공고 없이') && JOB_POSTING_SCOPE_NOTE.includes('평가 영향 측정') && JOB_POSTING_SCOPE_NOTE.includes('사람 평가와의 비교는 아니에요'))
+  assert.ok(!JOB_POSTING_SCOPE_NOTE.includes('포함되지 않았어요'), '이제 평가 영향 측정이 있으므로 예전 문구를 쓰지 않음')
+  assert.ok(!limitations(null, 'resume').includes(JOB_POSTING_SCOPE_NOTE))
   const panel = readFileSync(new URL('../src/components/jobPosting/JobPostingPanel.vue', import.meta.url), 'utf8')
   assert.ok(panel.includes('{{ DEFENSE_NOTE }}'))
 })

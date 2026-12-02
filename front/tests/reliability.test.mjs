@@ -61,7 +61,7 @@ test('사람 평가 일치도 행: 데이터가 있을 때만', () => {
 test('화면용 데이터 파일 형식', () => {
   const data = JSON.parse(readFileSync(new URL('../src/data/evaluationReliability.json', import.meta.url), 'utf8'))
   assert.equal(data.schemaVersion, 1)
-  assert.deepEqual(Object.keys(data.targets).sort(), ['interview', 'resume'])
+  assert.deepEqual(Object.keys(data.targets).sort(), ['interview', 'jobPosting', 'resume'])
 })
 
 // 과장하지 않는 문구: 정확도가 검증된 것처럼 쓰지 않기, 자격·권위 표현 금지

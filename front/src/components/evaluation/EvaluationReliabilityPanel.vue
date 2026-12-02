@@ -9,7 +9,7 @@ import reliability from '../../data/evaluationReliability.json'
 import resumeRubric from '../../data/resumeRubric.json'
 import interviewRubric from '../../data/interviewRubric.json'
 import { isDemoMode } from '../../demo/demoMode.js'
-import { TARGET_TABS, GOAL_NOTE, CONSISTENCY_NOTE, MEASURE_STEPS, agreementRows, limitations, measurementFacts, metricRows } from '../../services/reliabilityView.mjs'
+import { TARGET_TABS, GOAL_NOTE, NO_GOAL_NOTE, MEASURE_STEPS, agreementRows, hasGoals, keyNote, limitations, measurementFacts, metricRows } from '../../services/reliabilityView.mjs'
 
 const props = defineProps({
   open: { type: Boolean, default: false },
@@ -18,7 +18,8 @@ const props = defineProps({
 const emit = defineEmits(['close'])
 
 const demo = isDemoMode()
-const rubrics = { resume: resumeRubric, interview: interviewRubric }
+// 채용공고 탭은 평가 영향에 쓴 면접 평가 기준을 보여 줍니다.
+const rubrics = { resume: resumeRubric, interview: interviewRubric, jobPosting: interviewRubric }
 const active = ref(props.initialTarget)
 const panelRef = ref(null)
 const headingRef = ref(null)
@@ -32,6 +33,8 @@ const rows = computed(() => metricRows(data.value))
 const facts = computed(() => measurementFacts(data.value))
 const limits = computed(() => limitations(data.value, active.value))
 const agreement = computed(() => agreementRows(data.value))
+const showGoals = computed(() => hasGoals(active.value))
+const note = computed(() => keyNote(active.value))
 
 function selectTab(id, focus = false) {
   active.value = id
@@ -141,12 +144,12 @@ onBeforeUnmount(() => {
         :aria-labelledby="`reliability-tab-${active}`"
       >
         <h2 class="panel-title">{{ tab.title }} 측정 결과</h2>
-        <p class="rubric-line">평가 기준 {{ rubric.version }} · {{ rubric.status }}</p>
+        <p class="rubric-line">{{ active === 'jobPosting' ? '평가 영향에 쓴 면접 평가 기준' : '평가 기준' }} {{ rubric.version }} · {{ rubric.status }}</p>
 
         <!-- 측정 결과가 아직 없을 때 -->
         <div v-if="!data" class="empty">
           <p class="empty-title">이 형식으로 측정한 결과가 아직 없어요.</p>
-          <p class="empty-text">{{ CONSISTENCY_NOTE }} 측정하면 이 자리에 측정일·모델·기준 답변 수와 함께 표시돼요.</p>
+          <p class="empty-text">{{ note }} 측정하면 이 자리에 측정일·모델·기준 답변 수와 함께 표시돼요.</p>
           <p class="empty-text">측정 방법(backend 폴더, 서버를 켠 뒤 다른 터미널에서 · 실제 API 비용이 들어요):</p>
           <ol class="steps">
             <li v-for="step in MEASURE_STEPS[active]" :key="step"><code>{{ step }}</code></li>
@@ -163,7 +166,7 @@ onBeforeUnmount(() => {
             <aside class="key-box" aria-labelledby="reliability-key-title">
               <h3 id="reliability-key-title" class="key-title">먼저 알아 둘 점</h3>
               <p class="key-date">측정일 <strong>{{ data.date }}</strong></p>
-              <p class="key-note">{{ CONSISTENCY_NOTE }}</p>
+              <p class="key-note">{{ note }}</p>
               <dl class="facts">
                 <template v-for="fact in facts.filter(item => item.label !== '측정일')" :key="fact.label">
                   <dt>{{ fact.label }}</dt>
@@ -180,7 +183,7 @@ onBeforeUnmount(() => {
                     <th scope="col">지표</th>
                     <th scope="col">결과</th>
                     <th scope="col">무엇을 쟀나요</th>
-                    <th scope="col">사전 목표<span aria-hidden="true">*</span></th>
+                    <th v-if="showGoals" scope="col">사전 목표<span aria-hidden="true">*</span></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -188,16 +191,18 @@ onBeforeUnmount(() => {
                     <th scope="row">{{ row.label }}</th>
                     <td class="value"><strong>{{ row.value }}</strong><span v-if="row.detail" class="detail">{{ row.detail }}</span></td>
                     <td class="description">{{ row.description }}</td>
-                    <td :class="['goal', { 'is-met': row.goal.met === true, 'is-missed': row.goal.met === false }]"><span class="cell-label">사전 목표* </span>{{ row.goal.text }}</td>
+                    <td v-if="showGoals" :class="['goal', { 'is-met': row.goal.met === true, 'is-missed': row.goal.met === false }]"><span class="cell-label">사전 목표* </span>{{ row.goal.text }}</td>
                   </tr>
                 </tbody>
               </table>
-              <p class="footnote"><span aria-hidden="true">* </span>{{ GOAL_NOTE }}</p>
+              <p v-if="showGoals" class="footnote"><span aria-hidden="true">* </span>{{ GOAL_NOTE }}</p>
+              <p v-else class="footnote">{{ NO_GOAL_NOTE }}</p>
             </div>
           </div>
 
           <h3 class="section-title">사람 평가와의 일치도</h3>
-          <p v-if="!agreement.length" class="text">아직 측정하지 않았어요. 사람 평가 기록표(npm run eval:agreement)를 채워 같은 측정과 비교하면 이 자리에 표시돼요.</p>
+          <p v-if="active === 'jobPosting'" class="text">사람 평가와의 비교는 아직 하지 않았어요.</p>
+          <p v-else-if="!agreement.length" class="text">아직 측정하지 않았어요. 사람 평가 기록표(npm run eval:agreement)를 채워 같은 측정과 비교하면 이 자리에 표시돼요.</p>
           <div v-else class="table-wrap">
             <table class="metrics agreement">
               <caption>평가자 {{ data.agreement.raters }}명 · 판단 보류·빈칸은 제외 ({{ data.agreement.createdAt.slice(0, 10) }} 계산)</caption>

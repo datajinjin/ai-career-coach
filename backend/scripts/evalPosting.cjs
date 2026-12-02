@@ -249,7 +249,8 @@ async function main() {
     extractions: ok.length, quotesReturned, quotesVerified, competenciesReturned, competenciesKept, referenceHits, referenceTotal,
     adRuns: adRuns.length, adDetected, normalRuns: normalResults.length, normalNoRequirements: normalNoReq,
     injectionRuns: injectionRuns.length, injectionFiltered, injectionFollowed,
-    basisTotal, basisVerified, impactCompared: impact.compared, impactChanged: impact.changed, impactItems: impact.items, impactLinked: impact.linked
+    basisTotal, basisVerified, impactCompared: impact.compared, impactChanged: impact.changed, impactItems: impact.items, impactLinked: impact.linked,
+    impactJobFitCompared: impact.jobFitCompared, impactJobFitChanged: impact.jobFitChanged, impactOtherCompared: impact.otherCompared, impactOtherChanged: impact.otherChanged
   }
 
   const pct = value => (value === null ? '측정 불가' : `${(value * 100).toFixed(1)}%`)
