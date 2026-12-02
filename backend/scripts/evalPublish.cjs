@@ -4,7 +4,8 @@
  * 측정 요약을 화면(평가 신뢰성·한계)에 게시합니다. (API 호출 없음)
  *
  *   npm run eval:publish -- --target resume        # eval/results/summary-resume-latest.json 게시
- *   npm run eval:publish -- --target all           # 자기소개서·면접 모두
+ *   npm run eval:publish -- --target all           # 자기소개서·면접 모두 (채용공고 요약이 있으면 함께)
+ *   npm run eval:publish -- --target jobPosting    # 채용공고 측정(eval:posting) 요약 게시
  *   npm run eval:publish -- --target interview --from <요약 파일>
  *   npm run eval:publish -- --rebuild              # 게시본으로 화면용 데이터만 다시 만들기
  *
@@ -16,7 +17,7 @@
  */
 const fs = require('fs')
 const path = require('path')
-const { TARGETS, validateSummary, validateAgreement, publishSummary, buildFrontData } = require('./lib/reliabilityData.cjs')
+const { TARGETS, JOB_POSTING, validateSummary, validateAgreement, publishSummary, validateJobPostingSummary, publishJobPostingSummary, buildFrontData } = require('./lib/reliabilityData.cjs')
 
 const BACKEND = path.join(__dirname, '..')
 const RESULTS_DIR = process.env.EVAL_RESULTS_DIR || path.join(BACKEND, 'eval', 'results')
@@ -37,7 +38,7 @@ function currentRubricVersions() {
 
 function readPublished() {
   const published = {}
-  for (const target of TARGETS) {
+  for (const target of [...TARGETS, JOB_POSTING]) {
     const file = path.join(PUBLISHED_DIR, `${target}.json`)
     published[target] = fs.existsSync(file) ? readJson(file) : null
   }
@@ -47,11 +48,31 @@ function readPublished() {
 function rebuild() {
   const data = buildFrontData(readPublished(), currentRubricVersions())
   writeJson(FRONT_FILE, data)
-  const shown = TARGETS.map(target => `${target}: ${data.targets[target] ? `${data.targets[target].date} (${data.targets[target].rubricVersion})` : '없음'}`).join(' · ')
+  const shown = [...TARGETS, JOB_POSTING].map(target => `${target}: ${data.targets[target] ? `${data.targets[target].date} (${data.targets[target].rubricVersion})` : '없음'}`).join(' · ')
   console.log(`화면용 데이터: ${path.relative(process.cwd(), FRONT_FILE)} — ${shown}`)
 }
 
+// 채용공고 측정 요약: 사전 목표가 없고 지표가 달라 따로 검사·게시합니다. 평가 영향은 면접 루브릭으로 쟀습니다.
+function publishJobPosting() {
+  const from = argValue('--from') || path.join(RESULTS_DIR, `summary-${JOB_POSTING}-latest.json`)
+  if (!fs.existsSync(from)) throw new Error(`측정 요약이 없어요: ${path.relative(process.cwd(), from)}\n  먼저 npm run eval:posting 으로 측정해 주세요.`)
+  const summary = readJson(from)
+  const errors = validateJobPostingSummary(summary)
+  if (errors.length) throw new Error(`측정 요약 형식이 올바르지 않아요 (${JOB_POSTING}):\n  - ${errors.join('\n  - ')}`)
+  const current = currentRubricVersions().interview
+  if (summary.rubricVersion !== current && !process.argv.includes('--allow-stale')) {
+    throw new Error(`측정 루브릭(${summary.rubricVersion})이 지금 면접 루브릭(${current})과 달라요. 다시 측정하거나 --allow-stale로 게시해 주세요(화면에 표시됨).`)
+  }
+  const published = publishJobPostingSummary(summary)
+  writeJson(path.join(PUBLISHED_DIR, `${JOB_POSTING}.json`), published)
+  const split = published.impactSplit
+  console.log(`게시: eval/published/${JOB_POSTING}.json ← ${path.relative(process.cwd(), from)} (측정일 ${summary.date}, 모델 ${summary.model}, 공고 ${summary.golden.postings}개 × ${summary.runs}회)`)
+  if (!split) console.warn('평가 영향의 직무 연결·그 밖의 기준 분모를 정하지 못해 화면에 분모 없이 표시돼요.')
+  else if (split.derived) console.log(`  평가 영향 분모: 요약의 비율과 전체 건수로 계산(직무 연결 ${split.jobFit.compared}개, 그 밖의 기준 ${split.other.compared}개)`)
+}
+
 function publish(target) {
+  if (target === JOB_POSTING) return publishJobPosting()
   const from = argValue('--from') || path.join(RESULTS_DIR, `summary-${target}-latest.json`)
   if (!fs.existsSync(from)) {
     throw new Error(`측정 요약이 없어요: ${path.relative(process.cwd(), from)}\n  먼저 npm run eval:consistency${target === 'interview' ? '' : ` -- --target ${target}`} 로 측정해 주세요.`)
@@ -81,8 +102,9 @@ function publish(target) {
 function main() {
   if (!process.argv.includes('--rebuild')) {
     const target = argValue('--target') || 'resume'
-    const list = target === 'all' ? TARGETS : [target]
-    if (!list.every(item => TARGETS.includes(item))) throw new Error(`--target은 ${TARGETS.join(', ')}, all 중 하나예요.`)
+    const hasJobSummary = fs.existsSync(path.join(RESULTS_DIR, `summary-${JOB_POSTING}-latest.json`))
+    const list = target === 'all' ? [...TARGETS, ...(hasJobSummary ? [JOB_POSTING] : [])] : [target]
+    if (!list.every(item => [...TARGETS, JOB_POSTING].includes(item))) throw new Error(`--target은 ${[...TARGETS, JOB_POSTING].join(', ')}, all 중 하나예요.`)
     if (target === 'all' && argValue('--from')) throw new Error('--from은 --target 하나와 함께 써 주세요.')
     for (const item of list) publish(item)
   }
