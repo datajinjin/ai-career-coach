@@ -40,17 +40,20 @@ ai-career-coach/
 │   ├── routes/
 │   │   ├── resumeAnalysis.cjs       # POST /api/resume/analyze — 자기소개서 분석
 │   │   ├── resumeEdit.cjs           # POST /api/resume/edit — 자기소개서 첨삭
-│   │   └── resumeEvaluate.cjs       # POST /api/resume/evaluate — 자기소개서 근거 인용 평가
+│   │   ├── resumeEvaluate.cjs       # POST /api/resume/evaluate — 자기소개서 근거 인용 평가
+│   │   └── jobPosting.cjs           # POST /api/job-posting/analyze — 채용공고 핵심 역량 추출
 │   ├── routes/interviewEvaluate.cjs # POST /api/interview/evaluate — 루브릭 평가
 │   ├── rubric/                      # 루브릭 정의(JSON, 베타 기준)와 근거 인용 검증 로직
 │   ├── eval/goldenAnswers.json      # 일관성 측정용 기준 답변 (면접, 7세트 × 3수준, 가상)
 │   ├── eval/resumeGoldenAnswers.json # 일관성 측정용 기준 답변 (자기소개서, 6세트 × 3수준, 가상)
+│   ├── eval/jobPostings.json        # 채용공고 측정용 가상 공고 (일반 6, 광고성 1, 지시문 1)
 │   ├── eval/humanRatings.*.template.csv # 사람 평가 기록표 (일치도 비교용)
 │   ├── tests/                       # 단위·통합 테스트 (npm test)
 │   ├── scripts/smokeTest.cjs        # 전체 흐름 점검 스크립트 (npm run smoke)
 │   ├── scripts/evalConsistency.cjs  # 루브릭 평가 일관성 측정 (npm run eval:consistency)
 │   ├── scripts/evalAgreement.cjs    # AI 판정과 사람 판정 일치도 (npm run eval:agreement, API 호출 없음)
 │   ├── scripts/evalPublish.cjs      # 측정 요약을 화면에 게시 (npm run eval:publish, API 호출 없음)
+│   ├── scripts/evalPosting.cjs      # 채용공고 추출·맞춤 질문·평가 영향 측정 (npm run eval:posting)
 │   ├── eval/published/              # 화면에 게시한 측정 요약 (커밋)
 │   ├── testInterviewerVoice.cjs     # 면접관 음성 생성 테스트 스크립트 (WAV 파일 저장)
 │   ├── .env.example                 # 환경변수 예시 (복사해 .env로 사용)
@@ -129,6 +132,7 @@ cp .env.example .env
 | `RESUME_ANALYSIS_MODEL` | 아니요 | `gpt-4.1-mini` | 자기소개서 분석 모델 |
 | `RESUME_EDIT_MODEL` | 아니요 | `RESUME_ANALYSIS_MODEL` → `gpt-4.1-mini` | 자기소개서 첨삭 모델 |
 | `RESUME_EVALUATION_MODEL` | 아니요 | `INTERVIEW_MODEL` → `gpt-6-luna` | 자기소개서 근거 인용 평가 모델 |
+| `JOB_POSTING_MODEL` | 아니요 | `INTERVIEW_MODEL` → `gpt-6-luna` | 채용공고 핵심 역량 추출 모델 |
 
 > `gpt-4.1-mini`는 OpenAI 모델 페이지에 지원 종료 예정으로 표시되어 있습니다. 모델을 바꾸면 결과 형식과 품질을 다시 확인해 주세요.
 
@@ -166,6 +170,12 @@ npm run eval:agreement -- --target resume
 
 ```bash
 npm run eval:publish -- --target resume      # 또는 interview, all
+```
+
+채용공고 측정(가상 공고 8개 × 5회 + 맞춤 질문 + 공고 있음·없음 평가 비교, 추정 약 0.15달러): 인용 검증 통과율, 역량 유지율, 기준 문장 일치율, 반복 근거 일치율, 광고성 공고 판정률, 지시문 공고에서 걸러낸 비율과 지시를 따른 비율, 맞춤 질문 근거 확인율, 평가 영향(다수 판정이 달라진 비율)을 보여 주고 `summary-jobPosting-latest.json`에 저장합니다. 사전 목표값은 두지 않았습니다.
+
+```bash
+npm run eval:posting
 ```
 
 테스트(실제 API 호출 없음):
@@ -220,12 +230,13 @@ node testInterviewerVoice.cjs
 | GET | `/` | 서버 상태와 총 질문 수 |
 | POST | `/api/interview/setup` | 면접 설정 검증 (`company`, `position`, `personality`) |
 | POST | `/api/interview/question` | 첫 질문(아이스브레이킹) 생성 |
-| POST | `/api/interview/followup` | 답변을 반영한 다음 질문 생성, 13번째 답변 뒤에는 마무리 멘트 반환 |
+| POST | `/api/interview/followup` | 답변을 반영한 다음 질문 생성, 13번째 답변 뒤에는 마무리 멘트 반환. 선택 `jobContext`가 있으면 직무 전문성·전문성 심화 1·입사 후 목표 질문에 공고 근거 `basis`(확정 역량의 공고 인용 안에서만 인정, 없으면 null) |
 | POST | `/api/interview/feedback` | 면접 기록 전체에 대한 종합 피드백 |
-| POST | `/api/interview/evaluate` | 답변별 루브릭 평가(근거 인용 검증 포함). `items` 1~13개, 아이스브레이킹은 평가 제외 |
+| POST | `/api/interview/evaluate` | 답변별 루브릭 평가(근거 인용 검증 포함). `items` 1~13개, 아이스브레이킹은 평가 제외. 선택 `jobContext`(확정한 공고 역량)가 있으면 문항마다 `linkedCompetency`(연결된 역량 id, 판정 기준·루브릭 버전은 그대로) |
 | POST | `/api/interview/speech` | 면접관 대사를 WAV 음성으로 반환 (`text`, `voiceGender`, `personality`) |
 | POST | `/api/resume/analyze` | 자기소개서 분석 (`company`, `position`, `question`, `answer`, 답변 50자 이상) |
 | POST | `/api/resume/edit` | 자기소개서 첨삭 (분석과 같은 입력, 답변 50~5,000자, 선택 `charLimit` 100~5,000) |
+| POST | `/api/job-posting/analyze` | 채용공고 핵심 역량 추출 (`company`, `position`, `posting` 100~6,000자). 공고 원문에서 확인된 인용이 있는 역량만 최대 3개. 결과는 사용자가 확인한 뒤에만 면접에 반영 |
 | POST | `/api/resume/evaluate` | 자기소개서 근거 인용 평가 (분석과 같은 입력, 답변 50~5,000자, 문항 하나). 분석·첨삭 API와 별도 경로 |
 
 ## 참고 사항

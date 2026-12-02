@@ -234,6 +234,30 @@ async function runResume() {
   }
 }
 
+// 채용공고 역량 추출 + 공고 반영 단계 질문 1회 (예시 공고는 가상)
+const POSTING_SAMPLE = [
+  '가상전자 데이터 분석 신입 채용',
+  '담당 업무',
+  '- 공정 데이터를 정리해 불량 원인을 분석하고 개선 과제를 제안합니다.',
+  '- 반복되는 집계 업무를 자동화해 현업의 보고 시간을 줄입니다.',
+  '자격 요건',
+  '- SQL과 Python으로 데이터를 직접 추출하고 분석할 수 있는 분',
+  '- 분석 결과를 현업 담당자에게 쉽게 설명할 수 있는 분'
+].join('\n')
+
+async function runJobPosting() {
+  const analysis = await post('/api/job-posting/analyze', { company: RESUME_SAMPLE.company, position: RESUME_SAMPLE.position, posting: POSTING_SAMPLE })
+  const a = analysis.ok ? analysis.data.analysis : null
+  record('채용공고 역량 추출', analysis, a ? `역량 ${a.competencies.length}개 (${a.competencies.map(c => c.name).join(', ')}) · 인용 검증 ${a.meta.quotesVerified}/${a.meta.quotesReturned}` : '')
+  if (!a?.competencies.length) return
+  const followup = await post('/api/interview/followup', {
+    company: RESUME_SAMPLE.company, position: RESUME_SAMPLE.position, personality: '차분한 분석형',
+    question: '앞 질문에 답해 주시겠어요?', answer: '공정 데이터를 정리해 불량 원인을 찾은 프로젝트를 진행했습니다.',
+    questionNumber: 6, history: [], jobContext: { competencies: a.competencies }
+  })
+  record('공고 반영 질문(직무 전문성)', followup, followup.ok ? `근거 ${followup.data.basis ? `확인 "${preview(followup.data.basis.text)}"` : '확인하지 못함'}` : '')
+}
+
 async function main() {
   console.log(`AI 취업 코치 전체 흐름 점검 — 서버: ${BASE_URL}${WITH_SPEECH ? ' (음성 1회 포함)' : ' (음성 제외)'}`)
   console.log('실제 OpenAI API를 호출하므로 소액의 비용이 발생합니다.\n')
@@ -244,6 +268,7 @@ async function main() {
   }
   await runInterview()
   await runResume()
+  await runJobPosting()
 
   const failed = results.filter(item => !item.ok)
   const totalSeconds = results.reduce((sum, item) => sum + item.ms, 0) / 1000
