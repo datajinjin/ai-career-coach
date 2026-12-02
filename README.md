@@ -49,6 +49,8 @@ ai-career-coach/
 │   ├── scripts/smokeTest.cjs        # 전체 흐름 점검 스크립트 (npm run smoke)
 │   ├── scripts/evalConsistency.cjs  # 루브릭 평가 일관성 측정 (npm run eval:consistency)
 │   ├── scripts/evalAgreement.cjs    # AI 판정과 사람 판정 일치도 (npm run eval:agreement, API 호출 없음)
+│   ├── scripts/evalPublish.cjs      # 측정 요약을 화면에 게시 (npm run eval:publish, API 호출 없음)
+│   ├── eval/published/              # 화면에 게시한 측정 요약 (커밋)
 │   ├── testInterviewerVoice.cjs     # 면접관 음성 생성 테스트 스크립트 (WAV 파일 저장)
 │   ├── .env.example                 # 환경변수 예시 (복사해 .env로 사용)
 │   └── package.json
@@ -157,6 +159,12 @@ npm run eval:consistency -- --target resume  # 자기소개서 18개 × 5회 (�
 ```bash
 npm run eval:agreement -- --target resume --make-template
 npm run eval:agreement -- --target resume
+```
+
+측정 결과를 화면("평가 신뢰성과 한계")에 게시하려면(API 호출 없음): 측정한 뒤 아래를 실행하고, 생기는 `backend/eval/published/<target>.json`과 `front/src/data/evaluationReliability.json` 두 파일을 커밋합니다. 화면의 값은 이 스크립트로만 바뀌며, 백엔드 테스트가 두 파일이 맞는지 확인합니다(손으로 고친 값은 테스트에서 실패). 게시본에는 답변 원문·원 응답이 들어가지 않습니다. 측정 루브릭 버전이 지금 루브릭과 다르면 게시를 거부합니다.
+
+```bash
+npm run eval:publish -- --target resume      # 또는 interview, all
 ```
 
 테스트(실제 API 호출 없음):
